@@ -154,3 +154,63 @@ h1{letter-spacing:-.07em}
  .island,.view.active,.view.active .eyebrow,.view.active h1,.view.active .lead,.view.active .glass{animation:none!important}
  .nav-item span,.choice-button,.internet-tile,.primary-button{transition:none!important}
 }
+
+/* Floating island — visual language matched to the supplied reference */
+.island{
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);
+  transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:2px;
+  width:max-content;max-width:calc(100vw - 24px);padding:6px;border-radius:999px;
+  background:rgba(22,22,24,.68);border:1px solid rgba(255,255,255,.15);
+  -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 18px 55px rgba(0,0,0,.52);
+  animation:island-enter .85s .15s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes island-enter{from{opacity:0;transform:translate(-50%,42px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.island .nav-item{
+  position:relative;z-index:1;display:flex;align-items:center;justify-content:center;
+  gap:0;width:44px;min-width:44px;height:44px;padding:0 11px;margin:0;
+  border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.62);
+  transition:width .55s cubic-bezier(.22,1,.36,1),min-width .55s cubic-bezier(.22,1,.36,1),padding .55s cubic-bezier(.22,1,.36,1),background .35s ease,color .35s ease,box-shadow .35s ease,transform .35s ease;
+}
+.island .nav-item i,.island .nav-item svg{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.8;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.island .nav-item span{
+  display:block!important;width:auto;max-width:0;margin:0!important;overflow:hidden;opacity:0;
+  white-space:nowrap;font-size:12px;font-weight:650;letter-spacing:-.02em;
+  transform:translateX(-6px);
+  transition:max-width .55s cubic-bezier(.22,1,.36,1),opacity .3s ease,transform .55s cubic-bezier(.22,1,.36,1),margin .55s cubic-bezier(.22,1,.36,1);
+}
+.island .nav-item.active:not(.nav-create){
+  width:auto;min-width:44px;padding:0 14px;gap:0;
+  background:rgba(255,255,255,.17);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 4px 16px rgba(0,0,0,.12);
+}
+.island .nav-item.active:not(.nav-create) span{max-width:100px;opacity:1;transform:translateX(0);margin-left:7px!important}
+.island .nav-item:not(.active):hover{background:rgba(255,255,255,.12);color:#fff;transform:translateY(-2px)}
+.island .nav-item:not(.active):hover i{transform:scale(1.12)}
+.island .nav-item.nav-create{
+  width:48px;min-width:48px;height:48px;padding:0;margin:0 4px;
+  border-radius:50%;background:#fff!important;color:#080808!important;
+  box-shadow:0 4px 22px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,background .3s ease;
+}
+.island .nav-item.nav-create i,.island .nav-item.nav-create svg{width:25px;height:25px;color:#080808!important;stroke:#080808!important;stroke-width:2.4;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.island .nav-item.nav-create:hover{background:#fff!important;transform:scale(1.09);box-shadow:0 0 0 6px rgba(255,255,255,.08),0 7px 28px rgba(255,255,255,.25)}
+.island .nav-item.nav-create:hover i{transform:rotate(90deg)}
+.island .nav-item.nav-create:active{transform:scale(.91)}
+.island .nav-item.nav-create.pulse i{animation:plus-pop .55s cubic-bezier(.22,1,.36,1)}
+@keyframes plus-pop{0%{transform:rotate(0) scale(.7)}55%{transform:rotate(135deg) scale(1.22)}100%{transform:rotate(180deg) scale(1)}}
+@media(max-width:430px){
+ .island{gap:1px;padding:5px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+ .island .nav-item{width:39px;min-width:39px;height:42px;padding:0 9px}
+ .island .nav-item.active:not(.nav-create){padding:0 11px}
+ .island .nav-item span{font-size:11px}
+ .island .nav-item.nav-create{width:45px;min-width:45px;height:45px;margin:0 2px}
+}
+@media(max-width:360px){.island .nav-item.active:not(.nav-create) span{max-width:66px}.island .nav-item{width:36px;min-width:36px}}
+/* Soft hover illumination for cards, panels and interactive surfaces */
+.glass{transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .4s ease,background .4s ease,box-shadow .4s ease}
+.glass:hover{border-color:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 26px 65px rgba(0,0,0,.52),0 0 28px rgba(255,255,255,.045)}
+.workspace-grid .glass:hover,.internet-panel:hover,.preview-panel:hover,.tip-panel:hover,.placeholder-panel:hover{transform:translateY(-3px)}
+.internet-tile,.choice-button,.primary-button,.source-tab{transition:all .35s cubic-bezier(.22,1,.36,1)}
+.internet-tile:hover,.choice-button:hover,.source-tab:hover{border-color:rgba(255,255,255,.32);box-shadow:0 8px 28px rgba(255,255,255,.055),inset 0 1px 0 rgba(255,255,255,.12);filter:brightness(1.12)}
+@media(prefers-reduced-motion:reduce){.island,.island *,.glass,.internet-tile,.choice-button,.primary-button,.source-tab{animation:none!important;transition:none!important}}
