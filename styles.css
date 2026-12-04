@@ -411,3 +411,24 @@ p,small,b,label,button,span{
  .library-orbit{margin:0 auto 4px}
  .projects-empty h2{font-size:21px}
 }
+
+
+/* Library category filters */
+.projects-switch{margin-bottom:10px}
+@media(max-width:430px){.projects-switch{margin-bottom:8px}}
+.library-filters{
+ display:flex;align-items:center;flex-wrap:wrap;gap:9px;
+ margin:0 2px 18px;padding:0;
+}
+.library-filter{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:42px;padding:0 15px;border:1px solid rgba(255,255,255,.13);
+ border-radius:999px;background:rgba(255,255,255,.055);
+ color:rgba(255,255,255,.66);font-size:11px;font-weight:700;
+ transition:background .3s ease,border-color .3s ease,color .3s ease,transform .3s var(--ease),box-shadow .3s ease;
+}
+.library-filter i{width:16px;height:16px;stroke-width:1.8}
+.library-filter:hover{color:#fff;background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.28);transform:translateY(-2px)}
+.library-filter.active{color:#fff;background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 18px rgba(0,0,0,.18)}
+.library-empty-space{min-height:260px}
+@media(max-width:600px){.library-filters{gap:7px}.library-filter{min-height:39px;padding:0 12px;font-size:10px}.library-empty-space{min-height:210px}}
