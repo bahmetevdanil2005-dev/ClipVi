@@ -98,6 +98,8 @@ document.querySelectorAll("[data-go-create]").forEach(button=>button.addEventLis
 // Library filters and animated subtitle presets.
 const libraryFilters=[...document.querySelectorAll(".library-filter")];
 const libraryAssets=document.getElementById("library-assets");
+const libraryBackgrounds=document.getElementById("library-backgrounds");
+const backgroundGrid=document.getElementById("background-grid");
 const libraryEmptySpace=document.getElementById("library-empty-space");
 const subtitleGrid=document.getElementById("subtitle-grid");
 const subtitlePhrases=[
@@ -214,9 +216,42 @@ libraryFilters.forEach(button=>{
       filter.classList.toggle("active",active);
       filter.setAttribute("aria-pressed",String(active));
     });
-    const showSubtitles=button.textContent.trim().includes("Субтитры");
+    const category=button.textContent.trim();
+    const showSubtitles=category==="Субтитры";
+    const showBackgrounds=category==="Фоны";
     libraryAssets.hidden=!showSubtitles;
-    libraryEmptySpace.hidden=showSubtitles;
+    libraryBackgrounds.hidden=!showBackgrounds;
+    libraryEmptySpace.hidden=showSubtitles||showBackgrounds;
     if(!showSubtitles)subtitleGrid.querySelectorAll(".subtitle-card").forEach(stopSubtitlePreview);
+    if(showBackgrounds)startBackgroundCanvases();else stopBackgroundCanvases();
   });
 });
+
+const backgroundNames=["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"];
+let backgroundRaf=[];
+backgroundNames.forEach((name,index)=>{
+ const card=document.createElement("article");card.className="background-card";
+ const stage=document.createElement("div");stage.className="background-stage bg-"+(index+1);
+ const label=document.createElement("span");label.className="background-card-label";label.textContent=String(index+1).padStart(2,"0")+" · "+name;
+ if(index<6){const layer=document.createElement("div");layer.className="background-layer";stage.appendChild(layer);}
+ if(index>=6&&index<=8){const matrix=document.createElement("div");matrix.className="background-matrix";const cols=index===7?16:14;const rows=Math.round(cols*4/3);for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const cell=document.createElement("i");const w1=Math.sin(x*.52+y*.34),w2=Math.cos(x*.29-y*.57);cell.style.animationDelay=(((w1+w2)*.5*1.5)-1.5)+"s";if(index===7)cell.classList.add("dot");if(index===8)cell.style.animationDelay=(-Math.hypot(x-(cols-1)/2,y-(rows-1)/2)*.12)+"s";matrix.appendChild(cell);}stage.appendChild(matrix);}
+ if(index>=9){const canvas=document.createElement("canvas");canvas.className="background-canvas";canvas.dataset.effect=String(index+1);stage.appendChild(canvas);}
+ stage.appendChild(label);card.appendChild(stage);backgroundGrid.appendChild(card);
+});
+function stopBackgroundCanvases(){backgroundRaf.forEach(cancelAnimationFrame);backgroundRaf=[];}
+function startBackgroundCanvases(){
+ stopBackgroundCanvases();
+ backgroundGrid.querySelectorAll("canvas").forEach(canvas=>{
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,rect.width),h=Math.max(1,rect.height);
+  canvas.width=w*dpr;canvas.height=h*dpr;const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);
+  const effect=Number(canvas.dataset.effect),stars=Array.from({length:110},()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random()*w}));
+  const drops=Array.from({length:Math.ceil(w/(effect===13?13:18))},(_,i)=>({x:i*(effect===13?13:18)+8,y:Math.random()*h,s:1.5+Math.random()*2.5,len:18+Math.random()*38}));let t=0;
+  function draw(){
+   ctx.clearRect(0,0,w,h);
+   if(effect===11){ctx.lineWidth=1.5;for(let i=0;i<24;i++){ctx.beginPath();for(let x=0;x<=w;x+=5){const y=i/23*h+Math.sin(x*.012+t+i*.3)*12+Math.sin(x*.02-t+i*.5)*7;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.strokeStyle="rgba(125,170,255,.32)";ctx.stroke();}const g=ctx.createLinearGradient((t*42)%(w*2)-w,0,(t*42)%(w*2),0);g.addColorStop(0,"rgba(125,170,255,0)");g.addColorStop(.5,"rgba(125,170,255,.5)");g.addColorStop(1,"rgba(125,170,255,0)");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+   else if(effect===12){ctx.fillStyle="rgba(7,10,18,.28)";ctx.fillRect(0,0,w,h);stars.forEach(s=>{const x=w/2+(s.x-w/2)*(w/(s.z+30)),y=h/2+(s.y-h/2)*(w/(s.z+30));ctx.strokeStyle="rgba(130,175,255,"+Math.max(0,1-s.z/w)+")";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(w/2+(s.x-w/2)*(w/(s.z+45)),h/2+(s.y-h/2)*(w/(s.z+45)));ctx.stroke();s.z-=3;if(s.z<2){s.z=w;s.x=Math.random()*w;s.y=Math.random()*h;}});}
+   else drops.forEach(d=>{if(effect===13){ctx.font="bold 12px monospace";for(let n=0;n<7;n++){ctx.fillStyle="rgba(120,165,255,"+(1-n/8)*.72+")";ctx.fillText(Math.random()>.5?"1":"0",d.x,d.y-n*13);}}else{const g=ctx.createLinearGradient(d.x,d.y,d.x,d.y-d.len);g.addColorStop(0,"rgba(130,175,255,.8)");g.addColorStop(1,"rgba(130,175,255,0)");ctx.strokeStyle=g;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x,d.y-d.len);ctx.stroke();}d.y+=d.s;if(d.y-d.len>h){d.y=-d.len;d.s=1.5+Math.random()*2.5;d.len=18+Math.random()*38;}});
+   t+=.025;backgroundRaf.push(requestAnimationFrame(draw));
+  }draw();
+ });
+}
