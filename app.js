@@ -53,5 +53,12 @@ document.getElementById("search-button").addEventListener("click",()=>{
   toast("Поиск пока не подключён — это следующий этап");
 });
 document.getElementById("internet-query").addEventListener("keydown",event=>{if(event.key==="Enter")document.getElementById("search-button").click();});
+document.addEventListener("pointermove",event=>{
+  const panel=event.target.closest&&event.target.closest(".glass");
+  if(!panel)return;
+  const rect=panel.getBoundingClientRect();
+  panel.style.setProperty("--mx",(event.clientX-rect.left)+"px");
+  panel.style.setProperty("--my",(event.clientY-rect.top)+"px");
+});
 let toastTimer;
 function toast(message){const node=document.getElementById("toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2400);}
