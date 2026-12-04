@@ -62,3 +62,34 @@ document.addEventListener("pointermove",event=>{
 });
 let toastTimer;
 function toast(message){const node=document.getElementById("toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2400);}
+
+
+// Projects workspace: switch between saved work and the future library.
+const projectTabs=[...document.querySelectorAll("[data-projects-tab]")];
+const projectPanes=[...document.querySelectorAll(".projects-pane")];
+function setProjectsTab(name){
+  projectTabs.forEach(tab=>{
+    const active=tab.dataset.projectsTab===name;
+    tab.classList.toggle("active",active);
+    tab.setAttribute("aria-selected",String(active));
+    tab.tabIndex=active?0:-1;
+  });
+  projectPanes.forEach(pane=>{
+    const active=pane.id===(name==="projects"?"projects-content":"library-content");
+    pane.classList.toggle("active",active);
+    pane.hidden=!active;
+  });
+  const switcher=document.querySelector(".projects-switch");
+  if(switcher)switcher.dataset.activeTab=name;
+  if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});
+}
+projectTabs.forEach((tab,index)=>{
+  tab.addEventListener("click",()=>setProjectsTab(tab.dataset.projectsTab));
+  tab.addEventListener("keydown",event=>{
+    if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
+    event.preventDefault();
+    const next=projectTabs[(index+(event.key==="ArrowRight"?1:-1)+projectTabs.length)%projectTabs.length];
+    next.focus();next.click();
+  });
+});
+document.querySelectorAll("[data-go-create]").forEach(button=>button.addEventListener("click",()=>showView("create")));
