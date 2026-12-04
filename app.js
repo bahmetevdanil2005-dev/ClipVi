@@ -93,3 +93,16 @@ projectTabs.forEach((tab,index)=>{
   });
 });
 document.querySelectorAll("[data-go-create]").forEach(button=>button.addEventListener("click",()=>showView("create")));
+
+
+// Library filters: allow selecting a category while the library is still empty.
+const libraryFilters=[...document.querySelectorAll(".library-filter")];
+libraryFilters.forEach(button=>{
+  button.addEventListener("click",()=>{
+    libraryFilters.forEach(filter=>{
+      const active=filter===button;
+      filter.classList.toggle("active",active);
+      filter.setAttribute("aria-pressed",String(active));
+    });
+  });
+});
