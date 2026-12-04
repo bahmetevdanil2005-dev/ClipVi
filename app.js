@@ -156,8 +156,8 @@ function createAccentRays(card,mode){
       const line=document.createElementNS(ns,"line");
       line.setAttribute("x1","70");line.setAttribute("y1","0");line.setAttribute("x2","105");line.setAttribute("y2","0");
       line.setAttribute("transform","rotate("+(i*30)+")");
-      line.setAttribute("stroke",mode===9?"#fff":"url(#"+gid+")");line.setAttribute("stroke-width","1.5");line.setAttribute("stroke-linecap","round");
-      if(mode===10)line.style.filter="drop-shadow(0 0 4px #fff)";
+      line.setAttribute("stroke","#fff");line.setAttribute("stroke-width",mode===10?"2.2":"1.5");line.setAttribute("stroke-linecap","round");
+      if(mode===10){line.setAttribute("filter","drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(255,255,255,.9))");line.setAttribute("opacity","1");}
       target.appendChild(line);
     }
   }
