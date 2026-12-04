@@ -498,3 +498,42 @@ p,small,b,label,button,span{
 .accent-card:hover .accent-rays{opacity:1;transform:translate(-50%,-50%) scale(1)}
 @media(max-width:600px){.accent-grid{grid-template-columns:1fr}.accent-card{height:118px}}
 @media(prefers-reduced-motion:reduce){.accent-card,.accent-card *,.accent-rays{animation:none!important;transition:none!important}}
+
+.library-backgrounds{margin:8px 2px 30px;animation:library-assets-in .45s var(--ease) both}
+.library-backgrounds[hidden]{display:none}
+.background-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.background-card{min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(255,255,255,.035);box-shadow:0 4px 16px rgba(0,0,0,.16);transition:transform .35s var(--ease),border-color .35s ease,box-shadow .35s ease}
+.background-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3);box-shadow:0 12px 30px rgba(0,0,0,.28),0 0 22px rgba(125,170,255,.08)}
+.background-stage{position:relative;aspect-ratio:3/4;overflow:hidden;background:radial-gradient(circle at 50% 45%,#202b42,#080b12 78%);isolation:isolate}
+.background-stage:before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.38) 100%)}
+.background-stage:after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.13;background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.12) 4px)}
+.background-card-label{position:absolute;z-index:8;left:10px;bottom:10px;padding:6px 9px;border:1px solid rgba(255,255,255,.13);border-radius:8px;background:rgba(5,8,14,.72);backdrop-filter:blur(12px);font-size:10px;font-weight:700;color:rgba(255,255,255,.88)}
+.background-layer{position:absolute;inset:0;z-index:1}
+.bg-1 .background-layer{background-image:linear-gradient(to right,rgba(135,175,255,.3) 1px,transparent 1px),linear-gradient(to bottom,rgba(135,175,255,.3) 1px,transparent 1px);background-size:34px 34px;animation:bg-grid-down 3.5s linear infinite;mask-image:radial-gradient(ellipse,#000 20%,transparent 92%)}
+@keyframes bg-grid-down{to{background-position:0 34px,0 34px}}
+.bg-2 .background-layer{overflow:hidden;mask-image:radial-gradient(circle,#000 0%,#000 30%,transparent 85%)}
+.bg-2 .background-layer:before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(130,175,255,.26) 0deg 1.6deg,transparent 1.6deg 8deg);animation:bg-spin 48s linear infinite}
+@keyframes bg-spin{to{transform:rotate(360deg)}}
+.bg-3 .background-layer{background-image:radial-gradient(circle,rgba(135,175,255,.8) 1.8px,transparent 2.8px);background-size:22px 22px;animation:bg-dots 3s linear infinite;mask-image:radial-gradient(ellipse,#000 20%,transparent 92%)}
+@keyframes bg-dots{to{background-position:0 22px}}
+.bg-4 .background-layer:before,.bg-4 .background-layer:after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;border:1.5px solid rgba(140,180,255,.8);border-radius:50%;transform:translate(-50%,-50%);animation:bg-pulse 3.5s ease-out infinite}
+.bg-4 .background-layer:after{animation-delay:1.16s}
+@keyframes bg-pulse{0%{width:18px;height:18px;opacity:0}18%{opacity:.9}100%{width:240%;height:240%;opacity:0}}
+.bg-5 .background-layer{inset:-100%;background:repeating-linear-gradient(45deg,transparent 0 22px,rgba(130,175,255,.22) 22px 25px,transparent 25px 48px);animation:bg-stripes 3.5s linear infinite;mask-image:radial-gradient(ellipse,#000 20%,transparent 92%)}
+@keyframes bg-stripes{to{transform:translate(34px,-34px)}}
+.bg-6 .background-layer{inset:-50%;background:conic-gradient(from 0deg,#080b12,#263c60,#101a2d,#42669a,#111827,#080b12);animation:bg-spin 22s linear infinite;filter:blur(8px)}
+.bg-7 .background-matrix,.bg-8 .background-matrix,.bg-9 .background-matrix{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:repeat(14,1fr);grid-template-rows:repeat(18,1fr);gap:3px;padding:6px}
+.background-matrix i{display:block;background:rgba(105,155,255,.78);border-radius:2px;animation:bg-cell-pulse 3s ease-in-out infinite;transform-origin:center}
+@keyframes bg-cell-pulse{0%,100%{opacity:.06;transform:scale(.75)}50%{opacity:.9;transform:scale(1)}}
+.bg-8 .background-matrix{grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(21,1fr);gap:5px;padding:12px;mask-image:radial-gradient(ellipse,#000 25%,transparent 95%)}
+.bg-8 .background-matrix i{width:5px;height:5px;align-self:center;justify-self:center;border-radius:50%}
+.bg-9 .background-matrix{mask-image:radial-gradient(ellipse,#000 20%,transparent 95%)}
+.bg-9 .background-matrix i{animation-duration:2.5s}
+.bg-10{background:linear-gradient(180deg,#0b1220,#182a43)}
+.bg-10 .background-layer{inset:-20%;filter:blur(20px);background:radial-gradient(ellipse 60% 50% at 30% 40%,rgba(75,125,205,.7),transparent 60%),radial-gradient(ellipse 60% 50% at 70% 60%,rgba(45,95,175,.6),transparent 60%),radial-gradient(ellipse 60% 50% at 50% 80%,rgba(110,155,220,.5),transparent 60%);animation:bg-aurora 12s ease-in-out infinite alternate}
+.bg-10 .background-layer:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 40% 30% at 60% 30%,rgba(115,165,245,.5),transparent 60%);animation:bg-aurora 18s ease-in-out infinite alternate-reverse}
+@keyframes bg-aurora{to{transform:translate(8%,-5%) scale(1.1)}}
+.background-canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%}
+@media(max-width:850px){.background-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.background-grid{grid-template-columns:1fr}.background-stage{aspect-ratio:4/3}}
+@media(prefers-reduced-motion:reduce){.background-card,.background-layer,.background-matrix i{animation:none!important;transition:none!important}}
