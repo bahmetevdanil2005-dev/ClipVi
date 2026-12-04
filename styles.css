@@ -273,3 +273,31 @@ body{background:#000}
 @media(max-width:599px){.island{bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}}
 @media(max-width:380px){.island button.active:not(.nav-create) span{max-width:0;opacity:0;margin-left:0!important}.island button{min-width:38px;padding:0 9px}.island .nav-create{min-width:44px;width:44px;height:44px;margin:0 2px}}
 @media(prefers-reduced-motion:reduce){.island,.island *, .glass,.choice-button,.internet-tile,.primary-button,.source-tab{animation:none!important;transition:none!important}}
+
+/* Softer island navigation transitions */
+.island button{
+ transition:
+  width .72s cubic-bezier(.16,1,.3,1),
+  min-width .72s cubic-bezier(.16,1,.3,1),
+  padding .72s cubic-bezier(.16,1,.3,1),
+  background-color .55s ease,
+  color .55s ease,
+  transform .6s cubic-bezier(.16,1,.3,1),
+  box-shadow .55s ease;
+}
+.island button span{
+ transition:
+  max-width .72s cubic-bezier(.16,1,.3,1),
+  opacity .48s ease,
+  margin .72s cubic-bezier(.16,1,.3,1),
+  transform .72s cubic-bezier(.16,1,.3,1);
+}
+.island button.active:not(.nav-create){
+ transition:
+  width .72s cubic-bezier(.16,1,.3,1),
+  min-width .72s cubic-bezier(.16,1,.3,1),
+  padding .72s cubic-bezier(.16,1,.3,1),
+  background-color .55s ease,
+  color .55s ease,
+  box-shadow .55s ease;
+}
