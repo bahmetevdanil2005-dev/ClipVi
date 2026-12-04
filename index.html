@@ -88,7 +88,52 @@
         </section>
       </section>
 
-      <section class="view" id="view-projects"><div class="eyebrow"><span class="eyebrow-line"></span> PROJECTS</div><h1>Мои <span>проекты</span></h1><p class="lead">Раздел появится на следующем этапе.</p><div class="glass placeholder-panel">Здесь будут ваши видеопроекты.</div></section>
+      <section class="view projects-view" id="view-projects" aria-labelledby="projects-title">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR WORKSPACE</div>
+        <h1 id="projects-title">Мои <span>проекты</span></h1>
+        <p class="lead">Все ваши работы и материалы — в одном пространстве.</p>
+
+        <div class="projects-switch glass" role="tablist" aria-label="Разделы рабочего пространства">
+          <button class="projects-tab active" id="tab-projects" type="button" role="tab" aria-selected="true" aria-controls="projects-content" data-projects-tab="projects"><i data-lucide="clapperboard"></i><span>Проекты</span></button>
+          <button class="projects-tab" id="tab-library" type="button" role="tab" aria-selected="false" aria-controls="library-content" data-projects-tab="library"><i data-lucide="library"></i><span>Библиотека</span></button>
+          <span class="switch-indicator" aria-hidden="true"></span>
+        </div>
+
+        <section class="projects-pane active" id="projects-content" role="tabpanel" aria-labelledby="tab-projects">
+          <div class="projects-toolbar">
+            <div><span class="step-label">ВАШИ РАБОТЫ</span><h2>Сохранённые проекты</h2></div>
+            <span class="workspace-count"><i data-lucide="folder-check"></i> 0 проектов</span>
+          </div>
+          <div class="glass projects-empty">
+            <div class="empty-art" aria-hidden="true">
+              <div class="empty-art-back"></div><div class="empty-art-front"><i data-lucide="clapperboard"></i><span></span><span></span><span></span></div>
+              <div class="empty-art-spark spark-one">✳</div><div class="empty-art-spark spark-two">✦</div>
+            </div>
+            <span class="empty-kicker">ВАША ИСТОРИЯ НАЧИНАЕТСЯ ЗДЕСЬ</span>
+            <h2>Пока здесь тихо</h2>
+            <p>Создайте своё первое видео — готовые и сохранённые работы появятся в этом разделе.</p>
+            <button class="empty-action" type="button" data-go-create><i data-lucide="plus"></i> Создать проект</button>
+          </div>
+        </section>
+
+        <section class="projects-pane" id="library-content" role="tabpanel" aria-labelledby="tab-library" hidden>
+          <div class="projects-toolbar">
+            <div><span class="step-label">ВАШИ МАТЕРИАЛЫ</span><h2>Библиотека</h2></div>
+            <span class="workspace-count"><i data-lucide="layers-3"></i> Пространство материалов</span>
+          </div>
+          <div class="glass library-intro">
+            <div class="library-orbit" aria-hidden="true"><i data-lucide="library"></i><span></span><b></b></div>
+            <div class="library-intro-copy"><span class="empty-kicker">CLIPVI LIBRARY</span><h2>Всё нужное для ваших видео</h2><p>Здесь будет ваша библиотека с разделами и материалами. Сейчас подготовлено пространство для её наполнения.</p></div>
+            <span class="library-status"><i></i> Готово к наполнению</span>
+          </div>
+          <div class="library-sections-heading"><span class="step-label">РАЗДЕЛЫ БИБЛИОТЕКИ</span><span class="muted-count">Скоро</span></div>
+          <div class="library-sections">
+            <div class="glass library-section-card"><span class="library-section-icon"><i data-lucide="images"></i></span><div><b>Материалы</b><small>Ваши изображения и видео</small></div><i data-lucide="arrow-up-right"></i></div>
+            <div class="glass library-section-card"><span class="library-section-icon"><i data-lucide="shapes"></i></span><div><b>Коллекции</b><small>Подборки для проектов</small></div><i data-lucide="arrow-up-right"></i></div>
+            <div class="glass library-section-card"><span class="library-section-icon"><i data-lucide="music-2"></i></span><div><b>Звуки</b><small>Аудио и музыкальные файлы</small></div><i data-lucide="arrow-up-right"></i></div>
+          </div>
+        </section>
+      </section>
       <section class="view" id="view-ideas"><div class="eyebrow"><span class="eyebrow-line"></span> IDEAS</div><h1>Идеи</h1><p class="lead">Раздел пока не подключён.</p><div class="glass placeholder-panel">Здесь будут инструменты для работы с идеями.</div></section>
       <section class="view" id="view-settings"><div class="eyebrow"><span class="eyebrow-line"></span> SETTINGS</div><h1>Настройки</h1><p class="lead">Раздел пока не подключён.</p><div class="glass placeholder-panel">Настройки приложения появятся позже.</div></section>
     </main>
