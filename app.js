@@ -95,8 +95,66 @@ projectTabs.forEach((tab,index)=>{
 document.querySelectorAll("[data-go-create]").forEach(button=>button.addEventListener("click",()=>showView("create")));
 
 
-// Library filters: allow selecting a category while the library is still empty.
+// Library filters and animated subtitle presets.
 const libraryFilters=[...document.querySelectorAll(".library-filter")];
+const libraryAssets=document.getElementById("library-assets");
+const libraryEmptySpace=document.getElementById("library-empty-space");
+const subtitleGrid=document.getElementById("subtitle-grid");
+const subtitlePhrases=[
+  "Создавайте магию в каждом кадре",
+  "Ваши эмоции важнее всего",
+  "Идеальный монтаж начинается здесь",
+  "Добавьте динамику и ритм",
+  "Цвет решает настроение сцены",
+  "Звук погружает в атмосферу",
+  "Субтитры делают контент доступным",
+  "Экспериментируйте со стилями",
+  "Найдите свой уникальный почерк",
+  "Творите и вдохновляйте других"
+];
+for(let i=1;i<=8;i++){
+  const card=document.createElement("article");
+  card.className="subtitle-card";
+  card.innerHTML='<span class="subtitle-card-number">0'+i+'</span><div class="subtitle-demo anim-'+i+'"></div>';
+  subtitleGrid.appendChild(card);
+}
+function startSubtitlePreview(card){
+  const demo=card.querySelector(".subtitle-demo");
+  if(card._subtitleTimer)clearInterval(card._subtitleTimer);
+  let phraseIndex=0;
+  const showNext=()=>{
+    demo.querySelectorAll(".subtitle-line").forEach(old=>{
+      old.style.opacity="0";
+      window.setTimeout(()=>old.remove(),400);
+    });
+    const line=document.createElement("div");
+    line.className="subtitle-line";
+    line.textContent="";
+    subtitlePhrases[phraseIndex].split(" ").forEach((word,index)=>{
+      const span=document.createElement("span");
+      span.className="subtitle-word";
+      span.textContent=word;
+      span.style.animationDelay=(index*.08)+"s";
+      line.appendChild(span);
+    });
+    phraseIndex=(phraseIndex+1)%subtitlePhrases.length;
+    demo.appendChild(line);
+  };
+  showNext();
+  card._subtitleTimer=window.setInterval(showNext,2500);
+}
+function stopSubtitlePreview(card){
+  if(card._subtitleTimer)clearInterval(card._subtitleTimer);
+  card._subtitleTimer=null;
+  const demo=card.querySelector(".subtitle-demo");
+  if(demo)demo.innerHTML="";
+}
+subtitleGrid.querySelectorAll(".subtitle-card").forEach(card=>{
+  card.addEventListener("mouseenter",()=>startSubtitlePreview(card));
+  card.addEventListener("mouseleave",()=>stopSubtitlePreview(card));
+  card.addEventListener("focusin",()=>startSubtitlePreview(card));
+  card.addEventListener("focusout",()=>stopSubtitlePreview(card));
+});
 libraryFilters.forEach(button=>{
   button.addEventListener("click",()=>{
     libraryFilters.forEach(filter=>{
@@ -104,5 +162,9 @@ libraryFilters.forEach(button=>{
       filter.classList.toggle("active",active);
       filter.setAttribute("aria-pressed",String(active));
     });
+    const showSubtitles=button.textContent.trim().includes("Субтитры");
+    libraryAssets.hidden=!showSubtitles;
+    libraryEmptySpace.hidden=showSubtitles;
+    if(!showSubtitles)subtitleGrid.querySelectorAll(".subtitle-card").forEach(stopSubtitlePreview);
   });
 });
