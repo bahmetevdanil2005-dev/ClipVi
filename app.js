@@ -7,16 +7,30 @@ function showView(name){
 }
 navItems.forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
 document.getElementById("open-internet").addEventListener("click",()=>showView("internet"));
-const format=document.getElementById("video-format");
-format.addEventListener("change",()=>{
-  const ratio={vertical:"9:16",horizontal:"16:9",square:"1:1"}[format.value];
+let selectedFormat="vertical";
+let selectedQuality="1080p";
+function bindChoices(groupId,onSelect){
+  const group=document.getElementById(groupId);
+  group.querySelectorAll(".choice-button").forEach(button=>button.addEventListener("click",()=>{
+    group.querySelectorAll(".choice-button").forEach(item=>{
+      const active=item===button;
+      item.classList.toggle("active",active);
+      item.setAttribute("aria-pressed",String(active));
+    });
+    onSelect(button.dataset.value);
+  }));
+}
+bindChoices("format-choices",value=>{
+  selectedFormat=value;
+  const ratio={vertical:"9:16",horizontal:"16:9",square:"1:1"}[value];
   document.getElementById("ratio-tag").textContent=ratio;
   document.getElementById("preview-stage").style.aspectRatio=ratio.replace(":"," / ");
 });
+bindChoices("quality-choices",value=>{selectedQuality=value;});
 document.getElementById("start-project").addEventListener("click",()=>{
   const title=document.getElementById("video-title").value.trim();
   if(!title){document.getElementById("video-title").focus();toast("Сначала придумайте название проекта");return;}
-  try{localStorage.setItem("clipvi-current-project",JSON.stringify({title,format:format.value,quality:document.getElementById("video-quality").value,updatedAt:Date.now()}));toast("Черновик проекта создан");}
+  try{localStorage.setItem("clipvi-current-project",JSON.stringify({title,format:selectedFormat,quality:selectedQuality,updatedAt:Date.now()}));toast("Черновик проекта создан");}
   catch(error){toast("Не удалось сохранить черновик в этом браузере");}
 });
 document.querySelectorAll(".source-tab").forEach(button=>button.addEventListener("click",()=>{
