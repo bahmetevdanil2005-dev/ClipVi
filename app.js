@@ -9,6 +9,13 @@ function showView(name){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 navItems.forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
+const createButton=document.querySelector(".nav-create");
+createButton.addEventListener("click",()=>{
+  createButton.classList.remove("pulse");
+  void createButton.offsetWidth;
+  createButton.classList.add("pulse");
+  window.setTimeout(()=>createButton.classList.remove("pulse"),600);
+});
 document.getElementById("open-internet").addEventListener("click",()=>showView("internet"));
 let selectedFormat="vertical";
 let selectedQuality="1080p";
