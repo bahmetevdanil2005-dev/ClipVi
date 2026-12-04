@@ -1,8 +1,11 @@
 const navItems=[...document.querySelectorAll(".nav-item")];
 const views=[...document.querySelectorAll(".view")];
+if(window.lucide){window.lucide.createIcons({attrs:{"stroke-width":1.8}});}
+window.addEventListener("load",()=>{if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});});
 function showView(name){
   views.forEach(view=>view.classList.toggle("active",view.id==="view-"+name));
   navItems.forEach(button=>button.classList.toggle("active",button.dataset.view===name));
+  if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});
   window.scrollTo({top:0,behavior:"smooth"});
 }
 navItems.forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
