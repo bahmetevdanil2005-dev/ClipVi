@@ -112,6 +112,58 @@ const subtitlePhrases=[
   "Найдите свой уникальный почерк",
   "Творите и вдохновляйте других"
 ];
+const accentGrid=document.getElementById("accent-grid");
+const accentNames=["Линия со свечением","Градиентный текст","Неоновое свечение","Маркер сбоку","Объёмный Pop","Мягкие скобки","Кольцо","Заливка цветом","Классические лучи","Лучи со свечением","Вращающиеся лучи"];
+accentNames.forEach((name,index)=>{
+  const card=document.createElement("article");
+  card.className="accent-card kw-"+(index+1);
+  card.innerHTML='<span class="subtitle-card-number">'+String(index+1).padStart(2,"0")+'</span><span class="kw-text">'+name+'</span>';
+  accentGrid.appendChild(card);
+});
+function createAccentRays(card,mode){
+  const ns="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 400 235");
+  svg.setAttribute("class","accent-rays");
+  svg.setAttribute("aria-hidden","true");
+  const defs=document.createElementNS(ns,"defs");
+  const gradient=document.createElementNS(ns,"radialGradient");
+  const gid="accent-ray-gradient-"+mode;
+  gradient.setAttribute("id",gid);
+  gradient.setAttribute("gradientUnits","userSpaceOnUse");
+  gradient.setAttribute("cx","200");gradient.setAttribute("cy","117");gradient.setAttribute("r","130");
+  [["0%","1"],["55%","1"],["95%","0"]].forEach(([offset,opacity])=>{
+    const stop=document.createElementNS(ns,"stop");
+    stop.setAttribute("offset",offset);stop.setAttribute("stop-color","#fff");stop.setAttribute("stop-opacity",opacity);
+    gradient.appendChild(stop);
+  });
+  defs.appendChild(gradient);svg.appendChild(defs);
+  const group=document.createElementNS(ns,"g");group.setAttribute("transform","translate(200 117)");svg.appendChild(group);
+  const target=group;
+  if(mode===11){
+    const rotating=document.createElementNS(ns,"g");
+    const anim=document.createElementNS(ns,"animateTransform");
+    anim.setAttribute("attributeName","transform");anim.setAttribute("type","rotate");
+    anim.setAttribute("from","0 0 0");anim.setAttribute("to","360 0 0");anim.setAttribute("dur","16s");anim.setAttribute("repeatCount","indefinite");
+    rotating.appendChild(anim);group.appendChild(rotating);
+    for(let i=0;i<12;i++){
+      const line=document.createElementNS(ns,"line");
+      line.setAttribute("x1","70");line.setAttribute("y1","0");line.setAttribute("x2","108");line.setAttribute("y2","0");
+      line.setAttribute("transform","rotate("+(i*30)+")");line.setAttribute("stroke","#fff");line.setAttribute("stroke-width","1.5");line.setAttribute("stroke-linecap","round");rotating.appendChild(line);
+    }
+  }else{
+    for(let i=0;i<12;i++){
+      const line=document.createElementNS(ns,"line");
+      line.setAttribute("x1","70");line.setAttribute("y1","0");line.setAttribute("x2","105");line.setAttribute("y2","0");
+      line.setAttribute("transform","rotate("+(i*30)+")");
+      line.setAttribute("stroke",mode===9?"#fff":"url(#"+gid+")");line.setAttribute("stroke-width","1.5");line.setAttribute("stroke-linecap","round");
+      if(mode===10)line.style.filter="drop-shadow(0 0 4px #fff)";
+      target.appendChild(line);
+    }
+  }
+  card.appendChild(svg);
+}
+[9,10,11].forEach(mode=>createAccentRays(accentGrid.children[mode-1],mode));
 for(let i=1;i<=8;i++){
   const card=document.createElement("article");
   card.className="subtitle-card";
