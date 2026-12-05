@@ -233,7 +233,7 @@ let backgroundRunning=false;
 backgroundNames.forEach((name,index)=>{
  const card=document.createElement("article");card.className="background-card";
  const stage=document.createElement("div");stage.className="background-stage s"+(index+1);
- if(index<6){const layer=document.createElement("div");layer.className="layer";stage.appendChild(layer);}
+ if(index<6||index===9){const layer=document.createElement("div");layer.className="layer";stage.appendChild(layer);}
  if(index===3){
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("viewBox","0 0 400 500");svg.setAttribute("preserveAspectRatio","xMidYMid meet");
