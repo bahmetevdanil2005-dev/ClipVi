@@ -353,12 +353,17 @@ function renderBrandLogos(){
  if(!brandGrid||brandGrid.childElementCount)return;
  popularBrands.forEach(([name,slug,color])=>{
   const card=document.createElement("button");card.type="button";card.className="brand-logo-card";card.title="Скопировать: "+name;
-  const image=document.createElement("img");image.loading="lazy";image.alt=name;image.src="https://api.iconify.design/simple-icons:"+slug+".svg?color=%23"+color;
-  const fallback=document.createElement("span");fallback.className="brand-logo-fallback";fallback.textContent=name;
-  image.addEventListener("error",()=>{image.remove();card.classList.add("text-logo");});
+  const image=document.createElement("img");image.loading="lazy";image.alt=name;image.decoding="async";
+  const primary="https://cdn.simpleicons.org/"+slug+"/"+color;
+  const secondary="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg";
+  image.src=primary;
+  image.addEventListener("error",()=>{
+   if(image.dataset.fallbackTried!=="yes"){image.dataset.fallbackTried="yes";image.src=secondary;image.classList.add("brand-logo-monochrome");}
+   else{image.remove();card.classList.add("logo-unavailable");}
+  });
   if(slug==="tiktok")image.classList.add("brand-tiktok-mark");
   const label=document.createElement("span");label.className="brand-logo-name";label.textContent=name;
-  card.append(image,fallback,label);
+  card.append(image,label);
   card.addEventListener("click",()=>{
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(name).then(()=>toast("Бренд выбран · "+name)).catch(()=>toast("Выбран бренд · "+name));
    else toast("Выбран бренд · "+name);
@@ -419,9 +424,11 @@ async function renderMediaLibrary(){
   files.forEach(file=>{
    const card=document.createElement("article");card.className="media-library-card";
    const url=URL.createObjectURL(file.blob);mediaObjectUrls.push(url);
-   const preview=document.createElement(file.category==="Видео"?"video":"img");
-   preview.className="media-library-preview"+(file.category==="Логотипы"?" media-logo-preview":"");
+   const isVectorDoc=file.category==="Логотипы"&&/\\.(ai|eps|pdf)$/i.test(file.name)&&!file.type.startsWith("image/");
+   const preview=document.createElement(file.category==="Видео"?"video":isVectorDoc?"div":"img");
+   preview.className="media-library-preview"+(file.category==="Логотипы"?" media-logo-preview":"")+(isVectorDoc?" media-logo-file":"");
    if(file.category==="Видео"){preview.src=url;preview.controls=true;preview.preload="metadata";}
+   else if(isVectorDoc){preview.textContent=/\\.pdf$/i.test(file.name)?"PDF":/\\.ai$/i.test(file.name)?"AI":"EPS";}
    else{preview.src=url;preview.alt=file.name;}
    const info=document.createElement("div");info.className="media-library-info";
    const name=document.createElement("input");name.type="text";name.className="media-library-name-input";name.value=file.displayName||file.name;name.placeholder="Название файла";name.setAttribute("aria-label","Название файла");
