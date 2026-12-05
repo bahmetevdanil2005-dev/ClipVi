@@ -364,13 +364,12 @@ async function renderBrandLogos(){
  brandObjectUrls.forEach(url=>URL.revokeObjectURL(url));brandObjectUrls=[];
  brandGrid.innerHTML="";
  popularBrands.forEach(([name,slug,color,iconify])=>{
-  const iconifyOverrides={
-   adobe:"adobe",amazon:"amazon",microsoft:"microsoft",linkedin:"linkedin",canva:"canva",
-   slack:"slack-icon",xbox:"xbox",pepsi:"pepsi",lego:"lego","google":"google-icon"
+  const specialLogoSources={
+   google:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg",
+   lego:"https://cdn.simpleicons.org/lego/D01012",
+   openai:"https://cdn.simpleicons.org/openai/412991"
   };
-  const src=iconifyOverrides[slug]
-   ?"https://api.iconify.design/logos:"+iconifyOverrides[slug]+".svg"
-   :"https://cdn.simpleicons.org/"+slug+"/"+color;
+  const src=specialLogoSources[slug]||"https://cdn.simpleicons.org/"+slug+"/"+color;
   const card=brandCard(name,src);card.dataset.brand=name;
   if(slug==="tiktok")card.classList.add("brand-tiktok-card");
   brandGrid.appendChild(card);
