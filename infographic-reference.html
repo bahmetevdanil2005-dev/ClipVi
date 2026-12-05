@@ -454,7 +454,7 @@ const cards=T.map(([name,h,html],i)=>{
   c.innerHTML=`<div class="stage"></div><span class="name">${String(i+1).padStart(2,'0')} ${name}</span>`;
   c.onclick=()=>play(c,html);g.append(c);return[c,html];
 });
-const runAll=()=>cards.forEach(([c,h],i)=>setTimeout(()=>play(c,h),i*110));
+const runAll=()=>cards.forEach(([c,h])=>play(c,h));
 runAll();
 const reportHeight=()=>parent.postMessage({type:'clipvi-infographic-height',height:document.documentElement.scrollHeight},location.origin);
 new ResizeObserver(reportHeight).observe(document.body);window.addEventListener('load',reportHeight);reportHeight();
