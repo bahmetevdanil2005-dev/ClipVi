@@ -349,7 +349,19 @@ const popularBrands=[
  ["Toyota","toyota","EB0A1E","toyota"],["Mastercard","mastercard","EB001B","mastercard"],["Visa","visa","1A1F71","visa"],["PayPal","paypal","003087","paypal"],["eBay","ebay","E53238","ebay"],["IKEA","ikea","0051BA","ikea"],["LEGO","lego","D01012","lego"],["Pinterest","pinterest","BD081C","pinterest"],["Snapchat","snapchat","FFFC00","snapchat"],["WordPress","wordpress","21759B","wordpress"],
  ["Яндекс","yandex","FC3F1D","yandex"],["Яндекс Маркет","yandex-market","FFCC00","yandex-market"],["Яндекс Go","yandex-go","FC3F1D","yandex-go"],["VK","vk","0077FF","vk"],["Одноклассники","odnoklassniki","EE8208","odnoklassniki"],["Касперский","kaspersky","009982","kaspersky"],["2ГИС","2gis","00A54F","2gis"],["Авито","avito","00AAFF","avito"],["Ozon","ozon","005BFF","ozon"],["Wildberries","wildberries","CB11AB","wildberries"],["Мегамаркет","megamarket","FF4B55","megamarket"],
  ["Сбер","sber","21A038","sber"],["Т-Банк","tbank","FFDD2D","tbank"],["Альфа-Банк","alfa-bank","EF3124","alfa-bank"],["ВТБ","vtb","00AEEF","vtb"],["Газпромбанк","gazprombank","0077C8","gazprombank"],["Россельхозбанк","rshb","78BE20","rshb"],["Совкомбанк","sovcombank","00AEEF","sovcombank"],["Почта Банк","pochtabank","F15A22","pochtabank"],["Открытие","otkritie","00AEEF","otkritie"],["Райффайзенбанк","raiffeisen","FEE600","raiffeisen"],
- ["МТС","mts","E30611","mts"],["Билайн","beeline","FFCC00","beeline"],["МегаФон","megafon","00B956","megafon"],["Ростелеком","rostelecom","7700FF","rostelecom"],["РЖД","rzd","D0003B","rzd"],["Госуслуги","gosuslugi","0066B3","gosuslugi"],["RuTube","rutube","FF0033","rutube"],["Кинопоиск","kinopoisk","FF5500","kinopoisk"],["Почта Mail","mailru","005FF9","mailru"],["HeadHunter","hh","D6001C","hh"],["СДЭК","cdek","6A2C91","cdek"]
+ ["МТС","mts","E30611","mts"],["Билайн","beeline","FFCC00","beeline"],["МегаФон","megafon","00B956","megafon"],["Ростелеком","rostelecom","7700FF","rostelecom"],["РЖД","rzd","D0003B","rzd"],["Госуслуги","gosuslugi","0066B3","gosuslugi"],["RuTube","rutube","FF0033","rutube"],["Кинопоиск","kinopoisk","FF5500","kinopoisk"],["Почта Mail","mailru","005FF9","mailru"],["HeadHunter","hh","D6001C","hh"],["СДЭК","cdek","6A2C91","cdek"],
+ // 50 additional international brands
+ ["Threads","threads","000000","threads"],["Bluesky","bluesky","0285FF","bluesky"],["Tumblr","tumblr","35465C","tumblr"],["Mastodon","mastodon","6364FF","mastodon"],["Pinterest Business","pinterest-business","BD081C","pinterest"],["Vimeo","vimeo","1AB7EA","vimeo"],["Dailymotion","dailymotion","0066DC","dailymotion"],["Kick","kick","53FC18","kick"],["Rumble","rumble","85C742","rumble"],["WeChat","wechat","07C160","wechat"],
+ ["Line","line","00C300","line"],["KakaoTalk","kakaotalk","FFCD00","kakaotalk"],["Signal","signal","3A76F0","signal"],["Viber","viber","7360F2","viber"],["Skype","skype","00AFF0","skype"],["Zoom","zoom","2D8CFF","zoom"],["Microsoft Teams","microsoft-teams","6264A7","microsoftteams"],["Trello","trello","0052CC","trello"],["Asana","asana","F06A6A","asana"],["Jira","jira","0052CC","jira"],
+ ["Dropbox","dropbox","0061FF","dropbox"],["Box","box","0061D5","box"],["Evernote","evernote","00A82D","evernote"],["Obsidian","obsidian","7C3AED","obsidian"],["Linear","linear","5E6AD2","linear"],["Shopify","shopify","7AB55C","shopify"],["Payoneer","payoneer","FF4800","payoneer"],["Stripe","stripe","635BFF","stripe"],["Wise","wise","9FE870","wise"],["Revolut","revolut","191C1F","revolut"],
+ ["H&M","hm","E50010","hm"],["Zara","zara","000000","zara"],["Uniqlo","uniqlo","FF0000","uniqlo"],["Gucci","gucci","1B1B1B","gucci"],["Prada","prada","000000","prada"],["Louis Vuitton","louis-vuitton","8A6E4B","louisvuitton"],["Chanel","chanel","000000","chanel"],["Dior","dior","000000","dior"],["Burberry","burberry","000000","burberry"],["Lacoste","lacoste","004526","lacoste"],
+ ["New Balance","new-balance","CF0A2C","newbalance"],["Under Armour","under-armour","1D1D1D","underarmour"],["Reebok","reebok","E41D2D","reebok"],["ASICS","asics","001E62","asics"],["The North Face","the-north-face","000000","thenorthface"],["Converse","converse","000000","converse"],["Vans","vans","000000","vans"],["Porsche","porsche","B12B28","porsche"],["Ferrari","ferrari","D40000","ferrari"],["Mercedes-Benz","mercedes-benz","000000","mercedes"],
+ // 50 additional Russian brands and organizations
+ ["Лента","lenta","0054A6","lenta"],["Магнит","magnit","E31E24","magnit"],["Пятёрочка","pyaterochka","E30613","pyaterochka"],["Перекрёсток","perekrestok","00A650","perekrestok"],["ВкусВилл","vkusvill","00A651","vkusvill"],["Дикси","dixy","E31E24","dixy"],["Самокат","samokat","FF4D4D","samokat"],["Яндекс Лавка","yandex-lavka","FC3F1D","yandex-lavka"],["Купер","kuper","6B4EFF","kuper"],["Lamoda","lamoda","000000","lamoda"],
+ ["Циан","cian","00AEEF","cian"],["Домклик","domclick","21A038","domclick"],["СберМаркетинг","sbermarketing","21A038","sber"],["Роснефть","rosneft","E31E24","rosneft"],["Газпром","gazprom","0066B3","gazprom"],["Лукойл","lukoil","D71920","lukoil"],["Татнефть","tatneft","006B3F","tatneft"],["Новатэк","novatek","00529B","novatek"],["Норникель","nornickel","0072BC","nornickel"],["Северсталь","severstal","0066B3","severstal"],
+ ["Полюс","polyus","E2B13C","polyus"],["ФосАгро","phosagro","006B3F","phosagro"],["Ростех","rostec","0072BC","rostec"],["Росатом","rosatom","E31E24","rosatom"],["Роскосмос","roscosmos","0055A4","roscosmos"],["Аэрофлот","aeroflot","003DA5","aeroflot"],["Победа","pobeda","FFCC00","pobeda"],["S7 Airlines","s7","B5D334","s7airlines"],["Уральские авиалинии","ural-airlines","D71920","uralairlines"],["Почта России","pochta","0055A4","pochta"],
+ ["Т2","t2","000000","t2"],["Yota","yota","000000","yota"],["Дом.ru","domru","00AEEF","domru"],["Selectel","selectel","00AEEF","selectel"],["VK Музыка","vk-music","0077FF","vk"],["Дзен","dzen","000000","dzen"],["Читай-город","chitai-gorod","E31E24","chitai-gorod"],["Литрес","litres","F15A24","litres"],["IVI","ivi","FF4D4D","ivi"],["Okko","okko","000000","okko"],
+ ["Матч ТВ","matchtv","00AEEF","matchtv"],["Чемпионат","championat","E31E24","championat"],["РБК","rbc","111111","rbc"],["Т⁠—Ж","tjournal","111111","tjournal"],["КонсультантПлюс","consultantplus","006B3F","consultantplus"],["1С","1c","D71920","1c"],["Контур","kontur","00AEEF","kontur"],["Точка","tochka","000000","tochka"],["ЮMoney","yoomoney","8B3FFD","yoomoney"],["QIWI","qiwi","FF6C00","qiwi"]
 ];
 const brandSection=document.getElementById("brand-logo-section");
 const brandGrid=document.getElementById("brand-logo-grid");
@@ -367,19 +379,9 @@ async function renderBrandLogos(){
  brandObjectUrls.forEach(url=>URL.revokeObjectURL(url));brandObjectUrls=[];
  brandGrid.innerHTML="";
  const traceLogoUrls={
-  yandex:"yandex.svg",
-  "yandex-market":"yandex-market.svg","yandex-go":"yandex-go.svg",
-  "2gis":"2gis.svg",avito:"avito.svg",megamarket:"mega-market.svg",
-  sber:"sber.svg",tbank:"t-bank.svg","alfa-bank":"alfa-bank.svg",vtb:"vtb.svg",
-  gazprombank:"https://trace-logos.ru/assets/logos/pngs/gazprom-bank.png",
-  rshb:"rshb.svg",sovcombank:"sovcombank.svg",pochtabank:"pochtabank.svg",
-  otkritie:"otkritie.svg",raiffeisen:"raiffeisen.svg",
-  beeline:"beeline.svg",megafon:"megafon.svg",
-  rzd:"rzd.svg",gosuslugi:"gosuslugi.svg",
-  rutube:"rutube.svg",
-  mailru:"mail-ru.svg",
-  hh:"https://trace-logos.ru/assets/logos/pngs/apple/26/color/headhunter.png",
-  cdek:"sdek.svg"
+  yandex:"yandex.svg","yandex-market":"yandex-market.svg","yandex-go":"yandex-go.svg","2gis":"2gis.svg",avito:"avito.svg",megamarket:"mega-market.svg",
+  sber:"sber.svg",tbank:"t-bank.svg","alfa-bank":"alfa-bank.svg",vtb:"vtb.svg",gazprombank:"https://trace-logos.ru/assets/logos/pngs/gazprom-bank.png",rshb:"rshb.svg",sovcombank:"sovcombank.svg",
+  otkritie:"otkritie.svg",raiffeisen:"raiffeisen.svg",beeline:"beeline.svg",megafon:"megafon.svg",rzd:"rzd.svg",gosuslugi:"gosuslugi.svg",rutube:"rutube.svg",mailru:"mail-ru.svg",hh:"https://trace-logos.ru/assets/logos/pngs/apple/26/color/headhunter.png",cdek:"sdek.svg"
  };
  const traceBase="https://trace-logos.ru/assets/logos/svgs/";
  const traceSlugs=new Set(Object.keys(traceLogoUrls));
@@ -388,10 +390,10 @@ async function renderBrandLogos(){
   const officialSlug=officialLogoSlugs[slug];
   const traceFile=traceLogoUrls[slug];
   const iconifyRussian={
-   mts:["https://api.iconify.design/logos:mts.svg","https://cdn.simpleicons.org/mts/E30611"],
-   rostelecom:["https://api.iconify.design/logos:rostelecom.svg","https://cdn.simpleicons.org/rostelecom/7700FF"],
-   pochtabank:["https://api.iconify.design/logos:postbank.svg","https://cdn.simpleicons.org/pochtabank/F15A22"]
-  };
+  mts:["https://api.iconify.design/logos:mts.svg","https://logos-download.com/wp-content/uploads/2023/01/MTS_(Russia)_Logo_2023.svg"],
+  rostelecom:["https://www.company.rt.ru/upload/iblock/brand/rostelecom_logo.png","https://api.iconify.design/logos:rostelecom.svg"],
+  pochtabank:["https://api.iconify.design/logos:postbank.svg","https://api.iconify.design/logos:pochta-bank.svg"]
+ };
   const sources=traceFile
    ?[traceFile.startsWith("http")?traceFile:traceBase+traceFile,"https://cdn.simpleicons.org/"+slug+"/"+color]
    :iconifyRussian[slug]
