@@ -223,16 +223,12 @@ libraryFilters.forEach(button=>{
     const showSubtitles=category==="Субтитры";
     const showBackgrounds=category==="Фоны";
     const showIcons=category==="Иконки";
-    const showUi=category==="UI";
-    const showInfographics=category==="Инфографика";
-    const showMedia=["Фото","Видео","Гиф","Логотипы"].includes(category);
+    const showUi=category==="UI";const showMedia=["Фото","Видео","Гиф","Логотипы"].includes(category);
     libraryAssets.hidden=!showSubtitles;
     libraryBackgrounds.hidden=!showBackgrounds;
     libraryIconPanel.hidden=!showIcons;
     libraryMediaPanel.hidden=!showMedia;
-    libraryUiPanel.hidden=!showUi;
-    libraryInfographicPanel.hidden=!showInfographics;
-    libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons||showMedia||showUi;
+    libraryUiPanel.hidden=!showUi;libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons||showMedia||showUi;
     if(showMedia)openMediaCategory(category);
     if(!showSubtitles)subtitleGrid.querySelectorAll(".subtitle-card").forEach(stopSubtitlePreview);
     if(showBackgrounds)startBackgroundCanvases();else stopBackgroundCanvases();
