@@ -744,3 +744,10 @@ video.media-library-preview{object-fit:contain}
 /* The supplied UI reference runs in an isolated document so its original CSS and animations remain untouched. */
 .ui-reference-frame{display:block;width:100%;height:2280px;border:0;border-radius:22px;background:transparent!important;color-scheme:dark;}
 @media(max-width:700px){.ui-reference-frame{height:5900px;}}
+
+
+/* UI previews use the exact same transparent canvas and glass cards as Subtitles. */
+.library-ui-panel,
+.library-ui-panel[aria-live],
+.ui-reference-frame{background:transparent!important;background-color:transparent!important;box-shadow:none!important;}
+.ui-reference-frame{border:0!important;border-radius:0!important;}
