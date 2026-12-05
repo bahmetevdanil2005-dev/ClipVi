@@ -338,6 +338,35 @@ const mediaStorageNote=document.getElementById("media-storage-note");
 let currentMediaCategory="Фото";
 let mediaDbPromise=null;
 let mediaObjectUrls=[];
+
+// Curated official brand symbols from the Simple Icons open-source collection.
+const popularBrands=[
+ ["Adobe","adobe","EB1000"],["Amazon","amazon","111111"],["Apple","apple","111111"],["Google","google","4285F4"],["Microsoft","microsoft","5E5E5E"],["Meta","meta","0866FF"],["Instagram","instagram","E4405F"],["Facebook","facebook","0866FF"],["X","x","111111"],["TikTok","tiktok","111111"],
+ ["YouTube","youtube","FF0033"],["Netflix","netflix","E50914"],["Spotify","spotify","1DB954"],["Twitch","twitch","9146FF"],["Discord","discord","5865F2"],["Telegram","telegram","26A5E4"],["WhatsApp","whatsapp","25D366"],["LinkedIn","linkedin","0A66C2"],["GitHub","github","181717"],["Reddit","reddit","FF4500"],
+ ["Figma","figma","F24E1E"],["Canva","canva","00C4CC"],["Slack","slack","4A154B"],["Notion","notion","111111"],["OpenAI","openai","412991"],["NVIDIA","nvidia","76B900"],["Samsung","samsung","1428A0"],["Sony","sony","000000"],["PlayStation","playstation","003791"],["Xbox","xbox","107C10"],
+ ["Nike","nike","111111"],["Adidas","adidas","000000"],["Puma","puma","242B2F"],["Coca-Cola","cocacola","E61D2B"],["Pepsi","pepsi","004B93"],["McDonald's","mcdonalds","FFC72C"],["Starbucks","starbucks","006241"],["Uber","uber","000000"],["Airbnb","airbnb","FF5A5F"],["Tesla","tesla","E82127"],
+ ["Toyota","toyota","EB0A1E"],["Mastercard","mastercard","EB001B"],["Visa","visa","1A1F71"],["PayPal","paypal","003087"],["eBay","ebay","E53238"],["IKEA","ikea","0051BA"],["LEGO","lego","D01012"],["Pinterest","pinterest","BD081C"],["Snapchat","snapchat","FFFC00"],["WordPress","wordpress","21759B"]
+];
+const brandSection=document.getElementById("brand-logo-section");
+const brandGrid=document.getElementById("brand-logo-grid");
+function renderBrandLogos(){
+ if(!brandGrid||brandGrid.childElementCount)return;
+ popularBrands.forEach(([name,slug,color])=>{
+  const card=document.createElement("button");card.type="button";card.className="brand-logo-card";card.title="Скопировать: "+name;
+  const image=document.createElement("img");image.loading="lazy";image.alt=name;image.src="https://cdn.simpleicons.org/"+slug+"/"+color;
+  const fallback=document.createElement("span");fallback.className="brand-logo-fallback";fallback.textContent=name;
+  image.addEventListener("error",()=>{image.hidden=true;card.classList.add("text-logo");});
+  const label=document.createElement("span");label.className="brand-logo-name";label.textContent=name;
+  card.append(image,fallback,label);
+  card.addEventListener("click",()=>{
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(name).then(()=>toast("Бренд выбран · "+name)).catch(()=>toast("Выбран бренд · "+name));
+   else toast("Выбран бренд · "+name);
+   brandGrid.querySelectorAll(".brand-logo-card.selected").forEach(item=>item.classList.remove("selected"));card.classList.add("selected");
+  });
+  brandGrid.appendChild(card);
+ });
+ const count=document.getElementById("brand-logo-count");if(count)count.textContent=popularBrands.length+" логотипов";
+}
 const mediaConfig={
  "Фото":{accept:"image/*",hint:"JPG, PNG, WebP и другие изображения"},
  "Видео":{accept:"video/*",hint:"MP4, WebM, MOV и другие видеоформаты"},
@@ -366,6 +395,7 @@ async function mediaRequest(mode,action){
 }
 async function openMediaCategory(category){
  currentMediaCategory=category;
+ if(brandSection){brandSection.hidden=category!=="Логотипы";if(category==="Логотипы")renderBrandLogos();}
  mediaTitle.textContent=category;
  mediaInput.accept=mediaConfig[category].accept;
  mediaHint.textContent=mediaConfig[category].hint+" · можно выбрать несколько файлов";
