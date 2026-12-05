@@ -764,3 +764,13 @@ video.media-library-preview{object-fit:contain}
 .brand-logo-card.text-logo .brand-logo-fallback{display:block}
 .brand-logo-name{font-size:12px;font-weight:650;opacity:.78;text-align:center;line-height:1.2}
 @media(max-width:600px){.brand-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.brand-logo-card{min-height:100px;padding:12px 6px}.brand-logo-card img{width:36px;height:36px}}
+
+
+/* Logo assets: light preview surface keeps black and low-contrast marks readable. */
+.brand-logo-card img{box-sizing:border-box;width:54px;height:54px;padding:8px;border-radius:13px;background:#f7f7f8;object-fit:contain;filter:none}
+.brand-logo-card img.brand-tiktok-mark{filter:drop-shadow(-2px 0 0 #25f4ee) drop-shadow(2px 0 0 #fe2c55)}
+.brand-logo-card.text-logo .brand-logo-fallback{color:#f7f7f8}
+.brand-logo-card .brand-logo-name{color:rgba(255,255,255,.82)}
+.media-library-card:has(.media-logo-preview){background:#f4f4f5;border-color:rgba(255,255,255,.22)}
+.media-logo-preview{height:170px;padding:14px;box-sizing:border-box;object-fit:contain!important;background:#f4f4f5!important}
+@media(max-width:600px){.brand-logo-card img{width:48px;height:48px;padding:7px}.media-logo-preview{height:145px}}
