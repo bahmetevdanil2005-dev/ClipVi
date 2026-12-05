@@ -17,16 +17,17 @@
 
   * { box-sizing: border-box; }
 
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+    min-height: 0 !important;
+    background: transparent !important;
+  }
   body {
-    margin: 0;
-    padding: 0;
-    background: transparent;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: block;
     -webkit-font-smoothing: antialiased;
-    min-height: 0; width: 100%;
   }
 
   .header { text-align: center; margin-bottom: 60px; }
@@ -144,44 +145,68 @@
 
   /* 04. iOS 3D TOGGLE */
   .toggle-3d {
-    width: 96px; height: 54px;
-    position: relative; isolation: isolate; overflow: hidden;
+    width: 96px;
+    height: 54px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     border-radius: 999px;
     background: linear-gradient(145deg, #303036, #17171b);
     border: 1px solid rgba(255,255,255,.2);
-    box-shadow: inset 0 3px 7px rgba(0,0,0,.65), 0 12px 25px rgba(0,0,0,.42), 0 0 0 1px rgba(0,0,0,.35);
-    animation: toggleTrack 5s infinite cubic-bezier(.4,0,.2,1);
+    box-shadow: inset 0 3px 7px rgba(0,0,0,.62), 0 12px 25px rgba(0,0,0,.4);
+    animation: toggleTrack 4.8s cubic-bezier(.4,0,.2,1) infinite;
   }
   .toggle-3d::after {
-    content:""; position:absolute; inset:2px; border-radius:inherit;
-    box-shadow:inset 0 1px 2px rgba(255,255,255,.16); pointer-events:none; z-index:3;
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.16);
+    pointer-events: none;
+    z-index: 3;
   }
   .toggle-knob {
-    position:absolute; z-index:2; top:4px; left:4px;
-    width:44px; height:44px; border-radius:50%;
-    background:linear-gradient(155deg,#fff 0%,#f1f1f4 48%,#c9c9d0 100%);
-    border:1px solid rgba(255,255,255,.95);
-    box-shadow:0 4px 7px rgba(0,0,0,.42),0 1px 2px rgba(0,0,0,.24),inset 0 2px 2px #fff;
-    animation:toggleMove 5s infinite cubic-bezier(.22,.8,.25,1);
-    will-change:transform;
+    position: absolute;
+    z-index: 2;
+    top: 4px;
+    left: 4px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(155deg,#fff 0%,#f1f1f4 48%,#c9c9d0 100%);
+    border: 1px solid rgba(255,255,255,.95);
+    box-shadow: 0 4px 7px rgba(0,0,0,.42), 0 1px 2px rgba(0,0,0,.24), inset 0 2px 2px #fff;
+    animation: toggleMove 4.8s cubic-bezier(.4,0,.2,1) infinite;
+    will-change: transform;
   }
   .toggle-bg-anim {
-    position:absolute; inset:0; z-index:1; border-radius:inherit;
-    background:linear-gradient(135deg,#36e36a,#20b94e);
-    box-shadow:inset 0 0 18px rgba(255,255,255,.13);
-    animation:toggleBg 5s infinite steps(1);
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: linear-gradient(115deg,#39e96d 0%,#28cf58 48%,#19b94b 100%);
+    box-shadow: inset 0 0 18px rgba(255,255,255,.16);
+    opacity: 0;
+    animation: toggleBg 4.8s cubic-bezier(.4,0,.2,1) infinite;
+    will-change: opacity;
   }
   @keyframes toggleMove {
-    0%, 38%, 100% { transform:translateX(44px); }
-    48%, 88% { transform:translateX(0); }
+    0%, 12% { transform: translateX(0); }
+    38%, 62% { transform: translateX(44px); }
+    88%, 100% { transform: translateX(0); }
   }
   @keyframes toggleBg {
-    0%, 38%, 100% { opacity:1; }
-    48%, 88% { opacity:0; }
+    0%, 12% { opacity: 0; }
+    38%, 62% { opacity: 1; }
+    88%, 100% { opacity: 0; }
   }
   @keyframes toggleTrack {
-    0%, 38%, 100% { box-shadow:inset 0 3px 7px rgba(0,0,0,.28),0 12px 25px rgba(0,0,0,.35),0 0 20px rgba(50,215,75,.22); }
-    48%, 88% { box-shadow:inset 0 3px 7px rgba(0,0,0,.65),0 12px 25px rgba(0,0,0,.42),0 0 0 rgba(50,215,75,0); }
+    0%, 12%, 88%, 100% {
+      box-shadow: inset 0 3px 7px rgba(0,0,0,.62), 0 12px 25px rgba(0,0,0,.4), 0 0 0 rgba(50,215,75,0);
+    }
+    38%, 62% {
+      box-shadow: inset 0 3px 7px rgba(0,0,0,.25), 0 12px 25px rgba(0,0,0,.34), 0 0 22px rgba(50,215,75,.3);
+    }
   }
 
   /* 05. SIRI AI PULSE */
