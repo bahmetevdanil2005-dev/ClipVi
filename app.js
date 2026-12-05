@@ -222,7 +222,7 @@ libraryFilters.forEach(button=>{
     const showSubtitles=category==="Субтитры";
     const showBackgrounds=category==="Фоны";
     const showIcons=category==="Иконки";
-    const showMedia=["Фото","Видео","Гиф"].includes(category);
+    const showMedia=["Фото","Видео","Гиф","Логотипы"].includes(category);
     libraryAssets.hidden=!showSubtitles;
     libraryBackgrounds.hidden=!showBackgrounds;
     libraryIconPanel.hidden=!showIcons;
@@ -338,7 +338,8 @@ let mediaObjectUrls=[];
 const mediaConfig={
  "Фото":{accept:"image/*",hint:"JPG, PNG, WebP и другие изображения"},
  "Видео":{accept:"video/*",hint:"MP4, WebM, MOV и другие видеоформаты"},
- "Гиф":{accept:".gif,image/gif",hint:"GIF-анимации"}
+ "Гиф":{accept:".gif,image/gif",hint:"GIF-анимации"},
+ "Логотипы":{accept:"image/*,.svg,.ai,.eps,.pdf",hint:"PNG, SVG, WebP и другие файлы логотипов"}
 };
 function openMediaDb(){
  if(mediaDbPromise)return mediaDbPromise;
