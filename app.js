@@ -374,10 +374,10 @@ async function renderBrandLogos(){
   gazprombank:"https://trace-logos.ru/assets/logos/pngs/gazprom-bank.png",
   rshb:"rshb.svg",sovcombank:"sovcombank.svg",pochtabank:"pochtabank.svg",
   otkritie:"otkritie.svg",raiffeisen:"raiffeisen.svg",
-  mts:"mts.svg",beeline:"beeline.svg",megafon:"megafon.svg",
-  rostelecom:"rostelecom.svg",rzd:"rzd.svg",gosuslugi:"gosuslugi.svg",
+  beeline:"beeline.svg",megafon:"megafon.svg",
+  rzd:"rzd.svg",gosuslugi:"gosuslugi.svg",
   rutube:"rutube.svg",
-  mailru:"mailru.svg",
+  mailru:"mail-ru.svg",
   hh:"https://trace-logos.ru/assets/logos/pngs/apple/26/color/headhunter.png",
   cdek:"sdek.svg"
  };
@@ -387,9 +387,16 @@ async function renderBrandLogos(){
  popularBrands.forEach(([name,slug,color])=>{
   const officialSlug=officialLogoSlugs[slug];
   const traceFile=traceLogoUrls[slug];
+  const iconifyRussian={
+   mts:["https://api.iconify.design/logos:mts.svg","https://cdn.simpleicons.org/mts/E30611"],
+   rostelecom:["https://api.iconify.design/logos:rostelecom.svg","https://cdn.simpleicons.org/rostelecom/7700FF"],
+   pochtabank:["https://api.iconify.design/logos:postbank.svg","https://cdn.simpleicons.org/pochtabank/F15A22"]
+  };
   const sources=traceFile
    ?[traceFile.startsWith("http")?traceFile:traceBase+traceFile,"https://cdn.simpleicons.org/"+slug+"/"+color]
-   :slug==="pepsi"
+   :iconifyRussian[slug]
+    ?iconifyRussian[slug]
+    :slug==="pepsi"
     ?["https://cdn.simpleicons.org/pepsi/004B93","https://thesvg.org/icons/pepsi/default.svg"]
     :officialSlug
      ?["https://thesvg.org/icons/"+officialSlug+"/default.svg","https://cdn.simpleicons.org/"+slug+"/"+color,"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"]
