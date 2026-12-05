@@ -100,6 +100,7 @@ const libraryFilters=[...document.querySelectorAll(".library-filter")];
 const libraryAssets=document.getElementById("library-assets");
 const libraryBackgrounds=document.getElementById("library-backgrounds");
 const libraryIconPanel=document.getElementById("library-icon-panel");
+const libraryMediaPanel=document.getElementById("library-media-panel");
 const backgroundGrid=document.getElementById("background-grid");
 const libraryEmptySpace=document.getElementById("library-empty-space");
 const subtitleGrid=document.getElementById("subtitle-grid");
@@ -221,10 +222,13 @@ libraryFilters.forEach(button=>{
     const showSubtitles=category==="Субтитры";
     const showBackgrounds=category==="Фоны";
     const showIcons=category==="Иконки";
+    const showMedia=["Фото","Видео","Гиф"].includes(category);
     libraryAssets.hidden=!showSubtitles;
     libraryBackgrounds.hidden=!showBackgrounds;
     libraryIconPanel.hidden=!showIcons;
-    libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons;
+    libraryMediaPanel.hidden=!showMedia;
+    libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons||showMedia;
+    if(showMedia)openMediaCategory(category);
     if(!showSubtitles)subtitleGrid.querySelectorAll(".subtitle-card").forEach(stopSubtitlePreview);
     if(showBackgrounds)startBackgroundCanvases();else stopBackgroundCanvases();
   });
@@ -317,6 +321,118 @@ function startBackgroundCanvases(){
 }
 window.addEventListener("resize",()=>{if(backgroundRunning)backgroundCanvases.forEach(canvas=>canvas._resize&&canvas._resize());});
 
+
+
+// User media library: files are stored as Blobs in IndexedDB and survive page reloads.
+const mediaInput=document.getElementById("media-file-input");
+const mediaDropzone=document.getElementById("media-upload-zone");
+const mediaGrid=document.getElementById("media-library-grid");
+const mediaEmpty=document.getElementById("media-library-empty");
+const mediaTitle=document.getElementById("media-panel-title");
+const mediaCount=document.getElementById("media-total-count");
+const mediaHint=document.getElementById("media-upload-hint");
+const mediaStorageNote=document.getElementById("media-storage-note");
+let currentMediaCategory="Фото";
+let mediaDbPromise=null;
+let mediaObjectUrls=[];
+const mediaConfig={
+ "Фото":{accept:"image/*",hint:"JPG, PNG, WebP и другие изображения"},
+ "Видео":{accept:"video/*",hint:"MP4, WebM, MOV и другие видеоформаты"},
+ "Гиф":{accept:".gif,image/gif",hint:"GIF-анимации"}
+};
+function openMediaDb(){
+ if(mediaDbPromise)return mediaDbPromise;
+ mediaDbPromise=new Promise((resolve,reject)=>{
+  const request=indexedDB.open("clipvi-media-library",1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("files")){const store=db.createObjectStore("files",{keyPath:"id",autoIncrement:true});store.createIndex("category","category",{unique:false});}};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error("Не удалось открыть хранилище"));
+ });
+ return mediaDbPromise;
+}
+async function mediaRequest(mode,action){
+ const db=await openMediaDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("files",mode);
+  const request=action(tx.objectStore("files"));
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||tx.error);
+  tx.onabort=()=>reject(tx.error||new Error("Операция отменена"));
+ });
+}
+async function openMediaCategory(category){
+ currentMediaCategory=category;
+ mediaTitle.textContent=category;
+ mediaInput.accept=mediaConfig[category].accept;
+ mediaHint.textContent=mediaConfig[category].hint+" · можно выбрать несколько файлов";
+ await renderMediaLibrary();
+}
+function formatMediaSize(bytes){
+ if(bytes<1024*1024)return (bytes/1024).toFixed(0)+" КБ";
+ return (bytes/(1024*1024)).toFixed(1)+" МБ";
+}
+function releaseMediaUrls(){
+ mediaObjectUrls.forEach(url=>URL.revokeObjectURL(url));
+ mediaObjectUrls=[];
+}
+async function renderMediaLibrary(){
+ releaseMediaUrls();
+ try{
+  const all=await mediaRequest("readonly",store=>store.getAll());
+  const files=all.filter(file=>file.category===currentMediaCategory).sort((a,b)=>b.createdAt-a.createdAt);
+  mediaGrid.innerHTML="";
+  files.forEach(file=>{
+   const card=document.createElement("article");card.className="media-library-card";
+   const url=URL.createObjectURL(file.blob);mediaObjectUrls.push(url);
+   const preview=document.createElement(file.category==="Видео"?"video":"img");
+   preview.className="media-library-preview";
+   if(file.category==="Видео"){preview.src=url;preview.controls=true;preview.preload="metadata";}
+   else{preview.src=url;preview.alt=file.name;}
+   const info=document.createElement("div");info.className="media-library-info";
+   const name=document.createElement("strong");name.textContent=file.name;
+   const meta=document.createElement("span");meta.textContent=formatMediaSize(file.size);
+   info.append(name,meta);
+   const remove=document.createElement("button");remove.type="button";remove.className="media-delete-button";remove.setAttribute("aria-label","Удалить "+file.name);remove.innerHTML='<i data-lucide="trash-2"></i>';
+   remove.addEventListener("click",async()=>{try{await mediaRequest("readwrite",store=>store.delete(file.id));toast("Файл удалён");await renderMediaLibrary();}catch(error){toast("Не удалось удалить файл");}});
+   card.append(preview,info,remove);mediaGrid.appendChild(card);
+  });
+  mediaCount.textContent=files.length+" файлов";
+  mediaEmpty.hidden=files.length>0;
+  mediaGrid.hidden=files.length===0;
+  if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});
+ }catch(error){
+  mediaStorageNote.textContent="Не удалось открыть локальное хранилище. Проверьте настройки браузера.";
+  toast("Хранилище файлов недоступно");
+ }
+}
+async function addMediaFiles(fileList){
+ const files=[...fileList];
+ if(!files.length)return;
+ let added=0,skipped=0;
+ try{
+  const db=await openMediaDb();
+  for(const file of files){
+   const valid=currentMediaCategory==="Фото"?file.type.startsWith("image/")&&file.type!=="image/gif":
+    currentMediaCategory==="Видео"?file.type.startsWith("video/"):
+    (file.type==="image/gif"||file.name.toLowerCase().endsWith(".gif"));
+   if(!valid){skipped++;continue;}
+   await mediaRequest("readwrite",store=>store.add({category:currentMediaCategory,name:file.name,type:file.type,size:file.size,createdAt:Date.now(),blob:file}));
+   added++;
+  }
+  await renderMediaLibrary();
+  if(added)toast("Добавлено файлов: "+added);
+  if(skipped)toast("Пропущено неподходящих файлов: "+skipped);
+ }catch(error){
+  mediaStorageNote.textContent="Не хватило места или браузер запретил запись. Попробуйте файлы меньшего размера.";
+  toast("Не удалось сохранить файлы в браузере");
+ }
+ mediaInput.value="";
+}
+mediaDropzone.addEventListener("click",()=>mediaInput.click());
+mediaInput.addEventListener("change",()=>addMediaFiles(mediaInput.files));
+["dragenter","dragover"].forEach(type=>mediaDropzone.addEventListener(type,event=>{event.preventDefault();mediaDropzone.classList.add("drag-over");}));
+["dragleave","drop"].forEach(type=>mediaDropzone.addEventListener(type,event=>{event.preventDefault();mediaDropzone.classList.remove("drag-over");}));
+mediaDropzone.addEventListener("drop",event=>addMediaFiles(event.dataTransfer.files));
 
 // Large curated Iconify collection: vector assets are imported on demand from open icon sets.
 const iconPanel=document.getElementById("library-icon-panel");
