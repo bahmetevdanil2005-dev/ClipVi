@@ -485,23 +485,6 @@ const cards=T.map(([name,h,html],i)=>{
   c.innerHTML=`<div class="stage"></div><span class="name">${String(i+1).padStart(2,'0')} ${name}</span>`;
   c.onclick=()=>play(c,html);g.append(c);return[c,html];
 });
-/* Animate only cards that are actually on screen. This avoids 59 previews
-   competing for the main thread and keeps every animation frame smooth. */
-const started=new WeakSet();
-const startCard=([card,markup])=>{
-  if(started.has(card))return;
-  started.add(card);
-  play(card,markup);
-};
-const previewObserver=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{
-    if(!entry.isIntersecting)return;
-    const item=cards.find(([card])=>card===entry.target);
-    if(item)startCard(item);
-    previewObserver.unobserve(entry.target);
-  });
-},{root:null,rootMargin:"80px 0px",threshold:0.08});
-cards.forEach(([card])=>previewObserver.observe(card));
 const runAll=()=>cards.forEach(item=>{const [card]=item;const r=card.getBoundingClientRect();if(r.bottom>-80&&r.top<innerHeight+80)startCard(item)});
 document.getElementById('all').onclick=runAll;
 document.getElementById('ch').onclick=()=>document.body.classList.toggle('chroma');
