@@ -452,8 +452,8 @@ async function renderMediaLibrary(){
    card.append(preview,info,remove);mediaGrid.appendChild(card);
   });
   mediaCount.textContent=files.length+" файлов";
-  mediaEmpty.hidden=files.length>0;
-  mediaGrid.hidden=files.length===0;
+  mediaEmpty.hidden=files.length>0||currentMediaCategory==="Логотипы";
+  mediaGrid.hidden=files.length===0||currentMediaCategory==="Логотипы";
   if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});
  }catch(error){
   mediaStorageNote.textContent="Не удалось открыть локальное хранилище. Проверьте настройки браузера.";
