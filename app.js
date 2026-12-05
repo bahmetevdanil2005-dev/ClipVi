@@ -101,6 +101,7 @@ const libraryAssets=document.getElementById("library-assets");
 const libraryBackgrounds=document.getElementById("library-backgrounds");
 const libraryIconPanel=document.getElementById("library-icon-panel");
 const libraryMediaPanel=document.getElementById("library-media-panel");
+const libraryUiPanel=document.getElementById("library-ui-panel");
 const backgroundGrid=document.getElementById("background-grid");
 const libraryEmptySpace=document.getElementById("library-empty-space");
 const subtitleGrid=document.getElementById("subtitle-grid");
@@ -222,12 +223,14 @@ libraryFilters.forEach(button=>{
     const showSubtitles=category==="Субтитры";
     const showBackgrounds=category==="Фоны";
     const showIcons=category==="Иконки";
+    const showUi=category==="UI";
     const showMedia=["Фото","Видео","Гиф","Логотипы"].includes(category);
     libraryAssets.hidden=!showSubtitles;
     libraryBackgrounds.hidden=!showBackgrounds;
     libraryIconPanel.hidden=!showIcons;
     libraryMediaPanel.hidden=!showMedia;
-    libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons||showMedia;
+    libraryUiPanel.hidden=!showUi;
+    libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons||showMedia||showUi;
     if(showMedia)openMediaCategory(category);
     if(!showSubtitles)subtitleGrid.querySelectorAll(".subtitle-card").forEach(stopSubtitlePreview);
     if(showBackgrounds)startBackgroundCanvases();else stopBackgroundCanvases();
@@ -437,6 +440,38 @@ mediaInput.addEventListener("change",()=>addMediaFiles(mediaInput.files));
 ["dragenter","dragover"].forEach(type=>mediaDropzone.addEventListener(type,event=>{event.preventDefault();mediaDropzone.classList.add("drag-over");}));
 ["dragleave","drop"].forEach(type=>mediaDropzone.addEventListener(type,event=>{event.preventDefault();mediaDropzone.classList.remove("drag-over");}));
 mediaDropzone.addEventListener("drop",event=>addMediaFiles(event.dataTransfer.files));
+
+// Premium 3D UI collection based on the supplied reference.
+const ui3dGrid=document.getElementById("ui3d-grid");
+const ui3dItems=[
+ ["Watch Activity Ring","ring"],["MagSafe Battery","battery"],["Face ID Scan","faceid"],["3D Toggle","toggle"],["Siri AI Orb","orb"],["Windows Cursor","cursor"],["Windows Folder","folder"],["Windows 11 Window","window"],["MacBook","macbook"],["macOS Dock","dock"],["Traffic Lights","traffic"],["AirDrop","airdrop"],["Telegram Send","send"],["Telegram Chat","chat"],["Voice Message","voice"],["Reactions","reactions"],["Clock","clock"],["Windows Monitor","monitor"],["iPhone","iphone"]
+];
+ui3dItems.forEach(([name,type],index)=>{
+ const card=document.createElement("article");card.className="ui3d-card";
+ const stage=document.createElement("div");stage.className="ui3d-stage";
+ const art=document.createElement("div");art.className="ui3d-art ui3d-"+type;
+ const label=document.createElement("span");label.className="ui3d-label";label.textContent=String(index+1).padStart(2,"0")+". "+name;
+ if(type==="ring")art.innerHTML='<i></i><i></i><i></i>';
+ if(type==="battery")art.innerHTML='<span>ϟ</span>';
+ if(type==="faceid")art.innerHTML='<span>⌗</span><i></i>';
+ if(type==="toggle")art.innerHTML='<i></i>';
+ if(type==="orb")art.innerHTML='<i></i>';
+ if(type==="cursor")art.innerHTML='<span>➤</span><i></i>';
+ if(type==="folder")art.innerHTML='<i></i><b></b>';
+ if(type==="window")art.innerHTML='<header><i></i><i></i><i></i></header><section><i></i><i></i><i></i><i></i></section>';
+ if(type==="macbook")art.innerHTML='<i>●</i><b></b>';
+ if(type==="dock")art.innerHTML='<i></i><i></i><i></i><i></i><i></i>';
+ if(type==="traffic")art.innerHTML='<i></i><i></i><i></i>';
+ if(type==="airdrop")art.innerHTML='<i></i><b>◉</b>';
+ if(type==="send")art.innerHTML='<span>➤</span>';
+ if(type==="chat")art.innerHTML='<i>•••</i><b>Привет! 👋</b>';
+ if(type==="voice")art.innerHTML='<b>▶</b><i></i><i></i><i></i><i></i><i></i><small>0:12</small>';
+ if(type==="reactions")art.innerHTML='<b>👍　❤️　🔥</b><i>♥</i>';
+ if(type==="clock")art.innerHTML='<i></i><b></b><small></small>';
+ if(type==="monitor")art.innerHTML='<i>⊞</i><b></b><small></small>';
+ if(type==="iphone")art.innerHTML='<i></i><b>●</b><small></small>';
+ stage.append(art,label);card.appendChild(stage);ui3dGrid.appendChild(card);
+});
 
 // Large curated Iconify collection: vector assets are imported on demand from open icon sets.
 const iconPanel=document.getElementById("library-icon-panel");
