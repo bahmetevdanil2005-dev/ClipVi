@@ -346,7 +346,10 @@ const popularBrands=[
  ["YouTube","youtube","FF0033","youtube"],["Netflix","netflix","E50914","netflix"],["Spotify","spotify","1DB954","spotify"],["Twitch","twitch","9146FF","twitch"],["Discord","discord","5865F2","discord"],["Telegram","telegram","26A5E4","telegram"],["WhatsApp","whatsapp","25D366","whatsapp"],["LinkedIn","linkedin","0A66C2","linkedin"],["GitHub","github","181717","github"],["Reddit","reddit","FF4500","reddit"],
  ["Figma","figma","F24E1E","figma"],["Canva","canva","00C4CC","canva"],["Slack","slack","4A154B","slack"],["Notion","notion","111111","notion"],["OpenAI","openai","412991","openai"],["NVIDIA","nvidia","76B900","nvidia"],["Samsung","samsung","1428A0","samsung"],["Sony","sony","000000","sony"],["PlayStation","playstation","003791","playstation"],["Xbox","xbox","107C10","xbox"],
  ["Nike","nike","111111","nike"],["Adidas","adidas","000000","adidas"],["Puma","puma","242B2F","puma"],["Coca-Cola","cocacola","E61D2B","cocacola"],["Pepsi","pepsi","004B93","pepsi"],["McDonald's","mcdonalds","FFC72C","mcdonalds"],["Starbucks","starbucks","006241","starbucks"],["Uber","uber","000000","uber"],["Airbnb","airbnb","FF5A5F","airbnb"],["Tesla","tesla","E82127","tesla"],
- ["Toyota","toyota","EB0A1E","toyota"],["Mastercard","mastercard","EB001B","mastercard"],["Visa","visa","1A1F71","visa"],["PayPal","paypal","003087","paypal"],["eBay","ebay","E53238","ebay"],["IKEA","ikea","0051BA","ikea"],["LEGO","lego","D01012","lego"],["Pinterest","pinterest","BD081C","pinterest"],["Snapchat","snapchat","FFFC00","snapchat"],["WordPress","wordpress","21759B","wordpress"]
+ ["Toyota","toyota","EB0A1E","toyota"],["Mastercard","mastercard","EB001B","mastercard"],["Visa","visa","1A1F71","visa"],["PayPal","paypal","003087","paypal"],["eBay","ebay","E53238","ebay"],["IKEA","ikea","0051BA","ikea"],["LEGO","lego","D01012","lego"],["Pinterest","pinterest","BD081C","pinterest"],["Snapchat","snapchat","FFFC00","snapchat"],["WordPress","wordpress","21759B","wordpress"],
+ ["Яндекс","yandex","FC3F1D","yandex"],["Яндекс Маркет","yandex-market","FFCC00","yandex-market"],["Яндекс Go","yandex-go","FC3F1D","yandex-go"],["VK","vk","0077FF","vk"],["Одноклассники","odnoklassniki","EE8208","odnoklassniki"],["Касперский","kaspersky","009982","kaspersky"],["2ГИС","2gis","00A54F","2gis"],["Авито","avito","00AAFF","avito"],["Ozon","ozon","005BFF","ozon"],["Wildberries","wildberries","CB11AB","wildberries"],["Мегамаркет","megamarket","FF4B55","megamarket"],
+ ["Сбер","sber","21A038","sber"],["Т-Банк","tbank","FFDD2D","tbank"],["Альфа-Банк","alfa-bank","EF3124","alfa-bank"],["ВТБ","vtb","00AEEF","vtb"],["Газпромбанк","gazprombank","0077C8","gazprombank"],["Россельхозбанк","rshb","78BE20","rshb"],["Совкомбанк","sovcombank","00AEEF","sovcombank"],["Почта Банк","pochtabank","F15A22","pochtabank"],["Открытие","otkritie","00AEEF","otkritie"],["Райффайзенбанк","raiffeisen","FEE600","raiffeisen"],
+ ["МТС","mts","E30611","mts"],["Билайн","beeline","FFCC00","beeline"],["МегаФон","megafon","00B956","megafon"],["Ростелеком","rostelecom","7700FF","rostelecom"],["РЖД","rzd","D0003B","rzd"],["Госуслуги","gosuslugi","0066B3","gosuslugi"],["RuTube","rutube","FF0033","rutube"],["Кинопоиск","kinopoisk","FF5500","kinopoisk"],["Почта Mail","mailru","005FF9","mailru"],["HeadHunter","hh","D6001C","hh"],["СДЭК","cdek","6A2C91","cdek"]
 ];
 const brandSection=document.getElementById("brand-logo-section");
 const brandGrid=document.getElementById("brand-logo-grid");
@@ -363,12 +366,14 @@ async function renderBrandLogos(){
  if(!brandGrid)return;
  brandObjectUrls.forEach(url=>URL.revokeObjectURL(url));brandObjectUrls=[];
  brandGrid.innerHTML="";
- const officialLogoSlugs={adobe:"adobe",amazon:"amazon",google:"google",microsoft:"microsoft",linkedin:"linkedin",canva:"canva",slack:"slack",openai:"openai",xbox:"xbox",pepsi:"pepsi",lego:"lego"};
+ const officialLogoSlugs={adobe:"adobe",amazon:"amazon",google:"google",microsoft:"microsoft",linkedin:"linkedin",canva:"canva",slack:"slack",openai:"openai",xbox:"xbox",lego:"lego",yandex:"yandex",vk:"vk",kaspersky:"kaspersky",ozon:"ozon",wildberries:"wildberries",sber:"sber",tbank:"tbank",mts:"mts",beeline:"beeline",megafon:"megafon",avito:"avito"};
  popularBrands.forEach(([name,slug,color])=>{
   const officialSlug=officialLogoSlugs[slug];
-  const sources=officialSlug
-   ?["https://thesvg.org/icons/"+officialSlug+"/default.svg","https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"]
-   :["https://cdn.simpleicons.org/"+slug+"/"+color,"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"];
+  const sources=slug==="pepsi"
+   ?["https://cdn.simpleicons.org/pepsi/004B93","https://thesvg.org/icons/pepsi/default.svg"]
+   :officialSlug
+    ?["https://thesvg.org/icons/"+officialSlug+"/default.svg","https://cdn.simpleicons.org/"+slug+"/"+color,"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"]
+    :["https://cdn.simpleicons.org/"+slug+"/"+color,"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"];
   const card=brandCard(name,sources[0]);card.dataset.brand=name;
   const mark=card.querySelector("img");let sourceIndex=0;
   mark.addEventListener("error",()=>{
