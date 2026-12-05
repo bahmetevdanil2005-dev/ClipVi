@@ -597,3 +597,25 @@ p,small,b,label,button,span{
 }
 .island.glass:before{display:none!important}
 .island.glass .nav-item.active{background:rgba(255,255,255,.16)}
+
+
+/* Fix missing base layer sizing in imported background previews (01, 02, 03, 05, 06). */
+.background-stage > .layer{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  display:block;
+}
+.s2 > .layer{overflow:hidden}
+.s5 > .layer{overflow:hidden}
+.s6 > .layer{inset:-50%}
+.s9 > .matrix{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  display:grid;
+  grid-template-columns:repeat(14,1fr);
+  grid-template-rows:repeat(18,1fr);
+  gap:3px;
+  padding:6px;
+}
