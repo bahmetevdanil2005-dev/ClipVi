@@ -415,7 +415,9 @@ async function addMediaFiles(fileList){
   for(const file of files){
    const valid=currentMediaCategory==="Фото"?file.type.startsWith("image/")&&file.type!=="image/gif":
     currentMediaCategory==="Видео"?file.type.startsWith("video/"):
-    (file.type==="image/gif"||file.name.toLowerCase().endsWith(".gif"));
+    currentMediaCategory==="Гиф"?(file.type==="image/gif"||file.name.toLowerCase().endsWith(".gif")):
+    currentMediaCategory==="Логотипы"?(file.type.startsWith("image/")||/\\.(svg|ai|eps|pdf)$/i.test(file.name)):
+    false;
    if(!valid){skipped++;continue;}
    await mediaRequest("readwrite",store=>store.add({category:currentMediaCategory,name:file.name,type:file.type,size:file.size,createdAt:Date.now(),blob:file}));
    added++;
