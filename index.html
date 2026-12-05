@@ -133,6 +133,20 @@
             <button class="library-filter" type="button" aria-pressed="false"><i data-lucide="shapes"></i><span>Иконки</span></button>
             <button class="library-filter" type="button" aria-pressed="false"><i data-lucide="chart-no-axes-column"></i><span>Инфографика</span></button>
           </div>
+          <section class="library-media-panel" id="library-media-panel" hidden aria-live="polite">
+            <div class="library-assets-heading"><div><span class="step-label">ВАША КОЛЛЕКЦИЯ</span><h3 id="media-panel-title">Фото</h3></div><span class="library-assets-count" id="media-total-count">0 файлов</span></div>
+            <p class="library-assets-hint">Добавляйте собственные файлы с устройства. Они сохраняются в этом браузере.</p>
+            <input id="media-file-input" class="visually-hidden" type="file" multiple>
+            <button class="media-upload-zone" id="media-upload-zone" type="button">
+              <span class="media-upload-icon"><i data-lucide="cloud-upload"></i></span>
+              <strong>Нажмите, чтобы добавить файлы</strong>
+              <span id="media-upload-hint">Выберите фото на устройстве или перетащите их сюда</span>
+              <small>Файлы останутся в вашей библиотеке после перезагрузки</small>
+            </button>
+            <div class="media-storage-note" id="media-storage-note">Хранение на этом устройстве · можно удалить в любой момент</div>
+            <div class="media-library-grid" id="media-library-grid"></div>
+            <div class="media-library-empty" id="media-library-empty"><i data-lucide="images"></i><b>Здесь пока пусто</b><span>Добавленные файлы появятся в этой коллекции</span></div>
+          </section>
           <section class="library-backgrounds" id="library-backgrounds" hidden aria-live="polite"><div class="library-assets-heading"><div><span class="step-label">АНИМИРОВАННЫЕ МАТЕРИАЛЫ</span><h3>Фоны</h3></div><span class="library-assets-count">14 фонов</span></div><p class="library-assets-hint">Наведите курсор на карточку, чтобы посмотреть движение фона</p><div class="background-grid" id="background-grid"></div></section><section class="library-assets" id="library-assets" hidden aria-live="polite"><div class="library-assets-heading"><div><span class="step-label">СТИЛИ ТЕКСТА</span><h3>Субтитры</h3></div><span class="library-assets-count">8 анимаций</span></div><p class="library-assets-hint">Наведите курсор на карточку, чтобы увидеть анимацию в действии</p><div class="subtitle-grid" id="subtitle-grid"></div><div class="library-assets-heading accent-assets-heading"><div><span class="step-label">ВЫДЕЛЕНИЕ ТЕКСТА</span><h3>Акцентные слова</h3></div><span class="library-assets-count">11 эффектов</span></div><p class="library-assets-hint">Наведите курсор на карточку, чтобы увидеть эффект выделения</p><div class="accent-grid" id="accent-grid"></div></section><section class="library-icon-panel" id="library-icon-panel" hidden aria-live="polite">
             <div class="library-assets-heading"><div><span class="step-label">ICON COLLECTION</span><h3>Иконки</h3></div><span class="library-assets-count" id="icon-total-count">120+ иконок</span></div>
             <p class="library-assets-hint">Большая коллекция SVG-иконок для монтажа. Нажмите на иконку, чтобы выбрать её</p>
