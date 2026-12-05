@@ -275,7 +275,7 @@ function startBackgroundCanvases(){
   resize();canvas._resize=resize;
   function draw(){
    if(!backgroundRunning)return;
-   ctx.clearRect(0,0,w,h);
+   if(effect!==12)ctx.clearRect(0,0,w,h);
    if(effect===11){
     ctx.lineWidth=2.5;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="rgba(37, 99, 235, 0.2)";
     const numLines=26;
