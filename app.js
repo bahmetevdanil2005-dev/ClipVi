@@ -364,14 +364,18 @@ async function renderBrandLogos(){
  brandObjectUrls.forEach(url=>URL.revokeObjectURL(url));brandObjectUrls=[];
  brandGrid.innerHTML="";
  popularBrands.forEach(([name,slug,color,iconify])=>{
-  const specialLogoSources={
-   google:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg",
-   lego:"https://cdn.simpleicons.org/lego/D01012",
-   openai:"https://cdn.simpleicons.org/openai/412991"
-  };
-  const src=specialLogoSources[slug]||"https://cdn.simpleicons.org/"+slug+"/"+color;
-  const card=brandCard(name,src);card.dataset.brand=name;
+  const card=brandCard(name,slug==="google"?"https://www.google.com/favicon.ico":"about:blank");card.dataset.brand=name;
   if(slug==="tiktok")card.classList.add("brand-tiktok-card");
+  const mark=card.querySelector("img");
+  if(slug==="google"){mark.src="https://www.google.com/favicon.ico";mark.classList.add("brand-google-mark");}
+  else if(["adobe","amazon","microsoft","linkedin","canva","slack","xbox","pepsi","lego","openai"].includes(slug)){
+   mark.remove();
+   const symbol=document.createElement("span");symbol.className="brand-logo-symbol";
+   symbol.style.setProperty("--brand-color","#"+color);
+   symbol.style.setProperty("--brand-mask",'url("https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/'+slug+'.svg")');
+   symbol.setAttribute("role","img");symbol.setAttribute("aria-label",name);
+   card.insertBefore(symbol,card.querySelector(".brand-logo-name"));
+  }
   brandGrid.appendChild(card);
  });
  try{
