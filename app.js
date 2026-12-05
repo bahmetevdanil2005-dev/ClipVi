@@ -353,9 +353,10 @@ function renderBrandLogos(){
  if(!brandGrid||brandGrid.childElementCount)return;
  popularBrands.forEach(([name,slug,color])=>{
   const card=document.createElement("button");card.type="button";card.className="brand-logo-card";card.title="Скопировать: "+name;
-  const image=document.createElement("img");image.loading="lazy";image.alt=name;image.src="https://cdn.simpleicons.org/"+slug+"/"+color;
+  const image=document.createElement("img");image.loading="lazy";image.alt=name;image.src="https://api.iconify.design/simple-icons:"+slug+".svg?color=%23"+color;
   const fallback=document.createElement("span");fallback.className="brand-logo-fallback";fallback.textContent=name;
-  image.addEventListener("error",()=>{image.hidden=true;card.classList.add("text-logo");});
+  image.addEventListener("error",()=>{image.remove();card.classList.add("text-logo");});
+  if(slug==="tiktok")image.classList.add("brand-tiktok-mark");
   const label=document.createElement("span");label.className="brand-logo-name";label.textContent=name;
   card.append(image,fallback,label);
   card.addEventListener("click",()=>{
@@ -419,7 +420,7 @@ async function renderMediaLibrary(){
    const card=document.createElement("article");card.className="media-library-card";
    const url=URL.createObjectURL(file.blob);mediaObjectUrls.push(url);
    const preview=document.createElement(file.category==="Видео"?"video":"img");
-   preview.className="media-library-preview";
+   preview.className="media-library-preview"+(file.category==="Логотипы"?" media-logo-preview":"");
    if(file.category==="Видео"){preview.src=url;preview.controls=true;preview.preload="metadata";}
    else{preview.src=url;preview.alt=file.name;}
    const info=document.createElement("div");info.className="media-library-info";
