@@ -388,6 +388,13 @@ async function renderBrandLogos(){
   "asics":"asics","the-north-face":"thenorthface","converse":"converse","vans":"vans","burberry":"burberry","lacoste":"lacoste","new-balance":"newbalance","under-armour":"underarmour","gucci":"gucci","prada":"prada","louis-vuitton":"louisvuitton","chanel":"chanel","hm":"hm","microsoft-teams":"microsoft-teams","skype":"skype","pinterest-business":"pinterest",
   "rostelecom":"rostelecom","mts":"mts","pochtabank":"postbank"
  };
+ const brandDomains={
+  "pobeda":"flypobeda.ru","s7":"s7.ru","ural-airlines":"uralairlines.ru","pochta":"russianpost.ru","t2":"t2.ru","yota":"yota.ru","domru":"dom.ru","selectel":"selectel.ru","vk-music":"music.vk.com","dzen":"dzen.ru","chitai-gorod":"chitai-gorod.ru","litres":"litres.ru","ivi":"ivi.ru","okko":"okko.tv","matchtv":"matchtv.ru","championat":"championat.com","rbc":"rbc.ru","tjournal":"t-j.ru","consultantplus":"consultant.ru","1c":"1c.ru","kontur":"kontur.ru","tochka":"tochka.com","yoomoney":"yoomoney.ru",
+  "mercedes-benz":"mercedes-benz.com","lenta":"lenta.com","magnit":"magnit.com","pyaterochka":"5ka.ru","perekrestok":"perekrestok.ru","vkusvill":"vkusvill.ru","dixy":"dixy.ru","samokat":"samokat.ru","yandex-lavka":"lavka.yandex.ru","kuper":"kuper.ru","lamoda":"lamoda.ru","cian":"cian.ru","domclick":"domclick.ru","sbermarketing":"sbermarketing.ru","rosneft":"rosneft.ru","gazprom":"gazprom.ru","lukoil":"lukoil.ru","tatneft":"tatneft.ru","novatek":"novatek.ru","nornickel":"nornickel.com","severstal":"severstal.com","polyus":"polyus.com","phosagro":"phosagro.ru","rostec":"rostec.ru","rosatom":"rosatom.ru","roscosmos":"roscosmos.ru",
+  "asics":"asics.com","the-north-face":"thenorthface.com","converse":"converse.com","vans":"vans.com","burberry":"burberry.com","lacoste":"lacoste.com","new-balance":"newbalance.com","under-armour":"underarmour.com","gucci":"gucci.com","prada":"prada.com","louis-vuitton":"louisvuitton.com","chanel":"chanel.com","hm":"hm.com","microsoft-teams":"microsoft.com","skype":"skype.com","pinterest-business":"pinterest.com",
+  "rostelecom":"rt.ru","mts":"mts.ru","pochtabank":"pochtabank.ru",
+  "aeroflot":"aeroflot.ru","pobeda":"flypobeda.ru","s7airlines":"s7.ru","uralairlines":"uralairlines.ru"
+ };
  const traceBase="https://trace-logos.ru/assets/logos/svgs/";
  const traceSlugs=new Set(Object.keys(traceLogoUrls));
  const officialLogoSlugs={adobe:"adobe",amazon:"amazon",google:"google",microsoft:"microsoft",linkedin:"linkedin",canva:"canva",slack:"slack",openai:"openai",xbox:"xbox",lego:"lego",yandex:"yandex",vk:"vk",kaspersky:"kaspersky",ozon:"ozon",wildberries:"wildberries",sber:"sber",tbank:"tbank",mts:"mts",beeline:"beeline",megafon:"megafon",avito:"avito"};
@@ -402,7 +409,7 @@ async function renderBrandLogos(){
   const iconifyId=iconifyBrandIds[slug];
   const simpleIconAliases={"s7":"s7airlines","ural-airlines":"uralairlines","pochta":"russianpost","t2":"tele2","domru":"domru","vk-music":"vk","tjournal":"tjournal","1c":"1c","yoomoney":"yoomoney","the-north-face":"thenorthface","new-balance":"newbalance","under-armour":"underarmour","louis-vuitton":"louisvuitton","pinterest-business":"pinterest"};
   const simpleSlug=simpleIconAliases[slug]||slug;
-  const sources=[...(traceFile?[traceFile.startsWith("http")?traceFile:traceBase+traceFile]:[]),...(iconifySlug?["https://api.iconify.design/logos:"+iconifySlug+".svg"]:[]),...(iconifyRussian[slug]||[]),...(iconifyId&&iconifyId!==iconifySlug?["https://api.iconify.design/logos:"+iconifyId+".svg"]:[]),...(officialSlug?["https://thesvg.org/icons/"+officialSlug+"/default.svg"]:[]), "https://cdn.simpleicons.org/"+(iconifySlug||simpleSlug)+"/"+color, "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+(iconifySlug||simpleSlug)+".svg"];
+  const sources=[...(traceFile?[traceFile.startsWith("http")?traceFile:traceBase+traceFile]:[]),...(iconifySlug?["https://api.iconify.design/logos:"+iconifySlug+".svg"]:[]),...(iconifyRussian[slug]||[]),...(iconifyId&&iconifyId!==iconifySlug?["https://api.iconify.design/logos:"+iconifyId+".svg"]:[]),...(officialSlug?["https://thesvg.org/icons/"+officialSlug+"/default.svg"]:[]), "https://cdn.simpleicons.org/"+(iconifySlug||simpleSlug)+"/"+color, "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+(iconifySlug||simpleSlug)+".svg", "https://cdn.simpleicons.org/"+simpleSlug+"/"+color, "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+simpleSlug+".svg", ...(brandDomains[slug]?["https://www.google.com/s2/favicons?domain="+encodeURIComponent(brandDomains[slug])+"&sz=128"]:[])];
   if(slug==="pepsi")sources.unshift("https://cdn.simpleicons.org/pepsi/004B93","https://thesvg.org/icons/pepsi/default.svg");
   const uniqueSources=[...new Set(sources)];
   const card=brandCard(name,uniqueSources[0]);card.dataset.brand=name;
@@ -410,7 +417,7 @@ async function renderBrandLogos(){
   mark.addEventListener("error",()=>{
    sourceIndex++;
    if(sourceIndex<uniqueSources.length)mark.src=uniqueSources[sourceIndex];
-   else{card.classList.add("logo-unavailable");mark.alt=name+" — логотип временно недоступен";mark.src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90"><rect width="160" height="90" rx="14" fill="#ffffff"/><text x="80" y="48" text-anchor="middle" dominant-baseline="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#222">${name.replace(/[&<>"]/g,"")}</text></svg>`);}
+   else{card.classList.add("logo-unavailable");mark.remove();}
   });
   if(slug==="google")mark.classList.add("brand-google-mark");
   if(slug==="tiktok")card.classList.add("brand-tiktok-card");
