@@ -601,16 +601,10 @@ iconSearch.addEventListener("input",renderIconCatalog);
 renderIconCatalog();
 
 
-/* Size infographic iframe to the full gallery and relay wheel input to the host page. */
+/* Match the iframe height to the full infographic gallery. */
 window.addEventListener("message",event=>{
- if(event.origin!==window.location.origin)return;
- if(event.data?.type==="clipvi-infographic-height"){
-  const frame=document.querySelector(".infographic-reference-frame");
-  const height=Number(event.data.height);
-  if(frame&&Number.isFinite(height))frame.style.height=Math.max(900,Math.min(height+48,30000))+"px";
- }
- if(event.data?.type==="clipvi-infographic-wheel"){
-  const delta=Number(event.data.deltaY);
-  if(Number.isFinite(delta))window.scrollBy({top:delta,left:0,behavior:"auto"});
- }
+ if(event.origin!==window.location.origin||event.data?.type!=="clipvi-infographic-height")return;
+ const frame=document.querySelector(".infographic-reference-frame");
+ const height=Number(event.data.height);
+ if(frame&&Number.isFinite(height))frame.style.height=Math.max(900,Math.min(height+48,30000))+"px";
 });
