@@ -366,14 +366,34 @@ async function renderBrandLogos(){
  if(!brandGrid)return;
  brandObjectUrls.forEach(url=>URL.revokeObjectURL(url));brandObjectUrls=[];
  brandGrid.innerHTML="";
+ const traceLogoUrls={
+  yandex:"yandex.svg",
+  "yandex-market":"yandex-market.svg","yandex-go":"yandex-go.svg",
+  "2gis":"2gis.svg",avito:"avito.svg",megamarket:"mega-market.svg",
+  sber:"sber.svg",tbank:"t-bank.svg","alfa-bank":"alfa-bank.svg",vtb:"vtb.svg",
+  gazprombank:"https://trace-logos.ru/assets/logos/pngs/gazprom-bank.png",
+  rshb:"rshb.svg",sovcombank:"sovcombank.svg",pochtabank:"pochtabank.svg",
+  otkritie:"otkritie.svg",raiffeisen:"raiffeisen.svg",
+  mts:"mts.svg",beeline:"beeline.svg",megafon:"megafon.svg",
+  rostelecom:"rostelecom.svg",rzd:"rzd.svg",gosuslugi:"gosuslugi.svg",
+  rutube:"rutube.svg",
+  mailru:"mailru.svg",
+  hh:"https://trace-logos.ru/assets/logos/pngs/apple/26/color/headhunter.png",
+  cdek:"sdek.svg"
+ };
+ const traceBase="https://trace-logos.ru/assets/logos/svgs/";
+ const traceSlugs=new Set(Object.keys(traceLogoUrls));
  const officialLogoSlugs={adobe:"adobe",amazon:"amazon",google:"google",microsoft:"microsoft",linkedin:"linkedin",canva:"canva",slack:"slack",openai:"openai",xbox:"xbox",lego:"lego",yandex:"yandex",vk:"vk",kaspersky:"kaspersky",ozon:"ozon",wildberries:"wildberries",sber:"sber",tbank:"tbank",mts:"mts",beeline:"beeline",megafon:"megafon",avito:"avito"};
  popularBrands.forEach(([name,slug,color])=>{
   const officialSlug=officialLogoSlugs[slug];
-  const sources=slug==="pepsi"
-   ?["https://cdn.simpleicons.org/pepsi/004B93","https://thesvg.org/icons/pepsi/default.svg"]
-   :officialSlug
-    ?["https://thesvg.org/icons/"+officialSlug+"/default.svg","https://cdn.simpleicons.org/"+slug+"/"+color,"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"]
-    :["https://cdn.simpleicons.org/"+slug+"/"+color,"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"];
+  const traceFile=traceLogoUrls[slug];
+  const sources=traceFile
+   ?[traceFile.startsWith("http")?traceFile:traceBase+traceFile,"https://cdn.simpleicons.org/"+slug+"/"+color]
+   :slug==="pepsi"
+    ?["https://cdn.simpleicons.org/pepsi/004B93","https://thesvg.org/icons/pepsi/default.svg"]
+    :officialSlug
+     ?["https://thesvg.org/icons/"+officialSlug+"/default.svg","https://cdn.simpleicons.org/"+slug+"/"+color,"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"]
+     :["https://cdn.simpleicons.org/"+slug+"/"+color,"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"];
   const card=brandCard(name,sources[0]);card.dataset.brand=name;
   const mark=card.querySelector("img");let sourceIndex=0;
   mark.addEventListener("error",()=>{
