@@ -391,7 +391,7 @@ async function renderBrandLogos(){
  const traceBase="https://trace-logos.ru/assets/logos/svgs/";
  const traceSlugs=new Set(Object.keys(traceLogoUrls));
  const officialLogoSlugs={adobe:"adobe",amazon:"amazon",google:"google",microsoft:"microsoft",linkedin:"linkedin",canva:"canva",slack:"slack",openai:"openai",xbox:"xbox",lego:"lego",yandex:"yandex",vk:"vk",kaspersky:"kaspersky",ozon:"ozon",wildberries:"wildberries",sber:"sber",tbank:"tbank",mts:"mts",beeline:"beeline",megafon:"megafon",avito:"avito"};
- popularBrands.forEach(([name,slug,color])=>{
+ popularBrands.forEach(([name,slug,color,iconifySlug])=>{
   const officialSlug=officialLogoSlugs[slug];
   const traceFile=traceLogoUrls[slug];
   const iconifyRussian={
@@ -402,7 +402,7 @@ async function renderBrandLogos(){
   const iconifyId=iconifyBrandIds[slug];
   const simpleIconAliases={"s7":"s7airlines","ural-airlines":"uralairlines","pochta":"russianpost","t2":"tele2","domru":"domru","vk-music":"vk","tjournal":"tjournal","1c":"1c","yoomoney":"yoomoney","the-north-face":"thenorthface","new-balance":"newbalance","under-armour":"underarmour","louis-vuitton":"louisvuitton","pinterest-business":"pinterest"};
   const simpleSlug=simpleIconAliases[slug]||slug;
-  const sources=[...(traceFile?[traceFile.startsWith("http")?traceFile:traceBase+traceFile]:[]),...(iconifyRussian[slug]||[]),...(iconifyId?["https://api.iconify.design/logos:"+iconifyId+".svg"]:[]),...(officialSlug?["https://thesvg.org/icons/"+officialSlug+"/default.svg"]:[]), "https://cdn.simpleicons.org/"+simpleSlug+"/"+color, "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+simpleSlug+".svg"];
+  const sources=[...(traceFile?[traceFile.startsWith("http")?traceFile:traceBase+traceFile]:[]),...(iconifySlug?["https://api.iconify.design/logos:"+iconifySlug+".svg"]:[]),...(iconifyRussian[slug]||[]),...(iconifyId&&iconifyId!==iconifySlug?["https://api.iconify.design/logos:"+iconifyId+".svg"]:[]),...(officialSlug?["https://thesvg.org/icons/"+officialSlug+"/default.svg"]:[]), "https://cdn.simpleicons.org/"+(iconifySlug||simpleSlug)+"/"+color, "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+(iconifySlug||simpleSlug)+".svg"];
   if(slug==="pepsi")sources.unshift("https://cdn.simpleicons.org/pepsi/004B93","https://thesvg.org/icons/pepsi/default.svg");
   const uniqueSources=[...new Set(sources)];
   const card=brandCard(name,uniqueSources[0]);card.dataset.brand=name;
@@ -410,7 +410,7 @@ async function renderBrandLogos(){
   mark.addEventListener("error",()=>{
    sourceIndex++;
    if(sourceIndex<uniqueSources.length)mark.src=uniqueSources[sourceIndex];
-   else{card.classList.add("logo-unavailable");mark.remove();}
+   else{card.classList.add("logo-unavailable");mark.alt=name+" — логотип временно недоступен";mark.src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90"><rect width="160" height="90" rx="14" fill="#ffffff"/><text x="80" y="48" text-anchor="middle" dominant-baseline="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#222">${name.replace(/[&<>"]/g,"")}</text></svg>`);}
   });
   if(slug==="google")mark.classList.add("brand-google-mark");
   if(slug==="tiktok")card.classList.add("brand-tiktok-card");
