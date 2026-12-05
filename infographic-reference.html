@@ -446,7 +446,35 @@ function count(s){s.querySelectorAll('.n').forEach(e=>{
   (function step(now){if(e._t!==id)return;const p=Math.min(1,Math.max(0,(now-t0)/dur)),k=d.lin?p:1-Math.pow(1-p,4);
     e.textContent=fmt(f+(t-f)*k);if(p<1)requestAnimationFrame(step)})(performance.now());
 })}
-function play(c,html){const s=c.querySelector('.stage');s.innerHTML=ic(html);count(s);typer(s)}
+function revealCounterLayers(s){
+  s.querySelectorAll('.n').forEach(e=>{
+    for(let p=e;p&&p!==s;p=p.parentElement){
+      if(p.classList&&p.classList.contains('a')){
+        p.classList.remove('a');
+        p.style.removeProperty('animation');
+        p.style.removeProperty('animation-delay');
+        p.style.removeProperty('opacity');
+        p.style.removeProperty('transform');
+      }
+    }
+  });
+}
+function startCounters(s){revealCounterLayers(s);count(s)}
+function play(c,html){
+  const s=c.querySelector('.stage');
+  s.innerHTML=ic(html);
+  const main=s.querySelector('.c');
+  const animationName=main?getComputedStyle(main).animationName.split(',').map(x=>x.trim()):[];
+  if(main&&animationName.includes('pop')){
+    const afterCardIntro=event=>{
+      if(event.target!==main||event.animationName!=='pop')return;
+      main.removeEventListener('animationend',afterCardIntro);
+      startCounters(s);
+    };
+    main.addEventListener('animationend',afterCardIntro);
+  }else startCounters(s);
+  typer(s);
+}
 
 const g=document.getElementById('grid');
 const cards=T.map(([name,h,html],i)=>{
