@@ -812,3 +812,12 @@ video.media-library-preview{object-fit:contain}
 /* Robust brand marks: SVG masks are tinted with each brand's real color */
 .brand-logo-card .brand-logo-symbol{display:block;flex:0 0 auto;width:64px;height:64px;background-color:var(--brand-color);-webkit-mask-image:var(--brand-mask);mask-image:var(--brand-mask);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
 .brand-logo-card .brand-google-mark{width:64px;height:64px;padding:0;background:transparent;object-fit:contain;filter:none!important}
+
+
+/* Final brand-logo rendering: show SVG artwork, never a fake white placeholder */
+.brand-logo-card img{width:64px;height:64px;padding:5px;background:#f7f7f8;border-radius:12px;object-fit:contain;filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
+.brand-logo-card img.brand-google-mark{width:68px;height:68px;padding:0;background:transparent;image-rendering:auto}
+.brand-logo-card.brand-tiktok-card img{background:#101010;padding:3px;filter:brightness(0) invert(1) drop-shadow(-2px 0 0 #25f4ee) drop-shadow(2px 0 0 #fe2c55)!important}
+.brand-logo-card.logo-unavailable:before{display:none!important;content:none!important}
+.brand-logo-card.logo-unavailable{justify-content:center}
+.brand-logo-card.logo-unavailable .brand-logo-name{color:#fff}
