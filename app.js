@@ -363,16 +363,19 @@ async function renderBrandLogos(){
  if(!brandGrid)return;
  brandObjectUrls.forEach(url=>URL.revokeObjectURL(url));brandObjectUrls=[];
  brandGrid.innerHTML="";
+ const iconifyIds={adobe:"adobe",amazon:"amazon",microsoft:"microsoft",linkedin:"linkedin",canva:"canva",slack:"slack-icon",xbox:"xbox",pepsi:"pepsi",lego:"lego",openai:"openai",google:"google-icon"};
  popularBrands.forEach(([name,slug,color])=>{
-  const primary=slug==="google"?"https://www.google.com/favicon.ico":"https://cdn.simpleicons.org/"+slug+"/"+color;
-  const card=brandCard(name,primary);card.dataset.brand=name;
-  const mark=card.querySelector("img");
+  const sources=slug==="google"
+   ?["https://api.iconify.design/logos:google-icon.svg","https://cdn.simpleicons.org/google/4285F4"]
+   :iconifyIds[slug]
+    ?["https://api.iconify.design/logos:"+iconifyIds[slug]+".svg","https://cdn.simpleicons.org/"+slug+"/"+color,"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"]
+    :["https://cdn.simpleicons.org/"+slug+"/"+color,"https://api.iconify.design/simple-icons:"+slug+".svg","https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"];
+  const card=brandCard(name,sources[0]);card.dataset.brand=name;
+  const mark=card.querySelector("img");let sourceIndex=0;
   mark.addEventListener("error",()=>{
-   if(mark.dataset.fallback!=="1"){
-    mark.dataset.fallback="1";
-    mark.src="https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/"+slug+".svg";
-    mark.classList.add("brand-logo-secondary");
-   }else{card.classList.add("logo-unavailable");mark.remove();}
+   sourceIndex++;
+   if(sourceIndex<sources.length){mark.src=sources[sourceIndex];}
+   else{card.classList.add("logo-unavailable");mark.remove();}
   });
   if(slug==="google")mark.classList.add("brand-google-mark");
   if(slug==="tiktok")card.classList.add("brand-tiktok-card");
