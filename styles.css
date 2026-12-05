@@ -825,6 +825,6 @@ video.media-library-preview{object-fit:contain}
 
 /* Infographic preset gallery — aligned with the glass subtitle library. */
 .library-infographic-panel{width:100%;margin-top:4px;background:transparent!important}
-.infographic-reference-frame{display:block;width:100%;height:1740px;border:0;border-radius:22px;background:transparent!important;color-scheme:dark}
+.infographic-reference-frame{display:block;width:100%;height:1950px;border:0;border-radius:22px;background:transparent!important;color-scheme:dark}
 @media(max-width:900px){.infographic-reference-frame{height:2800px}}
-@media(max-width:520px){.infographic-reference-frame{height:4300px}}
+@media(max-width:520px){.infographic-reference-frame{height:2200px}}
