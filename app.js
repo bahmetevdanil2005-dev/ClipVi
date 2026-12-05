@@ -390,8 +390,9 @@ async function renderMediaLibrary(){
    if(file.category==="Видео"){preview.src=url;preview.controls=true;preview.preload="metadata";}
    else{preview.src=url;preview.alt=file.name;}
    const info=document.createElement("div");info.className="media-library-info";
-   const name=document.createElement("strong");name.textContent=file.name;
-   const meta=document.createElement("span");meta.textContent=formatMediaSize(file.size);
+   const name=document.createElement("input");name.type="text";name.className="media-library-name-input";name.value=file.displayName||file.name;name.placeholder="Название файла";name.setAttribute("aria-label","Название файла");
+   name.addEventListener("change",async()=>{const displayName=name.value.trim()||file.name;name.value=displayName;try{await mediaRequest("readwrite",store=>store.put({...file,displayName}));toast("Название сохранено");}catch(error){toast("Не удалось сохранить название");}});
+   const meta=document.createElement("span");meta.textContent=file.name+" · "+formatMediaSize(file.size);meta.title=file.name;
    info.append(name,meta);
    const remove=document.createElement("button");remove.type="button";remove.className="media-delete-button";remove.setAttribute("aria-label","Удалить "+file.name);remove.innerHTML='<i data-lucide="trash-2"></i>';
    remove.addEventListener("click",async()=>{try{await mediaRequest("readwrite",store=>store.delete(file.id));toast("Файл удалён");await renderMediaLibrary();}catch(error){toast("Не удалось удалить файл");}});
