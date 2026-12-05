@@ -586,3 +586,14 @@ p,small,b,label,button,span{
 .s13{background:linear-gradient(180deg,#f6f9fd,#e5eef9)}
 .s14{background:linear-gradient(180deg,#f6f9fd,#e5eef9)}
 @media(max-width:600px){.background-stage{aspect-ratio:3/4}}
+
+
+/* The floating island must keep its own fixed appearance while scrolling over library previews. */
+.island.glass{
+  background:rgba(17,17,17,.94)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  isolation:isolate;
+}
+.island.glass:before{display:none!important}
+.island.glass .nav-item.active{background:rgba(255,255,255,.16)}
