@@ -341,37 +341,49 @@ let mediaObjectUrls=[];
 
 // Curated official brand symbols from the Simple Icons open-source collection.
 const popularBrands=[
- ["Adobe","adobe","EB1000"],["Amazon","amazon","111111"],["Apple","apple","111111"],["Google","google","4285F4"],["Microsoft","microsoft","5E5E5E"],["Meta","meta","0866FF"],["Instagram","instagram","E4405F"],["Facebook","facebook","0866FF"],["X","x","111111"],["TikTok","tiktok","111111"],
- ["YouTube","youtube","FF0033"],["Netflix","netflix","E50914"],["Spotify","spotify","1DB954"],["Twitch","twitch","9146FF"],["Discord","discord","5865F2"],["Telegram","telegram","26A5E4"],["WhatsApp","whatsapp","25D366"],["LinkedIn","linkedin","0A66C2"],["GitHub","github","181717"],["Reddit","reddit","FF4500"],
- ["Figma","figma","F24E1E"],["Canva","canva","00C4CC"],["Slack","slack","4A154B"],["Notion","notion","111111"],["OpenAI","openai","412991"],["NVIDIA","nvidia","76B900"],["Samsung","samsung","1428A0"],["Sony","sony","000000"],["PlayStation","playstation","003791"],["Xbox","xbox","107C10"],
- ["Nike","nike","111111"],["Adidas","adidas","000000"],["Puma","puma","242B2F"],["Coca-Cola","cocacola","E61D2B"],["Pepsi","pepsi","004B93"],["McDonald's","mcdonalds","FFC72C"],["Starbucks","starbucks","006241"],["Uber","uber","000000"],["Airbnb","airbnb","FF5A5F"],["Tesla","tesla","E82127"],
- ["Toyota","toyota","EB0A1E"],["Mastercard","mastercard","EB001B"],["Visa","visa","1A1F71"],["PayPal","paypal","003087"],["eBay","ebay","E53238"],["IKEA","ikea","0051BA"],["LEGO","lego","D01012"],["Pinterest","pinterest","BD081C"],["Snapchat","snapchat","FFFC00"],["WordPress","wordpress","21759B"]
+ ["Adobe","adobe","EB1000","adobe"],["Amazon","amazon","111111","amazon"],["Apple","apple","111111","apple"],["Google","google","4285F4","google-icon"],["Microsoft","microsoft","5E5E5E","microsoft"],["Meta","meta","0866FF","meta"],["Instagram","instagram","E4405F","instagram"],["Facebook","facebook","0866FF","facebook"],["X","x","111111","x"],["TikTok","tiktok","111111","tiktok"],
+ ["YouTube","youtube","FF0033","youtube"],["Netflix","netflix","E50914","netflix"],["Spotify","spotify","1DB954","spotify"],["Twitch","twitch","9146FF","twitch"],["Discord","discord","5865F2","discord"],["Telegram","telegram","26A5E4","telegram"],["WhatsApp","whatsapp","25D366","whatsapp"],["LinkedIn","linkedin","0A66C2","linkedin"],["GitHub","github","181717","github"],["Reddit","reddit","FF4500","reddit"],
+ ["Figma","figma","F24E1E","figma"],["Canva","canva","00C4CC","canva"],["Slack","slack","4A154B","slack"],["Notion","notion","111111","notion"],["OpenAI","openai","412991","openai"],["NVIDIA","nvidia","76B900","nvidia"],["Samsung","samsung","1428A0","samsung"],["Sony","sony","000000","sony"],["PlayStation","playstation","003791","playstation"],["Xbox","xbox","107C10","xbox"],
+ ["Nike","nike","111111","nike"],["Adidas","adidas","000000","adidas"],["Puma","puma","242B2F","puma"],["Coca-Cola","cocacola","E61D2B","cocacola"],["Pepsi","pepsi","004B93","pepsi"],["McDonald's","mcdonalds","FFC72C","mcdonalds"],["Starbucks","starbucks","006241","starbucks"],["Uber","uber","000000","uber"],["Airbnb","airbnb","FF5A5F","airbnb"],["Tesla","tesla","E82127","tesla"],
+ ["Toyota","toyota","EB0A1E","toyota"],["Mastercard","mastercard","EB001B","mastercard"],["Visa","visa","1A1F71","visa"],["PayPal","paypal","003087","paypal"],["eBay","ebay","E53238","ebay"],["IKEA","ikea","0051BA","ikea"],["LEGO","lego","D01012","lego"],["Pinterest","pinterest","BD081C","pinterest"],["Snapchat","snapchat","FFFC00","snapchat"],["WordPress","wordpress","21759B","wordpress"]
 ];
 const brandSection=document.getElementById("brand-logo-section");
 const brandGrid=document.getElementById("brand-logo-grid");
-function renderBrandLogos(){
- if(!brandGrid||brandGrid.childElementCount)return;
- popularBrands.forEach(([name,slug,color])=>{
-  const card=document.createElement("button");card.type="button";card.className="brand-logo-card";card.title="Скопировать: "+name;
-  const image=document.createElement("img");image.loading="lazy";image.alt=name;image.decoding="async";
-  const primary="https://cdn.simpleicons.org/"+slug+"/"+color;
-  const secondary="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg";
-  image.src=primary;
-  image.addEventListener("error",()=>{
-   if(image.dataset.fallbackTried!=="yes"){image.dataset.fallbackTried="yes";image.src=secondary;image.classList.add("brand-logo-monochrome");}
-   else{image.remove();card.classList.add("logo-unavailable");}
-  });
-  if(slug==="tiktok")image.classList.add("brand-tiktok-mark");
-  const label=document.createElement("span");label.className="brand-logo-name";label.textContent=name;
-  card.append(image,label);
-  card.addEventListener("click",()=>{
-   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(name).then(()=>toast("Бренд выбран · "+name)).catch(()=>toast("Выбран бренд · "+name));
-   else toast("Выбран бренд · "+name);
-   brandGrid.querySelectorAll(".brand-logo-card.selected").forEach(item=>item.classList.remove("selected"));card.classList.add("selected");
-  });
+function brandCard(name,src){
+ const card=document.createElement("article");card.className="brand-logo-card";
+ const image=document.createElement("img");image.loading="lazy";image.alt=name;image.decoding="async";image.src=src;
+ image.addEventListener("error",()=>{card.classList.add("logo-unavailable");image.remove();});
+ const label=document.createElement("span");label.className="brand-logo-name";label.textContent=name;
+ card.append(image,label);
+ card.addEventListener("click",()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(name).then(()=>toast("Бренд выбран · "+name)).catch(()=>toast("Выбран бренд · "+name));else toast("Выбран бренд · "+name);brandGrid.querySelectorAll(".brand-logo-card.selected").forEach(item=>item.classList.remove("selected"));card.classList.add("selected");});
+ return card;
+}
+async function renderBrandLogos(){
+ if(!brandGrid)return;
+ brandGrid.innerHTML="";
+ popularBrands.forEach(([name,slug,color,iconify])=>{
+  const card=brandCard(name,"https://api.iconify.design/logos:"+iconify+".svg");
+  card.dataset.brand=name;
+  if(slug==="tiktok")card.classList.add("brand-tiktok-card");
   brandGrid.appendChild(card);
  });
- const count=document.getElementById("brand-logo-count");if(count)count.textContent=popularBrands.length+" логотипов";
+ try{
+  const files=await mediaRequest("readonly",store=>store.getAll());
+  files.filter(file=>file.category==="Логотипы").sort((a,b)=>a.createdAt-b.createdAt).forEach(file=>{
+   const name=file.displayName||file.name;
+   const card=document.createElement("article");card.className="brand-logo-card user-brand-logo";
+   const url=URL.createObjectURL(file.blob);mediaObjectUrls.push(url);
+   if(file.type.startsWith("image/")||/\\.svg$/i.test(file.name)){const image=document.createElement("img");image.src=url;image.alt=name;image.loading="lazy";card.appendChild(image);}
+   else{const type=document.createElement("span");type.className="media-logo-file";type.textContent=/\\.pdf$/i.test(file.name)?"PDF":/\\.ai$/i.test(file.name)?"AI":"EPS";card.appendChild(type);}
+   const label=document.createElement("span");label.className="brand-logo-name";label.textContent=name;card.appendChild(label);
+   const remove=document.createElement("button");remove.type="button";remove.className="brand-logo-remove";remove.title="Удалить логотип";remove.innerHTML="×";
+   remove.addEventListener("click",async event=>{event.stopPropagation();await mediaRequest("readwrite",store=>store.delete(file.id));toast("Логотип удалён");await renderBrandLogos();});
+   card.appendChild(remove);
+   card.addEventListener("click",()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(name);card.classList.add("selected");});
+   brandGrid.appendChild(card);
+  });
+  const count=document.getElementById("brand-logo-count");if(count)count.textContent=popularBrands.length+files.filter(file=>file.category==="Логотипы").length+" логотипов";
+ }catch(error){console.warn("Could not load uploaded brand logos",error);}
 }
 const mediaConfig={
  "Фото":{accept:"image/*",hint:"JPG, PNG, WebP и другие изображения"},
@@ -401,7 +413,7 @@ async function mediaRequest(mode,action){
 }
 async function openMediaCategory(category){
  currentMediaCategory=category;
- if(brandSection){brandSection.hidden=category!=="Логотипы";if(category==="Логотипы")renderBrandLogos();}
+ if(brandSection){brandSection.hidden=category!=="Логотипы";if(category==="Логотипы")await renderBrandLogos();}
  mediaTitle.textContent=category;
  mediaInput.accept=mediaConfig[category].accept;
  mediaHint.textContent=mediaConfig[category].hint+" · можно выбрать несколько файлов";
