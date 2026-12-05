@@ -99,6 +99,7 @@ document.querySelectorAll("[data-go-create]").forEach(button=>button.addEventLis
 const libraryFilters=[...document.querySelectorAll(".library-filter")];
 const libraryAssets=document.getElementById("library-assets");
 const libraryBackgrounds=document.getElementById("library-backgrounds");
+const libraryIconPanel=document.getElementById("library-icon-panel");
 const backgroundGrid=document.getElementById("background-grid");
 const libraryEmptySpace=document.getElementById("library-empty-space");
 const subtitleGrid=document.getElementById("subtitle-grid");
@@ -219,9 +220,11 @@ libraryFilters.forEach(button=>{
     const category=button.textContent.trim();
     const showSubtitles=category==="Субтитры";
     const showBackgrounds=category==="Фоны";
+    const showIcons=category==="Иконки";
     libraryAssets.hidden=!showSubtitles;
     libraryBackgrounds.hidden=!showBackgrounds;
-    libraryEmptySpace.hidden=showSubtitles||showBackgrounds;
+    libraryIconPanel.hidden=!showIcons;
+    libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons;
     if(!showSubtitles)subtitleGrid.querySelectorAll(".subtitle-card").forEach(stopSubtitlePreview);
     if(showBackgrounds)startBackgroundCanvases();else stopBackgroundCanvases();
   });
@@ -313,3 +316,54 @@ function startBackgroundCanvases(){
  });
 }
 window.addEventListener("resize",()=>{if(backgroundRunning)backgroundCanvases.forEach(canvas=>canvas._resize&&canvas._resize());});
+
+
+// Large curated Iconify collection: vector assets are imported on demand from open icon sets.
+const iconPanel=document.getElementById("library-icon-panel");
+const iconGrid=document.getElementById("icon-library-grid");
+const iconSearch=document.getElementById("icon-search");
+const iconCategoryList=document.getElementById("icon-category-list");
+const iconCatalog=[
+ ["IT и технологии", "laptop","desktop-classic","server","database","cloud","wifi","router-wireless","code-braces","terminal","bug","cpu-64-bit","chip","keyboard","mouse","harddisk","usb","web","api","network"],
+ ["AI и наука", "robot","brain","brain-circuit","creation","auto-fix","atom","flask","microscope","dna","orbit","lightning-bolt","head-snowflake","eye","chart-bell-curve","math-integral","language-python","sparkles","weather-sunny","satellite-variant"],
+ ["Новости и медиа", "newspaper","broadcast","radio","television","microphone","podcast","camera","video","video-vintage","filmstrip","youtube","rss","bullhorn","message-text","web","earth","earth-arrow-right","clock-alert","calendar"],
+ ["Политика и общество", "bank","scale-balance","vote","account-group","account-voice","handshake","gavel","city","town-hall","flag","shield-account","freedom","human-rights","briefcase-account","clipboard-text","forum","bullhorn","map-marker","earth"],
+ ["Игры и киберспорт", "controller","gamepad-variant","trophy","medal","sword-cross","chess-knight","dice-5","cards","puzzle","target","crosshairs","joystick","nintendo-switch","steam","headset","sword","shield","rocket-launch","podium"],
+ ["Жизнь и люди", "account","account-heart","baby-face","home","heart","emoticon-happy","food-apple","coffee","bed","paw","shopping","gift","school","book-open-variant","party-popper","calendar-heart","camera-retro","bike","airplane"],
+ ["Транспорт и техника", "car","car-sports","motorbike","train","train-variant","airplane","helicopter","ship","rocket","truck","tractor","bus","submarine","drone","engine","gas-station","road-variant","traffic-light","ferry"],
+ ["Бизнес и финансы", "chart-line","chart-bar","chart-pie","cash-multiple","credit-card","wallet","bank","briefcase","calculator","finance","currency-usd","currency-eur","hand-coin","receipt","shopping-outline","store","piggy-bank","trending-up","presentation"],
+ ["Спорт и здоровье", "run","basketball","soccer","tennis","volleyball","dumbbell","meditation","bike","swim","ski","hiking","heart-pulse","hospital-box","medical-bag","pill","stethoscope","bandage","nutrition","timer"],
+ ["Природа и путешествия", "pine-tree","flower","leaf","mountain","waves","weather-night","weather-cloudy","weather-lightning","sun-wireless","moon-waning-crescent","compass","map","map-marker-radius","tent","forest","water","fire","snowflake","binoculars"],
+ ["Монтаж и дизайн", "scissors-cutting","content-cut","layers","layers-triple","image-multiple","image-edit","palette","brush","vector-square","crop","aspect-ratio","subtitles","closed-caption","music","music-note","volume-high","waveform","transition","animation"],
+ ["Безопасность и символы", "shield-check","lock","key","eye-check","alert-circle","check-circle","information","help-circle","star","bookmark","flag-variant","fire","lightbulb","bell","link-variant","pin","tag","infinity","plus-circle"]
+];
+let activeIconCategory="Все";
+const iconItems=iconCatalog.flatMap(([category,...names])=>names.map(name=>({category,name})));
+iconItems.push(...["home","settings","magnify","menu","close","check","arrow-right","arrow-left","download","upload","share-variant","play","pause","stop","plus","minus","filter","sort","refresh","fullscreen"].map(name=>({category:"Интерфейс",name})));
+const iconCategories=["Все",...iconCatalog.map(row=>row[0]),"Интерфейс"];
+iconCategories.forEach(category=>{
+ const button=document.createElement("button");button.type="button";button.className="icon-category"+(category==="Все"?" active":"");button.textContent=category;
+ button.addEventListener("click",()=>{activeIconCategory=category;iconCategoryList.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));renderIconCatalog();});
+ iconCategoryList.appendChild(button);
+});
+function renderIconCatalog(){
+ const query=iconSearch.value.trim().toLowerCase();
+ const filtered=iconItems.filter(item=>(activeIconCategory==="Все"||item.category===activeIconCategory)&&(!query||(item.name+" "+item.category).toLowerCase().includes(query)));
+ iconGrid.innerHTML="";
+ filtered.forEach((item,index)=>{
+  const card=document.createElement("button");card.type="button";card.className="icon-library-card";card.style.setProperty("--icon-delay",Math.min(index%30,29)*18+"ms");
+  card.innerHTML='<span class="icon-library-art"><iconify-icon icon="mdi:'+item.name+'"></iconify-icon></span><span class="icon-library-name">'+item.name.replace(/-/g," ")+'</span><span class="icon-library-topic">'+item.category+'</span>';
+  card.addEventListener("click",()=>{
+   iconGrid.querySelectorAll(".icon-library-card.selected").forEach(old=>old.classList.remove("selected"));
+   card.classList.add("selected");
+   const value="mdi:"+item.name;
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(()=>toast("Иконка выбрана · "+value)).catch(()=>toast("Выбрана иконка · "+value));
+   else toast("Выбрана иконка · "+value);
+  });
+  iconGrid.appendChild(card);
+ });
+ document.getElementById("icon-total-count").textContent=filtered.length+" иконок";
+ if(!filtered.length)iconGrid.innerHTML='<div class="icon-no-results">Ничего не найдено. Попробуйте другой запрос.</div>';
+}
+iconSearch.addEventListener("input",renderIconCatalog);
+renderIconCatalog();
