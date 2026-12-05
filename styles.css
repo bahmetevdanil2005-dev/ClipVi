@@ -774,3 +774,12 @@ video.media-library-preview{object-fit:contain}
 .media-library-card:has(.media-logo-preview){background:#f4f4f5;border-color:rgba(255,255,255,.22)}
 .media-logo-preview{height:170px;padding:14px;box-sizing:border-box;object-fit:contain!important;background:#f4f4f5!important}
 @media(max-width:600px){.brand-logo-card img{width:48px;height:48px;padding:7px}.media-logo-preview{height:145px}}
+
+
+/* Reliable logo image states and user-uploaded logo previews */
+.brand-logo-card img{display:block;flex:0 0 auto;max-width:64px;max-height:64px;width:54px;height:54px;padding:8px;box-sizing:border-box;border-radius:13px;background:#f7f7f8;object-fit:contain;filter:none}
+.brand-logo-card img.brand-logo-monochrome{filter:brightness(0) saturate(100%) invert(18%)}
+.brand-logo-card.logo-unavailable{justify-content:center}
+.brand-logo-card.logo-unavailable:before{content:"◇";display:block;width:54px;height:54px;line-height:54px;text-align:center;border-radius:13px;background:#f7f7f8;color:#555;font-size:30px}
+.media-library-card .media-logo-preview{width:100%;height:170px;padding:14px;box-sizing:border-box;object-fit:contain!important;background:#f4f4f5!important;border-radius:12px}
+.media-library-card .media-logo-file{display:flex;align-items:center;justify-content:center;color:#252525;font-size:25px;font-weight:800;letter-spacing:.04em}
