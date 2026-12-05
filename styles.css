@@ -751,3 +751,16 @@ video.media-library-preview{object-fit:contain}
 .library-ui-panel[aria-live],
 .ui-reference-frame{background:transparent!important;background-color:transparent!important;box-shadow:none!important;}
 .ui-reference-frame{border:0!important;border-radius:0!important;}
+
+
+/* Curated brand-logo library */
+.brand-logo-section{margin:0 0 30px}
+.brand-logo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.brand-logo-card{position:relative;min-height:112px;padding:15px 10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035));color:inherit;cursor:pointer;transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease}
+.brand-logo-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.32);background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.055));box-shadow:0 12px 28px rgba(0,0,0,.16)}
+.brand-logo-card.selected{border-color:rgba(120,170,255,.8);box-shadow:0 0 0 2px rgba(90,145,255,.15)}
+.brand-logo-card img{display:block;width:42px;height:42px;object-fit:contain}
+.brand-logo-fallback{display:none;font-size:21px;font-weight:800;letter-spacing:-.06em;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.brand-logo-card.text-logo .brand-logo-fallback{display:block}
+.brand-logo-name{font-size:12px;font-weight:650;opacity:.78;text-align:center;line-height:1.2}
+@media(max-width:600px){.brand-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.brand-logo-card{min-height:100px;padding:12px 6px}.brand-logo-card img{width:36px;height:36px}}
