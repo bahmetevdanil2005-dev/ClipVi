@@ -807,3 +807,8 @@ video.media-library-preview{object-fit:contain}
 
 /* TikTok mark: crisp white glyph on transparent dark tile with subtle brand accents */
 .brand-logo-card.brand-tiktok-card img{background:transparent!important;padding:2px!important;filter:brightness(0) invert(1) drop-shadow(-2px 0 0 #25f4ee) drop-shadow(2px 0 0 #fe2c55)!important}
+
+
+/* Robust brand marks: SVG masks are tinted with each brand's real color */
+.brand-logo-card .brand-logo-symbol{display:block;flex:0 0 auto;width:64px;height:64px;background-color:var(--brand-color);-webkit-mask-image:var(--brand-mask);mask-image:var(--brand-mask);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+.brand-logo-card .brand-google-mark{width:64px;height:64px;padding:0;background:transparent;object-fit:contain;filter:none!important}
