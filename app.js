@@ -102,7 +102,6 @@ const libraryBackgrounds=document.getElementById("library-backgrounds");
 const libraryIconPanel=document.getElementById("library-icon-panel");
 const libraryMediaPanel=document.getElementById("library-media-panel");
 const libraryUiPanel=document.getElementById("library-ui-panel");
-const libraryInfographicPanel=document.getElementById("library-infographic-panel");
 const backgroundGrid=document.getElementById("background-grid");
 const libraryEmptySpace=document.getElementById("library-empty-space");
 const subtitleGrid=document.getElementById("subtitle-grid");
@@ -233,7 +232,7 @@ libraryFilters.forEach(button=>{
     libraryMediaPanel.hidden=!showMedia;
     libraryUiPanel.hidden=!showUi;
     libraryInfographicPanel.hidden=!showInfographics;
-    libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons||showMedia||showUi||showInfographics;
+    libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons||showMedia||showUi;
     if(showMedia)openMediaCategory(category);
     if(!showSubtitles)subtitleGrid.querySelectorAll(".subtitle-card").forEach(stopSubtitlePreview);
     if(showBackgrounds)startBackgroundCanvases();else stopBackgroundCanvases();
@@ -601,10 +600,4 @@ iconSearch.addEventListener("input",renderIconCatalog);
 renderIconCatalog();
 
 
-/* Match the iframe height to the full infographic gallery. */
-window.addEventListener("message",event=>{
- if(event.origin!==window.location.origin||event.data?.type!=="clipvi-infographic-height")return;
- const frame=document.querySelector(".infographic-reference-frame");
- const height=Number(event.data.height);
- if(frame&&Number.isFinite(height))frame.style.height=Math.max(1,Math.min(height+2,30000))+"px";
-});
+
