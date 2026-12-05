@@ -606,5 +606,5 @@ window.addEventListener("message",event=>{
  if(event.origin!==window.location.origin||event.data?.type!=="clipvi-infographic-height")return;
  const frame=document.querySelector(".infographic-reference-frame");
  const height=Number(event.data.height);
- if(frame&&Number.isFinite(height))frame.style.height=Math.max(900,Math.min(height+48,30000))+"px";
+ if(frame&&Number.isFinite(height))frame.style.height=Math.max(1,Math.min(height+2,30000))+"px";
 });
