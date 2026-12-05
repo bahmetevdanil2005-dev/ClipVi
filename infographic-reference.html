@@ -440,7 +440,7 @@ T.push(
 function typer(s){s.querySelectorAll('.ty').forEach(e=>{const t=e.dataset.t,dl=+(e.dataset.delay||600),sp=+(e.dataset.sp||45),id=++tok;e._t=id;e.textContent='';e.classList.remove('on','done');const t0=performance.now()+dl;(function st(now){if(e._t!==id)return;const n=Math.max(0,Math.min(t.length,Math.floor((now-t0)/sp)));if(now>=t0)e.classList.add('on');e.textContent=t.slice(0,n);if(n<t.length)requestAnimationFrame(st);else e.classList.add('done')})(performance.now())})}
 let tok=0;
 function count(s){s.querySelectorAll('.n').forEach(e=>{
-  const d=e.dataset,f=+(d.from||0),t=+d.to,dec=+(d.dec||0),dur=+(d.dur||1500),dl=+(d.delay||600),id=++tok;e._t=id;
+  const d=e.dataset,f=+(d.from||0),t=+d.to,dec=+(d.dec||0),dur=+(d.dur||1500),dl=+(d.delay||0),id=++tok;e._t=id;
   const fmt=v=>d.pad?String(Math.round(v)).padStart(2,'0'):(d.pre||'')+v.toLocaleString('ru',{minimumFractionDigits:dec,maximumFractionDigits:dec})+(d.suf||'');
   e.textContent=fmt(f);const t0=performance.now()+dl;
   (function step(now){if(e._t!==id)return;const p=Math.min(1,Math.max(0,(now-t0)/dur)),k=d.lin?p:1-Math.pow(1-p,4);
@@ -460,6 +460,19 @@ document.getElementById('ch').onclick=()=>document.body.classList.toggle('chroma
 runAll();
 </script>
 <style>
+/* ClipVi blue/cyan palette. Original animation keyframes and sequencing stay untouched. */
+.c{--ac:#45b9f4!important;background:linear-gradient(155deg,#26394f,#142438)!important;border:1px solid rgba(125,190,235,.25)!important;color:#f7fbff!important;box-shadow:0 16px 36px rgba(27,65,100,.25),inset 0 1px rgba(255,255,255,.08)!important}
+.c small,.c i,.bc span,.leg{color:rgba(240,248,255,.78)!important}
+.p,.tm .tl{background:rgba(255,255,255,.08)!important}
+.p.hi,.tl.hot,.ic,.st em,.tag{background:#45b9f4!important;color:#08243a!important}
+.p.hi small,.p.hi i,.tl.hot i{color:#08243a!important}
+.arw,.q{color:#45b9f4!important}.up svg{stroke:#45b9f4!important}
+.trk{background:rgba(255,255,255,.17)!important}
+.trk u,.bc u,.lt u,.stp .ln{background:linear-gradient(90deg,#45b9f4,#a8e5ff)!important}
+.ring .v{stroke:#45b9f4!important}.li circle{fill:#45b9f4!important}
+.fn u{background:linear-gradient(90deg,#45b9f4,#b7eaff)!important;color:#08243a!important}
+.mt,.dri{background:linear-gradient(150deg,#48baf3,#17649d)!important;color:#f7fbff!important}
+
 /* ClipVi wrapper styling only; original Motion Cards animation JS/CSS remains intact. */
 html,body{background:#000!important;background-color:#000!important;min-height:0!important;height:auto!important;overflow:visible!important}
 body{padding:2px 2px 0!important}
