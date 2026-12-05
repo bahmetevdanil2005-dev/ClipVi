@@ -321,6 +321,10 @@ header{display:none!important}
 .dri i,.mt i{color:rgba(255,255,255,.82)!important}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.name{font-size:8px!important;left:7px!important;bottom:7px!important;padding:4px 7px!important}}
+
+/* Performance: animated previews use solid glass-like fills instead of expensive live backdrop blur. */
+.c,.pc,.name{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card,.stage,.c{contain:layout paint style}
 </style>
 </head>
 <body>
@@ -387,7 +391,7 @@ T.push(
 ["Колода",20,C('fb p3',`<div class="dk">${[['🎨','Дизайн','Макет за 24 часа'],['⚙️','Разработка','Чистый код'],['🧪','Тесты','Без багов'],['🚀','Запуск','Под ключ']].map(([e,t,x],i)=>`<div class="tile dc" style="--k:${i};animation-delay:${-((4-i)%4)*2.25}s">${tile(e,t,x)}</div>`).join('')}</div>`)],
 ["Колесо выбора",160,C('fb p3',`<div class="pkw"><div class="band"></div><div class="pk"><div class="ls">${[...Array(11)].map((_,j)=>{const x=j%6;return`<div class="it" style="animation-delay:${((x-2+6)%6)*1.5+.15}s">${['Сайты','Боты','Приложения','CRM','Воронки','Интеграции'][x]}</div>`}).join('')}</div></div></div>`)],
 ["Встречные ленты",45,C('fb mqm',`<div class="mq">${rows.map((r,k)=>`<div class="rw ${k==1?'r':''}" style="margin-left:${-k*40}px">${r.map(([e,t])=>`<span class="chp">${e} ${t}</span>`).join('').repeat(2)}</div>`).join('')}</div>`)],
-["Шторка",340,C('fb',`${[['248%','рост заявок','за первый квартал после запуска'],['3 дня','срок запуска','от макета до рабочего сайта'],['24/7','бот на связи','принимает заявки без выходных']].map(([v,t,x],k)=>`<div class="sw" style="animation-delay:${k*3}s;background:linear-gradient(135deg,hsl(${340+k*50} 80% 52%),hsl(${300+k*50} 70% 22%))"><b style="font-size:54px">${v}</b><small>${t}</small><i style="margin-top:6px;font-size:13px;color:#fffd">${x}</i></div>`).join('')}<div class="dts">${[0,1,2].map(k=>`<u style="animation-delay:${-((3-k)%3)*3}s"></u>`).join('')}</div>`)]
+["Шторка",340,C('fb',`${[['248%','рост заявок','за первый квартал после запуска'],['3 дня','срок запуска','от макета до рабочего сайта'],['24/7','бот на связи','принимает заявки без выходных']].map(([v,t,x],k)=>`<div class="sw" style="animation-delay:${k*.32}s;background:linear-gradient(135deg,hsl(${340+k*50} 80% 52%),hsl(${300+k*50} 70% 22%))"><b style="font-size:54px">${v}</b><small>${t}</small><i style="margin-top:6px;font-size:13px;color:#fffd">${x}</i></div>`).join('')}<div class="dts">${[0,1,2].map(k=>`<u style="animation-delay:${-((3-k)%3)*3}s"></u>`).join('')}</div>`)]
 );
 const P={
 '\u{1F310}':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
@@ -436,10 +440,10 @@ T.push(
 ["Одометр",100,C('fb p3',`<div style="text-align:center"><div class="od">${[1,2,4,8,0].map((d,i)=>`<div class="dg"><div style="--to:${-(10+d)*64}px;animation-delay:${i*160}ms">${[...Array(20)].map((_,j)=>`<span>${j%10}</span>`).join('')}</div></div>`).join('')}</div><small class="a" style="margin-top:14px;--d:900">клиентов за год</small></div>`)],
 ["Слот-ролики",340,C('fb p3',`<div style="text-align:center"><div class="reels">${[0,1,3].map((f,r)=>{const off=((f-12)%6+6)%6;return`<div class="reel"><div class="rl" style="animation-delay:${r*350}ms">${[...Array(14)].map((_,j)=>`<span>${ICN[(j+off)%6]}</span>`).join('')}</div></div>`}).join('')}<div class="rband"></div></div><small class="a" style="margin-top:12px;--d:900">Сайт + Бот + CRM = рост</small></div>`)],
 ["Колесо даты",250,C('fb p3',`<div style="text-align:center"><small class="a" style="margin-bottom:6px">Запуск проекта</small><div class="dw"><div class="hband2"></div>${col([...Array(28)].map((_,i)=>i+1),-352,0)}${col(['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'],-288,250)}${col([2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030],-128,500)}</div></div>`)],
-["Круговая шторка",260,C('fb',[['🌐','Сайт','Продающий лендинг'],['🤖','Бот','Заявки в Telegram'],['📈','CRM','Воронка продаж']].map(([e,t,x],k)=>`<div class="sw cw" style="animation-delay:${k*3}s;background:linear-gradient(135deg,hsl(${260+k*45} 80% 54%),hsl(${230+k*45} 70% 22%))"><span class="bigi">${e}</span><b style="font-size:26px">${t}</b><i style="font-size:13px;color:#fffd">${x}</i></div>`).join('')+dots())],
-["Диагональная шторка",15,C('fb',[['01','Макет','Согласуем структуру и стиль'],['02','Код','Адаптив и скорость'],['03','Запуск','Домен, хостинг, аналитика']].map(([n,t,x],k)=>`<div class="sw dgw" style="animation-delay:${k*3}s;background:linear-gradient(115deg,hsl(${15+k*40} 90% 56%),hsl(${350+k*40} 75% 24%))"><b style="font-size:64px;opacity:.28;line-height:1">${n}</b><b style="font-size:28px;margin-top:-18px">${t}</b><i style="font-size:13px;color:#fffd;margin-top:4px">${x}</i></div>`).join('')+dots())],
-["Жалюзи",190,C('fb',[['Сделали за три дня','Анна К.'],['Заявки пошли в первую неделю','Игорь П.'],['Бот экономит три часа в день','Мария С.']].map(([q,a],k)=>`<div class="sw bln" style="animation-delay:${k*3}s;background:linear-gradient(135deg,hsl(${190+k*40} 75% 40%),hsl(${220+k*40} 70% 18%))"><span class="stars" style="justify-content:flex-start;margin-bottom:8px">${star.repeat(5).replace(/<svg/g,'<svg style="width:16px"')}</span><b style="font-size:20px;line-height:1.25">${q}</b><small style="margin-top:8px">${a}</small></div>`).join('')+dots())],
-["Сплит",320,C('fb',[['Дизайн','макет за 24 часа'],['Код','чистый и быстрый'],['Запуск','под ключ']].map(([t,x],k)=>{const c=`<div class="spc" style="background:linear-gradient(135deg,hsl(${320+k*40} 80% 55%),hsl(${290+k*40} 70% 22%))"><b style="font-size:40px">${t}</b><i style="font-size:13px;color:#fffd">${x}</i></div>`;return`<div class="spw"><div class="spt" style="animation-delay:${k*3}s">${c}</div><div class="spb" style="animation-delay:${k*3}s">${c}</div></div>`}).join('')+dots())]
+["Круговая шторка",260,C('fb',[['🌐','Сайт','Продающий лендинг'],['🤖','Бот','Заявки в Telegram'],['📈','CRM','Воронка продаж']].map(([e,t,x],k)=>`<div class="sw cw" style="animation-delay:${k*.32}s;background:linear-gradient(135deg,hsl(${260+k*45} 80% 54%),hsl(${230+k*45} 70% 22%))"><span class="bigi">${e}</span><b style="font-size:26px">${t}</b><i style="font-size:13px;color:#fffd">${x}</i></div>`).join('')+dots())],
+["Диагональная шторка",15,C('fb',[['01','Макет','Согласуем структуру и стиль'],['02','Код','Адаптив и скорость'],['03','Запуск','Домен, хостинг, аналитика']].map(([n,t,x],k)=>`<div class="sw dgw" style="animation-delay:${k*.32}s;background:linear-gradient(115deg,hsl(${15+k*40} 90% 56%),hsl(${350+k*40} 75% 24%))"><b style="font-size:64px;opacity:.28;line-height:1">${n}</b><b style="font-size:28px;margin-top:-18px">${t}</b><i style="font-size:13px;color:#fffd;margin-top:4px">${x}</i></div>`).join('')+dots())],
+["Жалюзи",190,C('fb',[['Сделали за три дня','Анна К.'],['Заявки пошли в первую неделю','Игорь П.'],['Бот экономит три часа в день','Мария С.']].map(([q,a],k)=>`<div class="sw bln" style="animation-delay:${k*.32}s;background:linear-gradient(135deg,hsl(${190+k*40} 75% 40%),hsl(${220+k*40} 70% 18%))"><span class="stars" style="justify-content:flex-start;margin-bottom:8px">${star.repeat(5).replace(/<svg/g,'<svg style="width:16px"')}</span><b style="font-size:20px;line-height:1.25">${q}</b><small style="margin-top:8px">${a}</small></div>`).join('')+dots())],
+["Сплит",320,C('fb',[['Дизайн','макет за 24 часа'],['Код','чистый и быстрый'],['Запуск','под ключ']].map(([t,x],k)=>{const c=`<div class="spc" style="background:linear-gradient(135deg,hsl(${320+k*40} 80% 55%),hsl(${290+k*40} 70% 22%))"><b style="font-size:40px">${t}</b><i style="font-size:13px;color:#fffd">${x}</i></div>`;return`<div class="spw"><div class="spt" style="animation-delay:${k*.32}s">${c}</div><div class="spb" style="animation-delay:${k*.32}s">${c}</div></div>`}).join('')+dots())]
 );
 const HW=a=>`<div class="hpw"><div class="hband"></div><div class="hp"><div class="hs">${[...a,...a.slice(0,3)].map((h,j)=>`<div class="hi2" style="animation-delay:${((j%5-1+5)%5)*2+.1}s">${h}</div>`).join('')}</div></div></div>`;
 const VP=(a,w=200)=>`<div class="pkw" style="width:${w}px"><div class="band"></div><div class="pk"><div class="ls">${[...a,...a.slice(0,5)].map((h,j)=>`<div class="it" style="animation-delay:${((j%6-2+6)%6)*1.5+.15}s">${h}</div>`).join('')}</div></div></div>`;
@@ -484,10 +488,26 @@ const cards=T.map(([name,h,html],i)=>{
   c.innerHTML=`<div class="stage"></div><span class="name">${String(i+1).padStart(2,'0')} ${name}</span>`;
   c.onclick=()=>play(c,html);g.append(c);return[c,html];
 });
-const runAll=()=>cards.forEach(([c,h],i)=>setTimeout(()=>play(c,h),i*110));
+/* Animate only cards that are actually on screen. This avoids 59 previews
+   competing for the main thread and keeps every animation frame smooth. */
+const started=new WeakSet();
+const startCard=([card,markup])=>{
+  if(started.has(card))return;
+  started.add(card);
+  play(card,markup);
+};
+const previewObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    const item=cards.find(([card])=>card===entry.target);
+    if(item)startCard(item);
+    previewObserver.unobserve(entry.target);
+  });
+},{root:null,rootMargin:"80px 0px",threshold:0.08});
+cards.forEach(([card])=>previewObserver.observe(card));
+const runAll=()=>cards.forEach(item=>{const [card]=item;const r=card.getBoundingClientRect();if(r.bottom>-80&&r.top<innerHeight+80)startCard(item)});
 document.getElementById('all').onclick=runAll;
 document.getElementById('ch').onclick=()=>document.body.classList.toggle('chroma');
-runAll();
 </script>
 <script>
 (function(){
