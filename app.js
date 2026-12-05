@@ -100,6 +100,7 @@ const libraryFilters=[...document.querySelectorAll(".library-filter")];
 const libraryAssets=document.getElementById("library-assets");
 const libraryBackgrounds=document.getElementById("library-backgrounds");
 const libraryIconPanel=document.getElementById("library-icon-panel");
+const libraryInfographicPanel=document.getElementById("library-infographic-panel");
 const libraryMediaPanel=document.getElementById("library-media-panel");
 const libraryUiPanel=document.getElementById("library-ui-panel");
 const backgroundGrid=document.getElementById("background-grid");
@@ -223,12 +224,12 @@ libraryFilters.forEach(button=>{
     const showSubtitles=category==="Субтитры";
     const showBackgrounds=category==="Фоны";
     const showIcons=category==="Иконки";
-    const showUi=category==="UI";const showMedia=["Фото","Видео","Гиф","Логотипы"].includes(category);
+    const showUi=category==="UI";const showInfographics=category==="Инфографика";const showMedia=["Фото","Видео","Гиф","Логотипы"].includes(category);
     libraryAssets.hidden=!showSubtitles;
     libraryBackgrounds.hidden=!showBackgrounds;
     libraryIconPanel.hidden=!showIcons;
     libraryMediaPanel.hidden=!showMedia;
-    libraryUiPanel.hidden=!showUi;libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons||showMedia||showUi;
+    libraryUiPanel.hidden=!showUi;libraryInfographicPanel.hidden=!showInfographics;libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons||showMedia||showUi||showInfographics;
     if(showMedia)openMediaCategory(category);
     if(!showSubtitles)subtitleGrid.querySelectorAll(".subtitle-card").forEach(stopSubtitlePreview);
     if(showBackgrounds)startBackgroundCanvases();else stopBackgroundCanvases();
@@ -597,3 +598,5 @@ renderIconCatalog();
 
 
 
+
+window.addEventListener("message",event=>{if(event.origin!==window.location.origin||event.data?.type!=="clipvi-infographic-height")return;const frame=document.querySelector(".infographic-reference-frame");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(500,event.data.height)+"px";});
