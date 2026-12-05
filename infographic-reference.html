@@ -437,10 +437,10 @@ T.push(
 ["Колода карт",260,C('fb p3',DK(210,132,['4821','7390','1056','6644'].map(n=>`<div class="chipc"></div><b class="num" style="font-size:15px">•••• •••• ${n}</b><i style="color:#fff">DANIL B.</i>`),'align-items:flex-start;justify-content:space-between;padding:14px 16px;text-align:left'))],
 ["Колода уведомлений",330,C('fb p3',DK(250,60,[['💬','Новая заявка','Сайт · сейчас'],['💳','Оплата получена','45 000 ₽'],['🔔','Напоминание','Созвон в 14:30'],['✓','Задача готова','Макет согласован']].map(([e,t,x])=>`<span class="ib">${e}</span><div><b style="font-size:13px">${t}</b><i>${x}</i></div>`),'flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;text-align:left'))]
 );
-function typer(s){s.querySelectorAll('.ty').forEach(e=>{const t=e.dataset.t,dl=+(e.dataset.delay||600),sp=+(e.dataset.sp||45),id=++tok;e._t=id;e.textContent='';e.classList.remove('on','done');const t0=performance.now()+dl;(function st(now){if(e._t!==id)return;const n=Math.max(0,Math.min(t.length,Math.floor((now-t0)/sp)));if(now>=t0)e.classList.add('on');e.textContent=t.slice(0,n);if(n<t.length)requestAnimationFrame(st);else e.classList.add('done')})(performance.now())})}
+function typer(s){s.querySelectorAll('.ty').forEach(e=>{const t=e.dataset.t,dl=+(e.dataset.delay||600),sp=+(e.dataset.sp||45),id=++tok;e._t=id;e.textContent='';e.classList.remove('on','done');const t0=performance.now();(function st(now){if(e._t!==id)return;const n=Math.max(0,Math.min(t.length,Math.floor((now-t0)/sp)));if(now>=t0)e.classList.add('on');e.textContent=t.slice(0,n);if(n<t.length)requestAnimationFrame(st);else e.classList.add('done')})(performance.now())})}
 let tok=0;
 function count(s){s.querySelectorAll('.n').forEach(e=>{
-  const d=e.dataset,f=+(d.from||0),t=+d.to,dec=+(d.dec||0),dur=+(d.dur||1500),dl=+(d.delay||0),id=++tok;e._t=id;
+  const d=e.dataset,f=+(d.from||0),t=+d.to,dec=+(d.dec||0),dur=+(d.dur||1500),id=++tok;e._t=id;
   const fmt=v=>d.pad?String(Math.round(v)).padStart(2,'0'):(d.pre||'')+v.toLocaleString('ru',{minimumFractionDigits:dec,maximumFractionDigits:dec})+(d.suf||'');
   e.textContent=fmt(f);const t0=performance.now()+dl;
   (function step(now){if(e._t!==id)return;const p=Math.min(1,Math.max(0,(now-t0)/dur)),k=d.lin?p:1-Math.pow(1-p,4);
