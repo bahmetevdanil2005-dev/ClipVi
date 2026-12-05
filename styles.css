@@ -803,3 +803,7 @@ video.media-library-preview{object-fit:contain}
 .brand-logo-card.user-brand-logo{gap:7px;padding:12px 9px 10px}
 .brand-logo-card.user-brand-logo img{width:64px;height:64px;max-width:100%;padding:5px;background:#f7f7f8;object-fit:contain;filter:none}
 .brand-logo-card:not(.brand-tiktok-card) img{filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
+
+
+/* TikTok mark: crisp white glyph on transparent dark tile with subtle brand accents */
+.brand-logo-card.brand-tiktok-card img{background:transparent!important;padding:2px!important;filter:brightness(0) invert(1) drop-shadow(-2px 0 0 #25f4ee) drop-shadow(2px 0 0 #fe2c55)!important}
