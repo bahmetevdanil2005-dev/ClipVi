@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premium 3D UI — iOS · Windows · Mac · TG · Life</title>
+<style>
+  :root {
+    --bg: #050505;
+    --blue: #0A84FF;
+    --green: #32D74B;
+    --pink: #FF375F;
+    --purple: #BF5AF2;
+    --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 60px 20px;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(10, 132, 255, 0.15) 0%, transparent 40%),
+      radial-gradient(circle at 80% 100%, rgba(191, 90, 242, 0.1) 0%, transparent 40%);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .header { text-align: center; margin-bottom: 60px; }
+  h2 {
+    font-weight: 800; color: #ffffff; margin: 0 0 12px; font-size: 36px; letter-spacing: -1px;
+    text-shadow: 0 4px 20px rgba(255,255,255,0.2);
+  }
+  .sub-desc { color: #8E8E93; margin: 0; font-size: 16px; max-width: 680px; line-height: 1.5; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    width: 100%;
+    max-width: 1100px;
+    perspective: 1500px;
+  }
+
+  .stage {
+    position: relative;
+    height: 260px;
+    background: linear-gradient(145deg, #1c1c1e, #0d0d0d);
+    border-radius: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow:
+      0 30px 60px rgba(0,0,0,0.8),
+      inset 0 1px 1px rgba(255,255,255,0.1),
+      inset 0 -1px 1px rgba(0,0,0,0.5);
+    transform-style: preserve-3d;
+    overflow: hidden;
+  }
+
+  .stage::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.06), transparent);
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .label {
+    position: absolute; top: 20px; left: 24px;
+    font-size: 12px; font-weight: 600; color: #636366;
+    letter-spacing: 1px; text-transform: uppercase;
+    z-index: 10;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 01. WATCH ACTIVITY RING */
+  .ring-3d {
+    width: 140px; height: 140px;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: tilt3d 6s infinite var(--smooth);
+  }
+  .ring-3d svg {
+    width: 100%; height: 100%;
+    transform: rotate(-90deg) translateZ(20px);
+    overflow: visible;
+  }
+  .ring-3d circle { fill: none; stroke-linecap: round; }
+  .ring-3d .bg { stroke: rgba(255,255,255,0.05); stroke-width: 14px; }
+  .ring-3d .r1 { stroke: url(#gradPink); stroke-width: 14px; stroke-dasharray: 314; animation: fill1 4s infinite var(--smooth); filter: drop-shadow(0 0 12px rgba(255,55,95,0.8)); }
+  .ring-3d .r2 { stroke: url(#gradGreen); stroke-width: 14px; stroke-dasharray: 220; animation: fill2 4s infinite var(--smooth); filter: drop-shadow(0 0 12px rgba(50,215,75,0.8)); }
+  .ring-3d .r3 { stroke: url(#gradCyan); stroke-width: 14px; stroke-dasharray: 125; animation: fill3 4s infinite var(--smooth); filter: drop-shadow(0 0 12px rgba(100,210,255,0.8)); }
+  @keyframes tilt3d {
+    0%, 100% { transform: rotateX(45deg) rotateY(-10deg) rotateZ(0deg); }
+    50% { transform: rotateX(55deg) rotateY(10deg) rotateZ(180deg); }
+  }
+  @keyframes fill1 { 0%, 10% { stroke-dashoffset: 314; } 80%, 100% { stroke-dashoffset: 0; } }
+  @keyframes fill2 { 0%, 20% { stroke-dashoffset: 220; } 80%, 100% { stroke-dashoffset: 0; } }
+  @keyframes fill3 { 0%, 30% { stroke-dashoffset: 125; } 80%, 100% { stroke-dashoffset: 0; } }
+
+  /* 02. MAGSAFE BATTERY */
+  .battery-3d {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.5);
+    border: 2px solid rgba(50,215,75,0.3);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 30px rgba(50,215,75,0.1), 0 0 30px rgba(50,215,75,0.2);
+    animation: breatheBattery 3s infinite var(--smooth);
+  }
+  .battery-3d::before {
+    content: ''; position: absolute; inset: -6px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 40%, var(--green) 90%, transparent 100%);
+    -webkit-mask-image: radial-gradient(transparent 65%, black 66%);
+    mask-image: radial-gradient(transparent 65%, black 66%);
+    animation: spinBattery 2s linear infinite;
+  }
+  .battery-3d svg { width: 40px; height: 40px; fill: var(--green); filter: drop-shadow(0 0 10px var(--green)); }
+  @keyframes spinBattery { to { transform: rotate(360deg); } }
+  @keyframes breatheBattery { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+  /* 03. FACE ID SCANNER */
+  .faceid {
+    width: 100px; height: 100px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    transform-style: preserve-3d;
+  }
+  .faceid svg { width: 100%; height: 100%; position: absolute; inset: 0; overflow: visible; }
+  .faceid .grid-line { stroke: rgba(255,255,255,0.15); stroke-width: 1; }
+  .faceid .corner { stroke: var(--blue); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--blue)); }
+  .faceid .scan-line {
+    stroke: var(--blue); stroke-width: 2; filter: drop-shadow(0 0 8px var(--blue));
+    animation: scanY 2s infinite ease-in-out alternate;
+  }
+  @keyframes scanY { 0% { transform: translateY(-30px); } 100% { transform: translateY(30px); } }
+
+  /* 04. iOS 3D TOGGLE */
+  .toggle-3d {
+    width: 90px; height: 50px;
+    background: linear-gradient(to right, #32D74B, #28B841);
+    border-radius: 30px;
+    position: relative;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.3), 0 10px 20px rgba(50,215,75,0.3);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .toggle-knob {
+    width: 42px; height: 42px;
+    background: linear-gradient(to bottom, #ffffff, #e0e0e0);
+    border-radius: 50%;
+    position: absolute; top: 3px; left: 45px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset 0 -2px 2px rgba(0,0,0,0.1), inset 0 2px 2px rgba(255,255,255,1);
+    animation: toggleMove 4s infinite var(--spring);
+    z-index: 2;
+  }
+  @keyframes toggleMove {
+    0%, 40%, 100% { transform: translateX(0); }
+    50%, 90% { transform: translateX(-42px); }
+  }
+  .toggle-bg-anim {
+    position: absolute; inset: 0; border-radius: 30px;
+    background: #39393D; z-index: 1;
+    animation: toggleBg 4s infinite steps(1);
+  }
+  @keyframes toggleBg {
+    0%, 40% { background: #32D74B; }
+    50%, 90% { background: #39393D; }
+    100% { background: #32D74B; }
+  }
+
+  /* 05. SIRI AI PULSE */
+  .siri-orb {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #BF5AF2, #0A84FF, #FF375F);
+    box-shadow:
+      0 0 30px rgba(191,90,242,0.5),
+      0 0 60px rgba(10,132,255,0.4),
+      inset -10px -10px 20px rgba(0,0,0,0.5),
+      inset 10px 10px 20px rgba(255,255,255,0.4);
+    animation: siriMorph 4s infinite var(--smooth);
+    position: relative;
+  }
+  .siri-orb::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle at 70% 70%, rgba(255,255,255,0.8), transparent 40%);
+    mix-blend-mode: overlay;
+    animation: spin 3s linear infinite reverse;
+  }
+  .siri-orb::after {
+    content: ''; position: absolute; inset: -15px; border-radius: 50%;
+    border: 2px solid rgba(191,90,242,0.3);
+    animation: ringExpand 3s infinite var(--smooth);
+  }
+  @keyframes siriMorph {
+    0%, 100% { border-radius: 50%; transform: scale(1) rotate(0deg); }
+    33% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; transform: scale(1.05) rotate(120deg); }
+    66% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: scale(0.95) rotate(240deg); }
+  }
+  @keyframes ringExpand { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+
+  /* 06. WINDOWS 11 CURSOR */
+  .win-cursor {
+    position: relative;
+    width: 60px; height: 60px;
+    animation: cursorIdle 4s infinite var(--smooth);
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,0.65));
+  }
+  .win-cursor svg { width: 100%; height: 100%; display: block; }
+  .cursor-ripple {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 74px; height: 74px;
+    margin: -37px 0 0 -37px;
+    border-radius: 50%;
+    border: 2px solid var(--blue);
+    box-shadow: 0 0 16px rgba(10,132,255,0.8), inset 0 0 12px rgba(10,132,255,0.4);
+    opacity: 0;
+    pointer-events: none;
+    animation: ripplePop 4s infinite var(--smooth);
+  }
+  @keyframes cursorIdle {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    30%      { transform: translate(16px, -12px) scale(1); }
+    40%      { transform: translate(16px, -12px) scale(0.86); }
+    50%      { transform: translate(16px, -12px) scale(1); }
+    70%      { transform: translate(-8px, 6px) scale(1); }
+  }
+  @keyframes ripplePop {
+    0%, 36%   { transform: scale(0.2); opacity: 0; }
+    40%       { transform: scale(0.35); opacity: 1; }
+    62%, 100% { transform: scale(1.7); opacity: 0; }
+  }
+
+  /* 07. WINDOWS 11 FOLDER */
+  .win-folder {
+    width: 150px; height: 118px;
+    position: relative;
+    perspective: 620px;
+    animation: folderFloat 6s infinite var(--smooth);
+  }
+  .folder-back {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 92px;
+    background: linear-gradient(180deg, #E8A100 0%, #C98C00 100%);
+    border-radius: 10px;
+    box-shadow: inset 0 2px 3px rgba(255,255,255,0.28), 0 16px 30px rgba(0,0,0,0.55);
+    transform: translateZ(0);
+  }
+  .folder-back::before {
+    content: '';
+    position: absolute;
+    top: -14px; left: 0;
+    width: 66px; height: 22px;
+    background: linear-gradient(180deg, #FFC93F 0%, #E8A100 100%);
+    border-radius: 9px 9px 0 0;
+    box-shadow: inset 0 2px 2px rgba(255,255,255,0.35);
+  }
+  .folder-papers {
+    position: absolute;
+    left: 14px; right: 14px; bottom: 20px;
+    height: 64px;
+  }
+  .folder-papers span {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 58px;
+    background: linear-gradient(180deg, #ffffff 0%, #e6e6ee 100%);
+    border-radius: 5px;
+    box-shadow: 0 -3px 12px rgba(0,0,0,0.3);
+    will-change: transform;
+    animation: paperRise 5s infinite var(--spring);
+  }
+  .folder-papers span:nth-child(2) {
+    left: 6px; right: 6px;
+    height: 64px;
+    top: -3px;
+    opacity: 0.92;
+  }
+  .folder-front {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 90px;
+    background: linear-gradient(180deg, #FFCC4D 0%, #FFB300 55%, #F2A200 100%);
+    border-radius: 9px 10px 13px 13px;
+    transform-origin: 50% 100%;
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,0.6),
+      inset 0 -4px 8px rgba(175,105,0,0.45);
+    will-change: transform;
+    backface-visibility: hidden;
+    animation: folderOpen 5s infinite var(--spring);
+  }
+  @keyframes folderFloat {
+    0%, 100% { transform: translateY(0) rotateY(-6deg); }
+    50%      { transform: translateY(-6px) rotateY(6deg); }
+  }
+  @keyframes folderOpen {
+    0%, 30%   { transform: translateZ(4px) rotateX(0deg); }
+    46%, 76%  { transform: translateZ(4px) rotateX(-54deg); }
+    96%, 100% { transform: translateZ(4px) rotateX(0deg); }
+  }
+  @keyframes paperRise {
+    0%, 30%   { transform: translateZ(1px) translateY(8px); }
+    44%, 74%  { transform: translateZ(1px) translateY(-3px); }
+    88%, 100% { transform: translateZ(1px) translateY(8px); }
+  }
+
+  /* 08. WINDOWS 11 WINDOW */
+  .win-window {
+    width: 252px;
+    border-radius: 10px;
+    background: rgba(28, 28, 30, 0.88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow:
+      0 24px 50px rgba(0,0,0,0.75),
+      inset 0 1px 0 rgba(255,255,255,0.09);
+    overflow: hidden;
+    animation: winBob 6s infinite var(--smooth);
+  }
+  .win-titlebar {
+    display: flex; align-items: center;
+    height: 32px; padding-left: 12px;
+    background: rgba(255,255,255,0.035);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .win-title {
+    flex: 1; font-size: 11px; color: #b0b0b5;
+    letter-spacing: 0.2px; white-space: nowrap; overflow: hidden;
+  }
+  .win-controls { display: flex; height: 100%; }
+  .win-btn {
+    position: relative; width: 38px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .win-btn::before, .win-btn::after {
+    content: ''; position: absolute; top: 50%; left: 50%; background: #c8c8cc;
+  }
+  .win-btn.min::before { width: 10px; height: 1px; transform: translate(-50%, -50%); }
+  .win-btn.max::before {
+    width: 9px; height: 9px; background: transparent;
+    border: 1px solid #c8c8cc; border-radius: 1px;
+    transform: translate(-50%, -50%);
+  }
+  .win-btn.close::before { width: 11px; height: 1px; transform: translate(-50%, -50%) rotate(45deg); }
+  .win-btn.close::after  { width: 11px; height: 1px; transform: translate(-50%, -50%) rotate(-45deg); }
+  .win-btn:hover { background: rgba(255,255,255,0.08); }
+  .win-btn.close:hover { background: #C42B1C; }
+  .win-content { display: flex; height: 122px; }
+  .win-sidebar {
+    width: 64px; padding: 11px 9px;
+    display: flex; flex-direction: column; gap: 9px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .win-sidebar .si { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.09); }
+  .win-sidebar .si:nth-child(1) { width: 100%; }
+  .win-sidebar .si:nth-child(2) { width: 78%; }
+  .win-sidebar .si:nth-child(3) { width: 90%; }
+  .win-sidebar .si:nth-child(4) { width: 62%; }
+  .win-grid {
+    flex: 1; padding: 11px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .win-tile {
+    border-radius: 6px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));
+    border: 1px solid rgba(255,255,255,0.05);
+    animation: tilePulse 4s infinite var(--smooth);
+  }
+  .win-tile:nth-child(2) { animation-delay: 0.3s; }
+  .win-tile:nth-child(3) { animation-delay: 0.6s; }
+  .win-tile:nth-child(4) { animation-delay: 0.9s; }
+  @keyframes winBob {
+    0%, 100% { transform: translateZ(30px) translateY(0) rotate(0deg); }
+    50%      { transform: translateZ(30px) translateY(-7px) rotate(-0.7deg); }
+  }
+  @keyframes tilePulse {
+    0%, 100% { background: rgba(255,255,255,0.05); }
+    50%      { background: rgba(255,255,255,0.11); }
+  }
+
+  /* 09. MACBOOK — симметричный */
+  .macbook {
+    width: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: macFloat 5s infinite var(--smooth);
+  }
+  .mac-screen {
+    width: 176px;
+    height: 108px;
+    background: linear-gradient(160deg, #2a2a2e 0%, #1a1a1e 100%);
+    border-radius: 10px 10px 3px 3px;
+    border: 2px solid #3a3a40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 30px rgba(10,132,255,0.12);
+    transform-origin: 50% 100%;
+    animation: macScreenTilt 6s infinite var(--smooth);
+    position: relative;
+    overflow: hidden;
+  }
+  .mac-screen::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 40%, rgba(10,132,255,0.18), transparent 70%);
+  }
+  .mac-screen svg {
+    width: 32px; height: 32px; fill: #fff; position: relative; z-index: 1;
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.8));
+    animation: logoPulse 3s infinite var(--smooth);
+  }
+  .mac-base {
+    width: 196px;
+    height: 8px;
+    background: linear-gradient(180deg, #4a4a50, #2a2a2e);
+    border-radius: 2px 2px 8px 8px;
+    position: relative;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+    margin-top: 1px;
+  }
+  .mac-base::after {
+    content: '';
+    position: absolute;
+    left: 50%; bottom: -2px;
+    transform: translateX(-50%);
+    width: 36px; height: 3px;
+    background: #55555c;
+    border-radius: 0 0 4px 4px;
+  }
+  @keyframes macFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+  @keyframes macScreenTilt {
+    0%, 100% { transform: rotateX(0deg); }
+    50%      { transform: rotateX(6deg); }
+  }
+  @keyframes logoPulse {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(255,255,255,0.8)); }
+    50%      { filter: drop-shadow(0 0 18px rgba(10,132,255,1)); }
+  }
+
+  /* 10. macOS DOCK */
+  .mac-dock {
+    display: flex; gap: 12px;
+    padding: 12px 16px;
+    background: rgba(40,40,46,0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  .dock-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+    animation: dockBounce 2.4s infinite var(--spring);
+  }
+  .dock-icon:nth-child(1) { background: linear-gradient(135deg, #64D2FF, #0A84FF); animation-delay: 0s; }
+  .dock-icon:nth-child(2) { background: linear-gradient(135deg, #FF375F, #BF5AF2); animation-delay: 0.15s; }
+  .dock-icon:nth-child(3) { background: linear-gradient(135deg, #32D74B, #28B841); animation-delay: 0.3s; }
+  .dock-icon:nth-child(4) { background: linear-gradient(135deg, #FF9F0A, #FF6B00); animation-delay: 0.45s; }
+  .dock-icon:nth-child(5) { background: linear-gradient(135deg, #BF5AF2, #FF375F); animation-delay: 0.6s; }
+  @keyframes dockBounce {
+    0%, 70%, 100% { transform: translateY(0) scale(1); }
+    35% { transform: translateY(-14px) scale(1.1); }
+  }
+
+  /* 11. TRAFFIC LIGHTS */
+  .traffic {
+    display: flex; gap: 12px;
+    padding: 14px 18px;
+    background: linear-gradient(180deg, #2a2a2e, #1a1a1e);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  .tl {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    box-shadow: inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -2px 3px rgba(0,0,0,0.3);
+  }
+  .tl-red    { background: #FF5F57; animation: tlRed 3s infinite var(--smooth); }
+  .tl-yellow { background: #FEBC2E; animation: tlYellow 3s infinite var(--smooth); }
+  .tl-green  { background: #28C840; animation: tlGreen 3s infinite var(--smooth); }
+  @keyframes tlRed {
+    0%, 33%, 100% { box-shadow: inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -2px 3px rgba(0,0,0,0.3); transform: scale(1); }
+    16% { box-shadow: 0 0 22px #FF5F57, inset 0 2px 3px rgba(255,255,255,0.7); transform: scale(1.15); }
+  }
+  @keyframes tlYellow {
+    0%, 33%, 66%, 100% { box-shadow: inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -2px 3px rgba(0,0,0,0.3); transform: scale(1); }
+    49% { box-shadow: 0 0 22px #FEBC2E, inset 0 2px 3px rgba(255,255,255,0.7); transform: scale(1.15); }
+  }
+  @keyframes tlGreen {
+    0%, 66%, 100% { box-shadow: inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -2px 3px rgba(0,0,0,0.3); transform: scale(1); }
+    83% { box-shadow: 0 0 22px #28C840, inset 0 2px 3px rgba(255,255,255,0.7); transform: scale(1.15); }
+  }
+
+  /* 12. AIRDROP */
+  .airdrop {
+    width: 150px; height: 150px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ad-ring {
+    position: absolute;
+    border: 2px solid #0A84FF;
+    border-radius: 50%;
+    box-shadow: 0 0 15px rgba(10,132,255,0.5), inset 0 0 15px rgba(10,132,255,0.2);
+    animation: adPulse 3s infinite var(--smooth);
+    opacity: 0;
+  }
+  .ad-r1 { width: 50px;  height: 50px;  animation-delay: 0s; }
+  .ad-r2 { width: 90px;  height: 90px;  animation-delay: 0.5s; }
+  .ad-r3 { width: 130px; height: 130px; animation-delay: 1s; }
+  @keyframes adPulse {
+    0%   { opacity: 0; transform: scale(0.4); }
+    30%  { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.2); }
+  }
+  .ad-core {
+    position: relative; z-index: 2;
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0A84FF, #64D2FF);
+    box-shadow: 0 0 22px rgba(10,132,255,0.7), inset 0 2px 4px rgba(255,255,255,0.4);
+    display: flex; align-items: center; justify-content: center;
+    animation: corePulse 3s infinite var(--smooth);
+  }
+  .ad-core svg { width: 24px; height: 24px; fill: #fff; }
+  @keyframes corePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  /* 13. TELEGRAM SEND */
+  .tg-plane {
+    width: 150px; height: 150px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tg-plane svg {
+    width: 64px; height: 64px;
+    filter: drop-shadow(0 6px 16px rgba(10,132,255,0.6));
+    animation: planeFly 4s infinite var(--smooth);
+  }
+  @keyframes planeFly {
+    0%, 100% { transform: translate(-28px, 22px) rotate(-18deg) scale(0.7); opacity: 0; }
+    15%      { opacity: 1; }
+    50%      { transform: translate(8px, -8px) rotate(6deg) scale(1.15); opacity: 1; }
+    85%      { opacity: 0; transform: translate(38px, -38px) rotate(22deg) scale(0.7); }
+  }
+
+  /* 14. TELEGRAM CHAT */
+  .tg-chat {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 16px; width: 220px;
+    background: rgba(30,30,34,0.8);
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .tg-bubble {
+    max-width: 75%;
+    padding: 8px 12px;
+    border-radius: 14px;
+    font-size: 12px;
+    color: #fff;
+    opacity: 0;
+    animation: bubbleIn 4s infinite var(--smooth);
+  }
+  .tg-in {
+    background: rgba(255,255,255,0.09);
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+    animation-delay: 0.3s;
+  }
+  .tg-out {
+    background: linear-gradient(135deg, #64D2FF, #0A84FF);
+    border-bottom-right-radius: 4px;
+    align-self: flex-end;
+    animation-delay: 1.6s;
+    box-shadow: 0 4px 12px rgba(10,132,255,0.4);
+  }
+  @keyframes bubbleIn {
+    0%, 5%   { opacity: 0; transform: translateY(10px) scale(0.9); }
+    15%, 85% { opacity: 1; transform: translateY(0) scale(1); }
+    95%, 100%{ opacity: 0; transform: translateY(10px) scale(0.9); }
+  }
+  .typing { display: flex; gap: 4px; align-items: center; height: 10px; }
+  .typing i {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #8E8E93;
+    animation: typingDot 1.2s infinite var(--smooth);
+  }
+  .typing i:nth-child(2) { animation-delay: 0.15s; }
+  .typing i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes typingDot {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* 15. TELEGRAM VOICE */
+  .tg-voice {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: rgba(30,30,34,0.85);
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    width: 232px;
+  }
+  .voice-play {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #64D2FF, #0A84FF);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(10,132,255,0.5);
+    animation: playPulse 2s infinite var(--smooth);
+  }
+  .voice-play svg { width: 16px; height: 16px; fill: #fff; }
+  @keyframes playPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 4px 12px rgba(10,132,255,0.5); }
+    50%      { transform: scale(1.08); box-shadow: 0 6px 20px rgba(10,132,255,0.8); }
+  }
+  .voice-wave {
+    flex: 1;
+    display: flex; align-items: center; gap: 2px;
+    height: 30px;
+  }
+  .voice-wave i {
+    flex: 1;
+    background: linear-gradient(180deg, #64D2FF, #0A84FF);
+    border-radius: 2px;
+    min-width: 2px;
+    height: 40%;
+    animation: waveAnim 1.2s infinite var(--smooth);
+  }
+  .voice-wave i:nth-child(1)  { animation-delay: 0.0s; }
+  .voice-wave i:nth-child(2)  { animation-delay: 0.1s; }
+  .voice-wave i:nth-child(3)  { animation-delay: 0.2s; }
+  .voice-wave i:nth-child(4)  { animation-delay: 0.3s; }
+  .voice-wave i:nth-child(5)  { animation-delay: 0.05s; }
+  .voice-wave i:nth-child(6)  { animation-delay: 0.25s; }
+  .voice-wave i:nth-child(7)  { animation-delay: 0.15s; }
+  .voice-wave i:nth-child(8)  { animation-delay: 0.35s; }
+  .voice-wave i:nth-child(9)  { animation-delay: 0.05s; }
+  .voice-wave i:nth-child(10) { animation-delay: 0.2s; }
+  .voice-wave i:nth-child(11) { animation-delay: 0.1s; }
+  .voice-wave i:nth-child(12) { animation-delay: 0.3s; }
+  @keyframes waveAnim {
+    0%, 100% { height: 30%; opacity: 0.5; }
+    50%      { height: 90%; opacity: 1; }
+  }
+  .voice-time {
+    font-size: 11px; color: #8E8E93;
+    flex-shrink: 0; font-variant-numeric: tabular-nums;
+  }
+
+  /* 16. REACTIONS */
+  .tg-react {
+    position: relative;
+    width: 150px; height: 150px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .react-bubble {
+    display: flex; gap: 8px;
+    padding: 10px 18px;
+    background: rgba(40,40,46,0.9);
+    border-radius: 26px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+    z-index: 2;
+  }
+  .react-bubble span {
+    font-size: 22px; line-height: 1;
+    display: inline-block;
+    animation: reactPop 2.4s infinite var(--spring);
+  }
+  .react-bubble span:nth-child(1) { animation-delay: 0s; }
+  .react-bubble span:nth-child(2) { animation-delay: 0.2s; }
+  .react-bubble span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes reactPop {
+    0%, 60%, 100% { transform: scale(1) rotate(0deg); }
+    30%           { transform: scale(1.4) rotate(-15deg); }
+  }
+  .float-heart {
+    position: absolute;
+    width: 22px; height: 22px;
+    opacity: 0;
+    animation: heartFloat 3s infinite var(--smooth);
+    filter: drop-shadow(0 0 6px rgba(255,55,95,0.7));
+  }
+  .float-heart svg { width: 100%; height: 100%; fill: #FF375F; }
+  .float-heart.h1 { left: 30%; bottom: 25%; animation-delay: 0s; }
+  .float-heart.h2 { left: 52%; bottom: 20%; animation-delay: 0.8s; }
+  .float-heart.h3 { left: 70%; bottom: 28%; animation-delay: 1.6s; }
+  @keyframes heartFloat {
+    0%   { opacity: 0; transform: translateY(0) scale(0.4); }
+    20%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-70px) scale(1.3); }
+  }
+
+  /* 17. CLOCK */
+  .clock {
+    position: relative;
+    width: 116px; height: 116px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #2a2a2e 0%, #1a1a1e 100%);
+    border: 2px solid rgba(255,255,255,0.15);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6), inset 0 2px 10px rgba(255,255,255,0.05);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tick {
+    position: absolute;
+    width: 2px; height: 8px;
+    background: rgba(255,255,255,0.45);
+    border-radius: 1px;
+  }
+  .t12 { top: 8px;    left: 50%; transform: translateX(-50%); }
+  .t3  { right: 8px;  top: 50%;  transform: translateY(-50%) rotate(90deg); }
+  .t6  { bottom: 8px; left: 50%; transform: translateX(-50%); }
+  .t9  { left: 8px;   top: 50%;  transform: translateY(-50%) rotate(90deg); }
+  .hand {
+    position: absolute;
+    bottom: 50%; left: 50%;
+    transform-origin: bottom center;
+    border-radius: 2px;
+  }
+  .hour {
+    width: 4px; height: 28px;
+    margin-left: -2px;
+    background: linear-gradient(180deg, #ffffff 0%, #b0b0b5 100%);
+    animation: hourSpin 12s linear infinite;
+  }
+  .minute {
+    width: 3px; height: 38px;
+    margin-left: -1.5px;
+    background: linear-gradient(180deg, #ffffff 0%, #d0d0d5 100%);
+    animation: minSpin 6s linear infinite;
+  }
+  .second {
+    width: 1.5px; height: 44px;
+    margin-left: -0.75px;
+    background: #FF375F;
+    animation: secSpin 2s linear infinite;
+    box-shadow: 0 0 8px rgba(255,55,95,0.8);
+  }
+  .center-dot {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 8px; height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: #FF375F;
+    box-shadow: 0 0 8px rgba(255,55,95,0.8);
+    z-index: 5;
+  }
+  @keyframes hourSpin { to { transform: rotate(360deg); } }
+  @keyframes minSpin  { to { transform: rotate(360deg); } }
+  @keyframes secSpin  { to { transform: rotate(360deg); } }
+
+  /* 18. WINDOWS MONITOR */
+  .monitor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: monitorFloat 6s infinite var(--smooth);
+  }
+  .monitor-screen {
+    width: 200px;
+    height: 124px;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #1c1c22, #0d0d12);
+    border: 3px solid #3a3a42;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 10px 30px rgba(0,0,0,0.65),
+      inset 0 0 40px rgba(0,120,212,0.28);
+  }
+  .monitor-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 38%, rgba(0,120,212,0.4), transparent 72%);
+    pointer-events: none;
+  }
+  .win11-logo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+    width: 40px;
+    height: 40px;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 14px rgba(100,210,255,0.85));
+    animation: winLogoPulse 3s infinite var(--smooth);
+    transform: translateY(-6px);
+  }
+  .win11-logo span {
+    background: linear-gradient(135deg, #64D2FF 0%, #0078D4 100%);
+    border-radius: 1.5px;
+  }
+  .monitor-taskbar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 18px;
+    background: rgba(0,0,0,0.42);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    z-index: 3;
+  }
+  .tb-icon {
+    width: 6px; height: 6px;
+    border-radius: 1.5px;
+    background: rgba(255,255,255,0.32);
+    animation: tbBlink 3s infinite var(--smooth);
+  }
+  .tb-icon.active {
+    background: #64D2FF;
+    box-shadow: 0 0 6px rgba(100,210,255,0.8);
+    animation-delay: 0s;
+  }
+  .tb-icon:nth-child(2) { animation-delay: 0.3s; }
+  .tb-icon:nth-child(3) { animation-delay: 0.6s; }
+  .tb-icon:nth-child(4) { animation-delay: 0.9s; }
+  .tb-icon:nth-child(5) { animation-delay: 1.2s; }
+  @keyframes tbBlink {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    50%      { opacity: 1; transform: scale(1.2); }
+  }
+  .monitor-stand {
+    width: 46px;
+    height: 18px;
+    background: linear-gradient(180deg, #3a3a42, #22222a);
+    clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
+    margin-top: 1px;
+  }
+  .monitor-base {
+    width: 110px;
+    height: 6px;
+    background: linear-gradient(180deg, #4a4a52, #26262e);
+    border-radius: 3px;
+    margin-top: 2px;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.55);
+  }
+  @keyframes monitorFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  @keyframes winLogoPulse {
+    0%, 100% { filter: drop-shadow(0 0 12px rgba(100,210,255,0.7)); }
+    50%      { filter: drop-shadow(0 0 22px rgba(100,210,255,1)); }
+  }
+
+  /* 19. IPHONE */
+  .iphone {
+    width: 100px;
+    height: 196px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #2a2a2e, #141416);
+    border: 3px solid #3a3a42;
+    padding: 4px;
+    box-shadow:
+      0 20px 40px rgba(0,0,0,0.7),
+      inset 0 0 20px rgba(0,0,0,0.5);
+    position: relative;
+    animation: iphoneFloat 5s infinite var(--smooth);
+  }
+  .iphone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    background:
+      radial-gradient(circle at 25% 25%, rgba(255,55,95,0.45), transparent 52%),
+      radial-gradient(circle at 75% 75%, rgba(10,132,255,0.45), transparent 52%),
+      radial-gradient(circle at 50% 50%, rgba(191,90,242,0.28), transparent 62%),
+      #0a0a0c;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dynamic-island {
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 9px;
+    background: #000;
+    border-radius: 5px;
+    z-index: 5;
+    animation: islandPulse 4s infinite var(--smooth);
+  }
+  .dynamic-island::after {
+    content: '';
+    position: absolute;
+    right: 2.5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3.5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #2a4a6a, #0a0a0c);
+  }
+  .apple-logo-mini {
+    width: 26px;
+    height: 26px;
+    fill: #ffffff;
+    opacity: 0.92;
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.55));
+    animation: applePulse 3s infinite var(--smooth);
+  }
+  .home-bar {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 42px;
+    height: 3.5px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 0 8px rgba(255,255,255,0.5);
+    z-index: 5;
+    animation: homeBarPulse 4s infinite var(--smooth);
+  }
+  @keyframes iphoneFloat {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50%      { transform: translateY(-6px) rotate(1deg); }
+  }
+  @keyframes islandPulse {
+    0%, 100% { width: 34px; }
+    50%      { width: 40px; }
+  }
+  @keyframes applePulse {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(255,255,255,0.55)); }
+    50%      { filter: drop-shadow(0 0 16px rgba(100,210,255,0.9)); }
+  }
+  @keyframes homeBarPulse {
+    0%, 100% { opacity: 0.75; width: 42px; }
+    50%      { opacity: 1; width: 34px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <h2>Premium 3D Elements</h2>
+    <p class="sub-desc">iOS · Windows · Mac · Telegram · Life — стеклянные градиенты, объёмные кольца, 3D-папки, курсоры, монитор и iPhone.</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- 01 -->
+    <div class="stage">
+      <span class="label">01. Watch Activity Ring</span>
+      <div class="ring-3d">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="gradPink" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF375F"/><stop offset="100%" stop-color="#FF2D55"/></linearGradient>
+            <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#32D74B"/><stop offset="100%" stop-color="#28B841"/></linearGradient>
+            <linearGradient id="gradCyan" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#64D2FF"/><stop offset="100%" stop-color="#0A84FF"/></linearGradient>
+          </defs>
+          <circle class="bg" cx="60" cy="60" r="50"></circle>
+          <circle class="r1" cx="60" cy="60" r="50"></circle>
+          <circle class="r2" cx="60" cy="60" r="35"></circle>
+          <circle class="r3" cx="60" cy="60" r="20"></circle>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 02 -->
+    <div class="stage">
+      <span class="label">02. MagSafe Battery</span>
+      <div class="battery-3d">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+    </div>
+
+    <!-- 03 -->
+    <div class="stage">
+      <span class="label">03. Face ID Scan</span>
+      <div class="faceid">
+        <svg viewBox="0 0 100 100">
+          <path class="grid-line" d="M10 10h80v80H10z" fill="none"/>
+          <line class="grid-line" x1="30" y1="10" x2="30" y2="90"/>
+          <line class="grid-line" x1="50" y1="10" x2="50" y2="90"/>
+          <line class="grid-line" x1="70" y1="10" x2="70" y2="90"/>
+          <line class="grid-line" x1="10" y1="30" x2="90" y2="30"/>
+          <line class="grid-line" x1="10" y1="50" x2="90" y2="50"/>
+          <line class="grid-line" x1="10" y1="70" x2="90" y2="70"/>
+          <path class="corner" d="M10 25V10h15 M75 10h15v15 M90 75v15H75 M25 90H10V75" fill="none"/>
+          <line class="scan-line" x1="15" y1="50" x2="85" y2="50"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 04 -->
+    <div class="stage">
+      <span class="label">04. 3D Toggle</span>
+      <div class="toggle-3d">
+        <div class="toggle-bg-anim"></div>
+        <div class="toggle-knob"></div>
+      </div>
+    </div>
+
+    <!-- 05 -->
+    <div class="stage">
+      <span class="label">05. Siri AI Orb</span>
+      <div class="siri-orb"></div>
+    </div>
+
+    <!-- 06 -->
+    <div class="stage">
+      <span class="label">06. Windows Cursor</span>
+      <div class="win-cursor">
+        <svg viewBox="0 0 32 32">
+          <path d="M7 3 L7 26 L12.5 20.5 L16 29 L20.5 27.2 L17 19 L24.5 19 Z"
+                fill="#ffffff" stroke="#0d0d0d" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+        <span class="cursor-ripple"></span>
+      </div>
+    </div>
+
+    <!-- 07 -->
+    <div class="stage">
+      <span class="label">07. Windows Folder</span>
+      <div class="win-folder">
+        <div class="folder-back"></div>
+        <div class="folder-papers">
+          <span></span>
+          <span></span>
+        </div>
+        <div class="folder-front"></div>
+      </div>
+    </div>
+
+    <!-- 08 -->
+    <div class="stage">
+      <span class="label">08. Windows 11 Window</span>
+      <div class="win-window">
+        <div class="win-titlebar">
+          <span class="win-title">Проводник</span>
+          <div class="win-controls">
+            <div class="win-btn min"></div>
+            <div class="win-btn max"></div>
+            <div class="win-btn close"></div>
+          </div>
+        </div>
+        <div class="win-content">
+          <div class="win-sidebar">
+            <span class="si"></span>
+            <span class="si"></span>
+            <span class="si"></span>
+            <span class="si"></span>
+          </div>
+          <div class="win-grid">
+            <div class="win-tile"></div>
+            <div class="win-tile"></div>
+            <div class="win-tile"></div>
+            <div class="win-tile"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 09. MACBOOK (симметричный) -->
+    <div class="stage">
+      <span class="label">09. MacBook</span>
+      <div class="macbook">
+        <div class="mac-screen">
+          <svg viewBox="0 0 24 24">
+            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+          </svg>
+        </div>
+        <div class="mac-base"></div>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="stage">
+      <span class="label">10. macOS Dock</span>
+      <div class="mac-dock">
+        <span class="dock-icon"></span>
+        <span class="dock-icon"></span>
+        <span class="dock-icon"></span>
+        <span class="dock-icon"></span>
+        <span class="dock-icon"></span>
+      </div>
+    </div>
+
+    <!-- 11 -->
+    <div class="stage">
+      <span class="label">11. Traffic Lights</span>
+      <div class="traffic">
+        <span class="tl tl-red"></span>
+        <span class="tl tl-yellow"></span>
+        <span class="tl tl-green"></span>
+      </div>
+    </div>
+
+    <!-- 12 -->
+    <div class="stage">
+      <span class="label">12. AirDrop</span>
+      <div class="airdrop">
+        <div class="ad-ring ad-r1"></div>
+        <div class="ad-ring ad-r2"></div>
+        <div class="ad-ring ad-r3"></div>
+        <div class="ad-core">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3c-2.5 0-4.5 2-4.5 4.5S9.5 12 12 12s4.5-2 4.5-4.5S14.5 3 12 3zm0 7c-1.4 0-2.5-1.1-2.5-2.5S10.6 5 12 5s2.5 1.1 2.5 2.5S13.4 10 12 10zM3 20v-1c0-2.8 2.2-5 5-5h8c2.8 0 5 2.2 5 5v1H3z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13 -->
+    <div class="stage">
+      <span class="label">13. Telegram Send</span>
+      <div class="tg-plane">
+        <svg viewBox="0 0 48 48">
+          <defs>
+            <linearGradient id="planeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#64D2FF"/>
+              <stop offset="100%" stop-color="#0A84FF"/>
+            </linearGradient>
+          </defs>
+          <path d="M44 4L4 22l14 4 4 14 6-8 12 8 4-36z" fill="url(#planeGrad)"/>
+          <path d="M18 26L44 4 22 32l-2 6-2-12z" fill="rgba(255,255,255,0.35)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 14 -->
+    <div class="stage">
+      <span class="label">14. Telegram Chat</span>
+      <div class="tg-chat">
+        <div class="tg-bubble tg-in">
+          <span class="typing"><i></i><i></i><i></i></span>
+        </div>
+        <div class="tg-bubble tg-out">Привет! 👋</div>
+      </div>
+    </div>
+
+    <!-- 15 -->
+    <div class="stage">
+      <span class="label">15. Voice Message</span>
+      <div class="tg-voice">
+        <div class="voice-play">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="voice-wave">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="voice-time">0:12</span>
+      </div>
+    </div>
+
+    <!-- 16 -->
+    <div class="stage">
+      <span class="label">16. Reactions</span>
+      <div class="tg-react">
+        <div class="react-bubble">
+          <span>👍</span><span>❤️</span><span>🔥</span>
+        </div>
+        <span class="float-heart h1"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/></svg></span>
+        <span class="float-heart h2"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/></svg></span>
+        <span class="float-heart h3"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/></svg></span>
+      </div>
+    </div>
+
+    <!-- 17. CLOCK -->
+    <div class="stage">
+      <span class="label">17. Clock</span>
+      <div class="clock">
+        <span class="tick t12"></span>
+        <span class="tick t3"></span>
+        <span class="tick t6"></span>
+        <span class="tick t9"></span>
+        <div class="hand hour"></div>
+        <div class="hand minute"></div>
+        <div class="hand second"></div>
+        <div class="center-dot"></div>
+      </div>
+    </div>
+
+    <!-- 18. WINDOWS MONITOR -->
+    <div class="stage">
+      <span class="label">18. Windows Monitor</span>
+      <div class="monitor">
+        <div class="monitor-screen">
+          <div class="win11-logo">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="monitor-taskbar">
+            <span class="tb-icon active"></span>
+            <span class="tb-icon"></span>
+            <span class="tb-icon"></span>
+            <span class="tb-icon"></span>
+            <span class="tb-icon"></span>
+          </div>
+        </div>
+        <div class="monitor-stand"></div>
+        <div class="monitor-base"></div>
+      </div>
+    </div>
+
+    <!-- 19. IPHONE -->
+    <div class="stage">
+      <span class="label">19. iPhone</span>
+      <div class="iphone">
+        <div class="iphone-screen">
+          <div class="dynamic-island"></div>
+          <svg class="apple-logo-mini" viewBox="0 0 24 24">
+            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+          </svg>
+          <div class="home-bar"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
