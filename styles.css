@@ -681,3 +681,11 @@ video.media-library-preview{object-fit:contain}
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 @media(max-width:900px){.media-library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.media-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.media-library-preview{height:125px}.media-upload-zone{min-height:160px}}
+
+
+/* Editable names for uploaded library assets. */
+.media-library-name-input{display:block;width:100%;min-width:0;padding:5px 7px;border:1px solid rgba(255,255,255,.13);border-radius:7px;outline:none;background:rgba(255,255,255,.055);color:rgba(255,255,255,.94);font:600 11px/1.35 inherit;transition:border-color .2s,background .2s,box-shadow .2s}
+.media-library-name-input:hover{border-color:rgba(255,255,255,.28)}
+.media-library-name-input:focus{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.09);box-shadow:0 0 0 3px rgba(255,255,255,.055)}
+.media-library-name-input::placeholder{color:rgba(255,255,255,.38)}
+.media-library-info{gap:6px}
