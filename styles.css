@@ -619,3 +619,32 @@ p,small,b,label,button,span{
   gap:3px;
   padding:6px;
 }
+
+
+/* Icon library: imported Iconify SVG collection with polished animated browsing. */
+.library-icon-panel{margin-top:22px;animation:libraryPanelIn .48s cubic-bezier(.22,1,.36,1) both}
+@keyframes libraryPanelIn{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+.icon-library-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 14px}
+.icon-search{height:46px;max-width:440px;flex:1;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:rgba(255,255,255,.055);color:rgba(255,255,255,.55);transition:border-color .25s,background .25s,box-shadow .25s}
+.icon-search:focus-within{border-color:rgba(255,255,255,.38);background:rgba(255,255,255,.085);box-shadow:0 0 0 4px rgba(255,255,255,.035)}
+.icon-search svg{width:17px;height:17px;flex:none}.icon-search input{width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:#fff}.icon-search input::placeholder{color:rgba(255,255,255,.36)}
+.icon-library-note{font-size:11px;color:rgba(255,255,255,.42)}
+.icon-category-list{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 18px}
+.icon-category{border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.045);color:rgba(255,255,255,.62);border-radius:30px;padding:8px 12px;font-size:11px;font-weight:600;transition:background .25s,border-color .25s,color .25s,transform .25s}
+.icon-category:hover{color:#fff;border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
+.icon-category.active{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff}
+.icon-library-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px}
+.icon-library-card{min-width:0;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 6px 10px;border:1px solid rgba(255,255,255,.095);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));color:#fff;opacity:0;animation:iconCardIn .55s cubic-bezier(.2,1.3,.35,1) forwards;animation-delay:var(--icon-delay,0ms);transition:transform .28s cubic-bezier(.2,1,.3,1),background .28s,border-color .28s,box-shadow .28s}
+@keyframes iconCardIn{from{opacity:0;transform:translateY(12px) scale(.88);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.icon-library-card:hover{transform:translateY(-5px) scale(1.035);background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.055));border-color:rgba(255,255,255,.3);box-shadow:0 12px 28px rgba(0,0,0,.24),0 0 22px rgba(255,255,255,.055)}
+.icon-library-card.selected{border-color:rgba(255,255,255,.65);background:rgba(255,255,255,.16);box-shadow:0 0 0 2px rgba(255,255,255,.08),0 10px 28px rgba(0,0,0,.2)}
+.icon-library-art{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:rgba(255,255,255,.065);color:#f7f8ff;transition:transform .35s cubic-bezier(.2,1,.3,1),background .35s,color .35s}
+.icon-library-art iconify-icon{font-size:27px;display:block;transition:transform .4s cubic-bezier(.2,1,.3,1),filter .4s}
+.icon-library-card:hover .icon-library-art{transform:rotate(-5deg) scale(1.08);background:rgba(255,255,255,.13)}
+.icon-library-card:hover iconify-icon{transform:scale(1.16) rotate(5deg);filter:drop-shadow(0 0 9px rgba(255,255,255,.5))}
+.icon-library-name{font-size:10px;font-weight:650;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.icon-library-topic{font-size:9px;color:rgba(255,255,255,.38);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.icon-no-results{grid-column:1/-1;padding:35px;text-align:center;color:rgba(255,255,255,.5);border:1px dashed rgba(255,255,255,.15);border-radius:16px}
+@media(max-width:900px){.icon-library-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:620px){.icon-library-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.icon-library-toolbar{align-items:stretch;flex-direction:column}.icon-search{max-width:none}.icon-library-note{display:none}.icon-library-card{min-height:100px}}
+@media(prefers-reduced-motion:reduce){.icon-library-card,.library-icon-panel{animation:none;opacity:1}.icon-library-card,.icon-library-art,iconify-icon{transition:none}}
