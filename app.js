@@ -327,12 +327,12 @@ const iconCatalog=[
  ["IT и технологии", "laptop","desktop-classic","server","database","cloud","wifi","router-wireless","code-braces","terminal","bug","cpu-64-bit","chip","keyboard","mouse","harddisk","usb","web","api","network"],
  ["AI и наука", "robot","brain","brain-circuit","creation","auto-fix","atom","flask","microscope","dna","orbit","lightning-bolt","head-snowflake","eye","chart-bell-curve","math-integral","language-python","sparkles","weather-sunny","satellite-variant"],
  ["Новости и медиа", "newspaper","broadcast","radio","television","microphone","podcast","camera","video","video-vintage","filmstrip","youtube","rss","bullhorn","message-text","web","earth","earth-arrow-right","clock-alert","calendar"],
- ["Политика и общество", "bank","scale-balance","vote","account-group","account-voice","handshake","gavel","city","town-hall","flag","shield-account","freedom","human-rights","briefcase-account","clipboard-text","forum","bullhorn","map-marker","earth"],
+ ["Политика и общество", "bank","scale-balance","vote","account-group","account-voice","handshake","gavel","city","bank","flag","shield-account","dove","handshake","briefcase-account","clipboard-text","forum","bullhorn","map-marker","earth"],
  ["Игры и киберспорт", "controller","gamepad-variant","trophy","medal","sword-cross","chess-knight","dice-5","cards","puzzle","target","crosshairs","joystick","nintendo-switch","steam","headset","sword","shield","rocket-launch","podium"],
  ["Жизнь и люди", "account","account-heart","baby-face","home","heart","emoticon-happy","food-apple","coffee","bed","paw","shopping","gift","school","book-open-variant","party-popper","calendar-heart","camera-retro","bike","airplane"],
  ["Транспорт и техника", "car","car-sports","motorbike","train","train-variant","airplane","helicopter","ship","rocket","truck","tractor","bus","submarine","drone","engine","gas-station","road-variant","traffic-light","ferry"],
- ["Бизнес и финансы", "chart-line","chart-bar","chart-pie","cash-multiple","credit-card","wallet","bank","briefcase","calculator","finance","currency-usd","currency-eur","hand-coin","receipt","shopping-outline","store","piggy-bank","trending-up","presentation"],
- ["Спорт и здоровье", "run","basketball","soccer","tennis","volleyball","dumbbell","meditation","bike","swim","ski","hiking","heart-pulse","hospital-box","medical-bag","pill","stethoscope","bandage","nutrition","timer"],
+ ["Бизнес и финансы", "chart-line","chart-bar","chart-pie","cash-multiple","credit-card","wallet","bank","briefcase","calculator","chart-line","currency-usd","currency-eur","hand-coin","receipt","shopping-outline","store","piggy-bank","trending-up","presentation"],
+ ["Спорт и здоровье", "run","basketball","soccer","tennis","volleyball","dumbbell","meditation","bike","swim","ski","hiking","heart-pulse","hospital-box","medical-bag","pill","stethoscope","bandage","food-apple","timer"],
  ["Природа и путешествия", "pine-tree","flower","leaf","mountain","waves","weather-night","weather-cloudy","weather-lightning","sun-wireless","moon-waning-crescent","compass","map","map-marker-radius","tent","forest","water","fire","snowflake","binoculars"],
  ["Монтаж и дизайн", "scissors-cutting","content-cut","layers","layers-triple","image-multiple","image-edit","palette","brush","vector-square","crop","aspect-ratio","subtitles","closed-caption","music","music-note","volume-high","waveform","transition","animation"],
  ["Безопасность и символы", "shield-check","lock","key","eye-check","alert-circle","check-circle","information","help-circle","star","bookmark","flag-variant","fire","lightbulb","bell","link-variant","pin","tag","infinity","plus-circle"]
@@ -352,7 +352,7 @@ function renderIconCatalog(){
  iconGrid.innerHTML="";
  filtered.forEach((item,index)=>{
   const card=document.createElement("button");card.type="button";card.className="icon-library-card";card.style.setProperty("--icon-delay",Math.min(index%30,29)*18+"ms");
-  card.innerHTML='<span class="icon-library-art"><iconify-icon icon="mdi:'+item.name+'"></iconify-icon></span><span class="icon-library-name">'+item.name.replace(/-/g," ")+'</span><span class="icon-library-topic">'+item.category+'</span>';
+  card.innerHTML='<span class="icon-library-art"><iconify-icon icon="mdi:'+item.name+'" fallback="mdi:shape-outline"></iconify-icon></span><span class="icon-library-name">'+item.name.replace(/-/g," ")+'</span><span class="icon-library-topic">'+item.category+'</span>';
   card.addEventListener("click",()=>{
    iconGrid.querySelectorAll(".icon-library-card.selected").forEach(old=>old.classList.remove("selected"));
    card.classList.add("selected");
