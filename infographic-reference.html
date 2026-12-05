@@ -292,26 +292,25 @@ svg .a{transform-box:fill-box;transform-origin:center}
 @keyframes dh{0%{transform:scale(.86);opacity:.55}3%,13%{transform:scale(1.06);opacity:1}17%,100%{transform:scale(.86);opacity:.55}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
 
-/* ClipVi: pale white-blue stages and a single cyan/navy visual system. */
-html,body{background:transparent!important;background-color:transparent!important;height:auto!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}
-body{padding:2px 2px 24px!important;color:#15263a!important;font-family:Montserrat,Arial,sans-serif!important}
+/* ClipVi: transparent gallery cards; dark navy elements with a restrained cyan accent. */
+html,body{background:transparent!important;background-color:transparent!important;height:auto!important;min-height:0!important;overflow:visible!important;overscroll-behavior:auto!important}
+body{padding:2px 2px 24px!important;color:#fff!important;font-family:Montserrat,Arial,sans-serif!important}
 header{display:none!important}
 .grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important;max-width:none!important;margin:0!important}
-.card{--h:210!important;min-width:0!important;min-height:0!important;aspect-ratio:3/4!important;overflow:hidden!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:16px!important;background:#e8f2fc!important;box-shadow:0 4px 16px rgba(0,0,0,.16)!important;transition:transform .35s,border-color .35s,box-shadow .35s!important}
-.card:hover{transform:translateY(-3px)!important;border-color:#fff!important;box-shadow:0 12px 30px rgba(0,0,0,.23),0 0 20px rgba(69,185,244,.18)!important}
-.stage{width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;display:grid!important;place-items:center!important;overflow:hidden!important;background:linear-gradient(145deg,#fff 0%,#edf5ff 54%,#dcecff 100%)!important}
-.card:nth-child(3n+2) .stage{background:linear-gradient(155deg,#fafdff 0%,#e7f2ff 58%,#d5e8fb 100%)!important}
-.card:nth-child(3n) .stage{background:linear-gradient(135deg,#fff 0%,#eaf4ff 62%,#d9eaff 100%)!important}
+.card{min-width:0!important;min-height:0!important;aspect-ratio:3/4!important;overflow:hidden!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:16px!important;background:transparent!important;box-shadow:none!important;transition:transform .35s,border-color .35s,box-shadow .35s!important}
+.card:hover{transform:translateY(-3px)!important;border-color:rgba(110,198,255,.58)!important;box-shadow:0 10px 28px rgba(0,0,0,.24),0 0 18px rgba(69,185,244,.12)!important}
+.stage{width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;display:grid!important;place-items:center!important;overflow:hidden!important;background:transparent!important}
+.card:nth-child(3n+1) .stage,.card:nth-child(3n+2) .stage,.card:nth-child(3n) .stage{background:transparent!important}
 .chroma .stage{background:#00b140!important}
-.name{position:absolute!important;left:10px!important;bottom:10px!important;font-size:10px!important;font-weight:700!important;color:#34465d!important;background:rgba(255,255,255,.92)!important;border:1px solid rgba(126,165,204,.28)!important;border-radius:8px!important;padding:6px 9px!important;backdrop-filter:blur(12px)!important}
-.c{--ac:#45b9f4!important;border-radius:16px!important;border:1px solid rgba(255,255,255,.24)!important;background:linear-gradient(155deg,rgba(37,52,70,.96),rgba(17,29,45,.98))!important;color:#f7fbff!important;box-shadow:0 18px 42px rgba(27,57,88,.28),inset 0 1px rgba(255,255,255,.13)!important;backdrop-filter:blur(18px)!important}
+.name{position:absolute!important;left:10px!important;bottom:10px!important;font-size:10px!important;font-weight:700!important;color:rgba(255,255,255,.9)!important;background:rgba(7,15,27,.82)!important;border:1px solid rgba(112,190,242,.24)!important;border-radius:8px!important;padding:6px 9px!important;backdrop-filter:blur(12px)!important}
+.c{--ac:#45b9f4!important;border-radius:16px!important;border:1px solid rgba(125,190,235,.25)!important;background:linear-gradient(155deg,#26394f,#142438)!important;color:#f7fbff!important;box-shadow:0 16px 36px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.08)!important;backdrop-filter:blur(16px)!important}
 .c small,.c i,.bc span,.leg{color:rgba(240,248,255,.78)!important}
-.p,.tm .tl{background:rgba(255,255,255,.1)!important}
+.p,.tm .tl{background:rgba(255,255,255,.08)!important}
 .p.hi,.tl.hot,.ic,.st em,.tag{background:#45b9f4!important;color:#08243a!important}
 .p.hi small,.p.hi i,.tl.hot i{color:#08243a!important}
 .arw,.q{color:#45b9f4!important}
 .up svg{stroke:#45b9f4!important}
-.trk{background:rgba(255,255,255,.2)!important}
+.trk{background:rgba(255,255,255,.17)!important}
 .trk u,.bc u,.lt u,.stp .ln{background:linear-gradient(90deg,#45b9f4,#a8e5ff)!important}
 .ring .v{stroke:#45b9f4!important}
 .li circle{fill:#45b9f4!important}
@@ -491,12 +490,16 @@ runAll();
 </script>
 <script>
 (function(){
- const send=()=>{try{parent.postMessage({type:'clipvi-infographic-height',height:Math.ceil(Math.max(document.documentElement.scrollHeight,document.body.scrollHeight))},location.origin)}catch(e){}};
- addEventListener('load',()=>{send();setTimeout(send,250);setTimeout(send,900)});
- addEventListener('resize',send);
- if('ResizeObserver'in window)new ResizeObserver(()=>requestAnimationFrame(send)).observe(document.body);
- if(document.fonts?.ready)document.fonts.ready.then(send);
- setTimeout(send,1400);
+ const sendHeight=()=>{try{parent.postMessage({type:'clipvi-infographic-height',height:Math.ceil(Math.max(document.documentElement.scrollHeight,document.body.scrollHeight))},location.origin)}catch(e){}};
+ addEventListener('load',()=>{sendHeight();setTimeout(sendHeight,250);setTimeout(sendHeight,900)});
+ addEventListener('resize',sendHeight);
+ if('ResizeObserver'in window)new ResizeObserver(()=>requestAnimationFrame(sendHeight)).observe(document.body);
+ if(document.fonts?.ready)document.fonts.ready.then(sendHeight);
+ setTimeout(sendHeight,1400);
+ /* Wheel events inside an iframe do not reach the host page. Forward them. */
+ addEventListener('wheel',e=>{
+   if(Math.abs(e.deltaY)>0){e.preventDefault();parent.postMessage({type:'clipvi-infographic-wheel',deltaY:e.deltaY},location.origin)}
+ },{passive:false});
 })();
 </script></body>
 </html>
