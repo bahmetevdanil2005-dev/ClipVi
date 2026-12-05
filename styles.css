@@ -823,8 +823,6 @@ video.media-library-preview{object-fit:contain}
 .brand-logo-card.logo-unavailable .brand-logo-name{color:#fff}
 
 
-/* Infographic preset gallery — aligned with the glass subtitle library. */
-.library-infographic-panel{width:100%;margin-top:4px;background:#000!important}
-.infographic-reference-frame{display:block;width:100%;height:1950px;border:0;border-radius:22px;background:#000!important;color-scheme:dark}
-@media(max-width:900px){.infographic-reference-frame{height:2800px}}
-@media(max-width:520px){.infographic-reference-frame{height:2200px}}
+
+@media(max-width:900px){}
+@media(max-width:520px){}
