@@ -454,10 +454,25 @@ const cards=T.map(([name,h,html],i)=>{
   c.innerHTML=`<div class="stage"></div><span class="name">${String(i+1).padStart(2,'0')} ${name}</span>`;
   c.onclick=()=>play(c,html);g.append(c);return[c,html];
 });
-const runAll=()=>cards.forEach(([c,h])=>play(c,h));
+// Render only cards near the viewport. Running all 59 SVG scenes at once
+// overloads the main thread and makes animations visibly stutter/pause.
+const visibleCards=new WeakSet();
+const cardObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    const pair=cards.find(([card])=>card===entry.target);
+    if(pair){play(pair[0],pair[1]);visibleCards.add(pair[0]);}
+  });
+},{rootMargin:'120px 0px',threshold:0.01});
+cards.forEach(([c])=>cardObserver.observe(c));
+const runAll=()=>{
+  cards.forEach(([c,h])=>{
+    const r=c.getBoundingClientRect();
+    if(r.bottom>=-120&&r.top<=innerHeight+120)play(c,h);
+  });
+};
 document.getElementById('all').onclick=runAll;
 document.getElementById('ch').onclick=()=>document.body.classList.toggle('chroma');
-runAll();
 </script>
 <style>
 /* ClipVi blue/cyan palette. Original animation keyframes and sequencing stay untouched. */
