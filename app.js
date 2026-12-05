@@ -338,6 +338,7 @@ const mediaStorageNote=document.getElementById("media-storage-note");
 let currentMediaCategory="Фото";
 let mediaDbPromise=null;
 let mediaObjectUrls=[];
+let brandObjectUrls=[];
 
 // Curated official brand symbols from the Simple Icons open-source collection.
 const popularBrands=[
@@ -360,27 +361,30 @@ function brandCard(name,src){
 }
 async function renderBrandLogos(){
  if(!brandGrid)return;
+ brandObjectUrls.forEach(url=>URL.revokeObjectURL(url));brandObjectUrls=[];
  brandGrid.innerHTML="";
  popularBrands.forEach(([name,slug,color,iconify])=>{
-  const card=brandCard(name,"https://api.iconify.design/logos:"+iconify+".svg");
-  card.dataset.brand=name;
+  const src=slug==="google"?"https://api.iconify.design/logos:google-icon.svg":
+   slug==="lego"?"https://api.iconify.design/logos:lego.svg":
+   "https://cdn.simpleicons.org/"+slug+"/"+color;
+  const card=brandCard(name,src);card.dataset.brand=name;
   if(slug==="tiktok")card.classList.add("brand-tiktok-card");
   brandGrid.appendChild(card);
  });
  try{
   const files=await mediaRequest("readonly",store=>store.getAll());
   files.filter(file=>file.category==="Логотипы").sort((a,b)=>a.createdAt-b.createdAt).forEach(file=>{
-   const name=file.displayName||file.name;
    const card=document.createElement("article");card.className="brand-logo-card user-brand-logo";
-   const url=URL.createObjectURL(file.blob);mediaObjectUrls.push(url);
-   if(file.type.startsWith("image/")||/\\.svg$/i.test(file.name)){const image=document.createElement("img");image.src=url;image.alt=name;image.loading="lazy";card.appendChild(image);}
+   const url=URL.createObjectURL(file.blob);brandObjectUrls.push(url);
+   if(file.type.startsWith("image/")||/\\.svg$/i.test(file.name)){const image=document.createElement("img");image.src=url;image.alt=file.displayName||file.name;image.loading="lazy";card.appendChild(image);}
    else{const type=document.createElement("span");type.className="media-logo-file";type.textContent=/\\.pdf$/i.test(file.name)?"PDF":/\\.ai$/i.test(file.name)?"AI":"EPS";card.appendChild(type);}
-   const label=document.createElement("span");label.className="brand-logo-name";label.textContent=name;card.appendChild(label);
+   const nameInput=document.createElement("input");nameInput.type="text";nameInput.className="brand-logo-name-input";nameInput.value=file.displayName||file.name.replace(/\\.[^.]+$/,"");nameInput.placeholder="Название логотипа";nameInput.setAttribute("aria-label","Название логотипа");
+   nameInput.addEventListener("click",event=>event.stopPropagation());
+   nameInput.addEventListener("change",async()=>{const displayName=nameInput.value.trim()||file.name;nameInput.value=displayName;try{await mediaRequest("readwrite",store=>store.put({...file,displayName}));file.displayName=displayName;if(card.querySelector("img"))card.querySelector("img").alt=displayName;toast("Имя логотипа сохранено");}catch(error){toast("Не удалось сохранить имя");}});
+   card.appendChild(nameInput);
    const remove=document.createElement("button");remove.type="button";remove.className="brand-logo-remove";remove.title="Удалить логотип";remove.innerHTML="×";
    remove.addEventListener("click",async event=>{event.stopPropagation();await mediaRequest("readwrite",store=>store.delete(file.id));toast("Логотип удалён");await renderBrandLogos();});
-   card.appendChild(remove);
-   card.addEventListener("click",()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(name);card.classList.add("selected");});
-   brandGrid.appendChild(card);
+   card.appendChild(remove);brandGrid.appendChild(card);
   });
   const count=document.getElementById("brand-logo-count");if(count)count.textContent=popularBrands.length+files.filter(file=>file.category==="Логотипы").length+" логотипов";
  }catch(error){console.warn("Could not load uploaded brand logos",error);}
