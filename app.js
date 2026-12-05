@@ -368,7 +368,6 @@ const brandGrid=document.getElementById("brand-logo-grid");
 function brandCard(name,src){
  const card=document.createElement("article");card.className="brand-logo-card";
  const image=document.createElement("img");image.loading="lazy";image.alt=name;image.decoding="async";image.src=src;
- image.addEventListener("error",()=>{card.classList.add("logo-unavailable");image.remove();});
  const label=document.createElement("span");label.className="brand-logo-name";label.textContent=name;
  card.append(image,label);
  card.addEventListener("click",()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(name).then(()=>toast("Бренд выбран · "+name)).catch(()=>toast("Выбран бренд · "+name));else toast("Выбран бренд · "+name);brandGrid.querySelectorAll(".brand-logo-card.selected").forEach(item=>item.classList.remove("selected"));card.classList.add("selected");});
@@ -383,6 +382,12 @@ async function renderBrandLogos(){
   sber:"sber.svg",tbank:"t-bank.svg","alfa-bank":"alfa-bank.svg",vtb:"vtb.svg",gazprombank:"https://trace-logos.ru/assets/logos/pngs/gazprom-bank.png",rshb:"rshb.svg",sovcombank:"sovcombank.svg",
   otkritie:"otkritie.svg",raiffeisen:"raiffeisen.svg",beeline:"beeline.svg",megafon:"megafon.svg",rzd:"rzd.svg",gosuslugi:"gosuslugi.svg",rutube:"rutube.svg",mailru:"mail-ru.svg",hh:"https://trace-logos.ru/assets/logos/pngs/apple/26/color/headhunter.png",cdek:"sdek.svg"
  };
+ const iconifyBrandIds={
+  "pobeda":"pobeda","s7":"s7-airlines","ural-airlines":"ural-airlines","pochta":"russian-post","t2":"t2","yota":"yota","domru":"domru","selectel":"selectel","vk-music":"vk","dzen":"dzen","chitai-gorod":"chitai-gorod","litres":"litres","ivi":"ivi","okko":"okko","matchtv":"matchtv","championat":"championat","rbc":"rbc","tjournal":"t-j","consultantplus":"consultantplus","1c":"1c","kontur":"kontur","tochka":"tochka","yoomoney":"yoomoney",
+  "mercedes-benz":"mercedes-benz","lenta":"lenta","magnit":"magnit","pyaterochka":"pyaterochka","perekrestok":"perekrestok","vkusvill":"vkusvill","dixy":"dixy","samokat":"samokat","yandex-lavka":"yandex-lavka","kuper":"kuper","lamoda":"lamoda","cian":"cian","domclick":"domclick","sbermarketing":"sbermarketing","rosneft":"rosneft","gazprom":"gazprom","lukoil":"lukoil","tatneft":"tatneft","novatek":"novatek","nornickel":"nornickel","severstal":"severstal","polyus":"polyus","phosagro":"phosagro","rostec":"rostec","rosatom":"rosatom","roscosmos":"roscosmos",
+  "asics":"asics","the-north-face":"thenorthface","converse":"converse","vans":"vans","burberry":"burberry","lacoste":"lacoste","new-balance":"newbalance","under-armour":"underarmour","gucci":"gucci","prada":"prada","louis-vuitton":"louisvuitton","chanel":"chanel","hm":"hm","microsoft-teams":"microsoft-teams","skype":"skype","pinterest-business":"pinterest",
+  "rostelecom":"rostelecom","mts":"mts","pochtabank":"postbank"
+ };
  const traceBase="https://trace-logos.ru/assets/logos/svgs/";
  const traceSlugs=new Set(Object.keys(traceLogoUrls));
  const officialLogoSlugs={adobe:"adobe",amazon:"amazon",google:"google",microsoft:"microsoft",linkedin:"linkedin",canva:"canva",slack:"slack",openai:"openai",xbox:"xbox",lego:"lego",yandex:"yandex",vk:"vk",kaspersky:"kaspersky",ozon:"ozon",wildberries:"wildberries",sber:"sber",tbank:"tbank",mts:"mts",beeline:"beeline",megafon:"megafon",avito:"avito"};
@@ -394,20 +399,17 @@ async function renderBrandLogos(){
   rostelecom:["https://www.company.rt.ru/upload/iblock/brand/rostelecom_logo.png","https://api.iconify.design/logos:rostelecom.svg"],
   pochtabank:["https://api.iconify.design/logos:postbank.svg","https://api.iconify.design/logos:pochta-bank.svg"]
  };
-  const sources=traceFile
-   ?[traceFile.startsWith("http")?traceFile:traceBase+traceFile,"https://cdn.simpleicons.org/"+slug+"/"+color]
-   :iconifyRussian[slug]
-    ?iconifyRussian[slug]
-    :slug==="pepsi"
-    ?["https://cdn.simpleicons.org/pepsi/004B93","https://thesvg.org/icons/pepsi/default.svg"]
-    :officialSlug
-     ?["https://thesvg.org/icons/"+officialSlug+"/default.svg","https://cdn.simpleicons.org/"+slug+"/"+color,"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"]
-     :["https://cdn.simpleicons.org/"+slug+"/"+color,"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg"];
-  const card=brandCard(name,sources[0]);card.dataset.brand=name;
+  const iconifyId=iconifyBrandIds[slug];
+  const simpleIconAliases={"s7":"s7airlines","ural-airlines":"uralairlines","pochta":"russianpost","t2":"tele2","domru":"domru","vk-music":"vk","tjournal":"tjournal","1c":"1c","yoomoney":"yoomoney","the-north-face":"thenorthface","new-balance":"newbalance","under-armour":"underarmour","louis-vuitton":"louisvuitton","pinterest-business":"pinterest"};
+  const simpleSlug=simpleIconAliases[slug]||slug;
+  const sources=[...(traceFile?[traceFile.startsWith("http")?traceFile:traceBase+traceFile]:[]),...(iconifyRussian[slug]||[]),...(iconifyId?["https://api.iconify.design/logos:"+iconifyId+".svg"]:[]),...(officialSlug?["https://thesvg.org/icons/"+officialSlug+"/default.svg"]:[]), "https://cdn.simpleicons.org/"+simpleSlug+"/"+color, "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+simpleSlug+".svg"];
+  if(slug==="pepsi")sources.unshift("https://cdn.simpleicons.org/pepsi/004B93","https://thesvg.org/icons/pepsi/default.svg");
+  const uniqueSources=[...new Set(sources)];
+  const card=brandCard(name,uniqueSources[0]);card.dataset.brand=name;
   const mark=card.querySelector("img");let sourceIndex=0;
   mark.addEventListener("error",()=>{
    sourceIndex++;
-   if(sourceIndex<sources.length)mark.src=sources[sourceIndex];
+   if(sourceIndex<uniqueSources.length)mark.src=uniqueSources[sourceIndex];
    else{card.classList.add("logo-unavailable");mark.remove();}
   });
   if(slug==="google")mark.classList.add("brand-google-mark");
