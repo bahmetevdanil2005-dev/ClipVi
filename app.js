@@ -136,6 +136,9 @@ function openVideoEditor(project){
     item.append(number,copy);segmentList.appendChild(item);
   });
   const audio=document.createElement("audio");audio.src=project.audioUrl;audio.preload="auto";audio.className="editor-audio";audio.controls=true;
+  const plan=project.libraryPlan||{background:"Плавный градиент",icon:"lightbulb",accent:"Градиентный текст",infographic:"Знаете ли вы"};
+  const assetSummary=document.createElement("div");assetSummary.className="editor-asset-summary";
+  [["Фон",plan.background],["Иконка",plan.icon],["Анимация",plan.accent],["Инфографика",plan.infographic]].forEach(([label,value])=>{const chip=document.createElement("span");chip.className="editor-asset-chip";chip.textContent=label+": "+value;assetSummary.appendChild(chip);});
   side.append(scriptHead,assetSummary,segmentList,audio);layout.append(preview,side);view.append(heading,title,lead,layout);
   showView("editor");
   setupVideoCanvas(canvas,project,audio,play,exportButton,status);
