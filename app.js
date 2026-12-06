@@ -151,14 +151,14 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   const wordCounts=segments.map(s=>Math.max(1,s.text.split(/\s+/).length));
   const total=wordCounts.reduce((a,b)=>a+b,0);
   let boundaries=[],cursor=0;
-  segments.forEach((s,i)=>{const start=cursor;cursor+=wordCounts[i]/total;boundaries.push({start,end:cursor,text:s.text,words:s.text.split(/\s+/)});});
+  segments.forEach((s,i)=>{const start=cursor;cursor+=wordCounts[i]/total;boundaries.push({index:i,start,end:cursor,text:s.text,words:s.text.split(/\s+/).filter(Boolean)});});
 
   const plan=project.libraryPlan||{background:"Плавный градиент",icon:"lightbulb",accent:"Градиентный текст",infographic:"Знаете ли вы"};
   let iconImage=null;
   fetch("https://api.iconify.design/mdi/"+encodeURIComponent(plan.icon)+".svg?color=%23ffffff").then(r=>r.ok?r.blob():Promise.reject()).then(blob=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{iconImage=img;URL.revokeObjectURL(url);paint(audio.currentTime||0);};img.src=url;}).catch(()=>{});
-  function paintBackground(w,h,time){
+  function paintBackground(w,h,time,backgroundName){
     const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"#050914");g.addColorStop(.5,"#102d50");g.addColorStop(1,"#02050c");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    const n=plan.background,t=time;
+    const n=backgroundName||plan.background,t=time;
     if(["Матрица-лава","Точечная лава","Волновая матрица"].includes(n)){for(let y=0;y<28;y++)for(let x=0;x<18;x++){const q=Math.sin(x*.48+y*.31+t)+Math.cos(x*.26-y*.43-t*.7);ctx.fillStyle="rgba(66,153,225,"+(.08+Math.max(0,q)*.12)+")";ctx.beginPath();ctx.arc((x+.5)*w/18,(y+.5)*h/28,w*.004*(1+Math.max(0,q)),0,Math.PI*2);ctx.fill();}}
     else if(["Бинарный дождь","Линейный дождь"].includes(n)){ctx.font=Math.max(12,w*.018)+"px monospace";ctx.fillStyle="rgba(115,190,255,.25)";for(let x=0;x<w;x+=34){const y=(x*83+t*95)%(h+200)-100;for(let j=0;j<7;j++)ctx.fillText((x+j+Math.floor(t*4))%2?"1":"0",x,y+j*24);}}
     else if(["Лучи из центра","Гиперпрыжок"].includes(n)){ctx.save();ctx.translate(w/2,h*.42);ctx.strokeStyle="rgba(106,174,255,.2)";for(let i=0;i<48;i++){const a=i*Math.PI/24+t*.04;ctx.beginPath();ctx.moveTo(Math.cos(a)*w*.08,Math.sin(a)*w*.08);ctx.lineTo(Math.cos(a)*w*.8,Math.sin(a)*h*.8);ctx.stroke();}ctx.restore();}
@@ -169,7 +169,11 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   function paint(time){
     const w=canvas.width,h=canvas.height,progress=Math.max(0,Math.min(1,time/Math.max(audio.duration||1,1)));
     const active=boundaries.find(x=>progress>=x.start&&progress<x.end)||boundaries[boundaries.length-1],local=active?Math.max(0,(progress-active.start)/(active.end-active.start)):0;
-    paintBackground(w,h,time);
+    const bgList=backgroundNames.filter(name=>name!==plan.background);
+    const bgName=active?(active.index===0?plan.background:bgList[(active.index-1)%Math.max(1,bgList.length)]):plan.background;
+    paintBackground(w,h,time,bgName);
+    const segmentFade=active?Math.min(1,local/.16,(1-local)/.16):1;
+    ctx.fillStyle="rgba(255,255,255,"+(1-Math.max(0,segmentFade))*.16+")";ctx.fillRect(0,0,w,h);
     ctx.fillStyle="#a9d0ff";ctx.font="700 "+Math.round(w*.018)+"px Arial";ctx.textAlign="center";ctx.fillText(project.script.title||project.title,w/2,h*.09);
     if(iconImage){const iw=w*.13,ih=iw*(iconImage.height/iconImage.width||1);ctx.drawImage(iconImage,(w-iw)/2,h*.24,iw,ih);}
 
@@ -201,28 +205,34 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
       facts.forEach((fact,i)=>{const yy=py+panelH*(.45+i*.2);ctx.fillStyle="#69adff";ctx.beginPath();ctx.arc(px+panelW*.09,yy-4,w*.009,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="600 "+Math.round(w*.015)+"px Arial";ctx.textAlign="left";ctx.fillText(fact,px+panelW*.14,yy,panelW*.78);});
     }
     ctx.restore();
-    const visible=active?Math.max(1,Math.ceil(active.words.length*local)):0,lines=[];let line="";
-    (active?.words||[]).slice(0,visible).forEach(word=>{const test=(line+" "+word).trim();if(test.length>28&&line){lines.push(line);line=word;}else line=test;});if(line)lines.push(line);
-    const font=Math.round(w*(project.format==="horizontal"?.043:.05));ctx.save();ctx.font="800 "+font+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
-    if(["Неоновое свечение","Лучи со свечением","Линия со свечением"].includes(plan.accent)){ctx.shadowColor="#4d9dff";ctx.shadowBlur=font*.55;}
-    const lh=font*1.22,sy=h*.77-(lines.length-1)*lh/2;
-    lines.forEach((txt,i)=>{
-      const y=sy+i*lh,tw=ctx.measureText(txt).width;
-      if(plan.accent==="Маркер сбоку"){ctx.fillStyle="#4b9cff";ctx.fillRect(w*.12,y-font*.34,w*.012,font*.68);}
-      if(plan.accent==="Кольцо"){ctx.strokeStyle="rgba(115,180,255,.82)";ctx.lineWidth=Math.max(2,font*.06);ctx.beginPath();ctx.arc(w/2,y,font*.82,0,Math.PI*2);ctx.stroke();}
-      if(plan.accent==="Классические лучи"||plan.accent==="Лучи со свечением"||plan.accent==="Вращающиеся лучи"){
-        ctx.save();ctx.translate(w/2,y);ctx.rotate(plan.accent==="Вращающиеся лучи"?time*.7:0);ctx.strokeStyle="rgba(125,185,255,.62)";ctx.lineWidth=Math.max(2,font*.035);
-        for(let r=0;r<12;r++){const a=r*Math.PI/6;ctx.beginPath();ctx.moveTo(Math.cos(a)*(tw*.58+font*.18),Math.sin(a)*(font*.6));ctx.lineTo(Math.cos(a)*(tw*.58+font*.42),Math.sin(a)*(font*1.05));ctx.stroke();}ctx.restore();
-      }
-      if(plan.accent==="Заливка цветом"){ctx.fillStyle="rgba(82,153,235,.88)";ctx.beginPath();ctx.roundRect(w/2-tw*.58,y-font*.62,tw*1.16,font*1.24,font*.25);ctx.fill();}
-      if(plan.accent==="Линия со свечением"){ctx.fillStyle="#6caeff";ctx.fillRect(w/2-tw*.5,y+font*.58,tw,font*.045);}
-      if(plan.accent==="Мягкие скобки"){ctx.fillStyle="#8fc2ff";ctx.fillText("‹  "+txt+"  ›",w/2,y);return;}
-      if(plan.accent==="Объёмный Pop"){ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillText(txt,w/2+font*.07,y+font*.1);}
-      if(plan.accent==="Градиентный текст"){const grad=ctx.createLinearGradient(w/2-tw/2,y,w/2+tw/2,y);grad.addColorStop(0,"#fff");grad.addColorStop(.5,"#9ccaff");grad.addColorStop(1,"#fff");ctx.fillStyle=grad;}
-      else if(plan.accent!=="Заливка цветом"&&plan.accent!=="Мягкие скобки")ctx.fillStyle="#fff";
-      if(plan.accent!=="Мягкие скобки"){ctx.lineWidth=font*.15;ctx.strokeStyle="rgba(0,0,0,.82)";ctx.strokeText(txt,w/2,y);ctx.fillText(txt,w/2,y);}
-    });ctx.restore();
-    ctx.fillStyle="rgba(255,255,255,.55)";ctx.font="600 "+Math.round(w*.014)+"px Arial";ctx.fillText("CLIPVI · "+plan.background,w/2,h*.94);
+    const words=active?.words||[];
+    const pairIndex=Math.min(Math.max(0,words.length-1),Math.floor(local*Math.max(1,Math.ceil(words.length/2)))*2);
+    const shown=words.slice(pairIndex,pairIndex+2);
+    const stopWords=new Set(["это","этот","эта","эти","или","для","что","как","при","над","под","его","ее","её","они","она","оно","мы","вы","так","уже","еще","ещё","быть","был","была","были","будет","может","можно","когда","где","потом","также","очень","более","менее","среди","через","после","перед","если","потому","чтобы","который","которая","которые","всего","почти"]);
+    const isKeyword=word=>{const clean=word.toLowerCase().replace(/[^\\p{L}\\p{N}-]/gu,"");return (clean.length>=6&&!stopWords.has(clean))||/\\d/.test(clean)||/^[A-ZА-ЯЁ][а-яё]/.test(word);};
+    const font=Math.round(w*(project.format==="horizontal"?.043:.05));ctx.save();ctx.font="800 "+font+"px Montserrat, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    const lineY=h*.77,space=font*.72;
+    const measured=shown.map(word=>({word,keyword:isKeyword(word)}));
+    const totalWidth=measured.reduce((sum,item)=>sum+ctx.measureText(item.word).width,0)+Math.max(0,measured.length-1)*space;
+    let x=w/2-totalWidth/2;
+    measured.forEach(item=>{
+      const tw=ctx.measureText(item.word).width,center=x+tw/2;
+      if(item.keyword){
+        ctx.save();const style=plan.accent||"Градиентный текст";
+        if(["Неоновое свечение","Лучи со свечением","Линия со свечением"].includes(style)){ctx.shadowColor="#4d9dff";ctx.shadowBlur=font*.65;}
+        if(style==="Маркер сбоку"){ctx.fillStyle="rgba(75,156,255,.9)";ctx.fillRect(x-font*.12,lineY-font*.48,font*.07,font*.96);}
+        if(style==="Кольцо"){ctx.strokeStyle="rgba(115,180,255,.9)";ctx.lineWidth=Math.max(2,font*.06);ctx.beginPath();ctx.arc(center,lineY,font*.78,0,Math.PI*2);ctx.stroke();}
+        if(["Классические лучи","Лучи со свечением","Вращающиеся лучи"].includes(style)){ctx.save();ctx.translate(center,lineY);ctx.rotate(style==="Вращающиеся лучи"?time*.7:0);ctx.strokeStyle="rgba(125,185,255,.72)";ctx.lineWidth=Math.max(2,font*.035);for(let ray=0;ray<12;ray++){const angle=ray*Math.PI/6;ctx.beginPath();ctx.moveTo(Math.cos(angle)*(tw*.58+font*.18),Math.sin(angle)*(font*.6));ctx.lineTo(Math.cos(angle)*(tw*.58+font*.42),Math.sin(angle)*(font*1.05));ctx.stroke();}ctx.restore();}
+        if(style==="Заливка цветом"){ctx.fillStyle="rgba(82,153,235,.9)";ctx.beginPath();ctx.roundRect(x-font*.12,lineY-font*.58,tw+font*.24,font*1.16,font*.2);ctx.fill();}
+        if(style==="Линия со свечением"){ctx.fillStyle="#6caeff";ctx.fillRect(x,lineY+font*.58,tw,font*.045);}
+        if(style==="Градиентный текст"){const grad=ctx.createLinearGradient(x,lineY,x+tw,lineY);grad.addColorStop(0,"#fff");grad.addColorStop(.5,"#9ccaff");grad.addColorStop(1,"#fff");ctx.fillStyle=grad;}else if(style!=="Заливка цветом")ctx.fillStyle="#fff";
+        if(style==="Мягкие скобки"){ctx.fillStyle="#8fc2ff";ctx.fillText("‹ "+item.word+" ›",center,lineY);}else{ctx.lineWidth=font*.13;ctx.strokeStyle="rgba(0,0,0,.8)";ctx.strokeText(item.word,center,lineY);ctx.fillText(item.word,center,lineY);}
+        ctx.restore();
+      }else{ctx.fillStyle="#fff";ctx.globalAlpha=.9;ctx.fillText(item.word,center,lineY);ctx.globalAlpha=1;}
+      x+=tw+space;
+    });
+    ctx.restore();
+    ctx.fillStyle="rgba(255,255,255,.55)";ctx.font="600 "+Math.round(w*.014)+"px Arial";ctx.fillText("CLIPVI · "+bgName,w/2,h*.94);
   }
   function frame(){paint(audio.currentTime||0);if(!audio.paused&&!audio.ended)renderFrame=requestAnimationFrame(frame);}
   audio.addEventListener("loadedmetadata",()=>paint(0),{once:true});
