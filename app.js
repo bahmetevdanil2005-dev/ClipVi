@@ -180,7 +180,48 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   segments.forEach((s,i)=>{const start=cursor;cursor+=wordCounts[i]/total;boundaries.push({index:i,start,end:cursor,text:s.text,words:s.text.split(/\s+/).filter(Boolean)});});
 
   const plan=project.libraryPlan||{background:"Плавный градиент",icon:"lightbulb",accent:"Градиентный текст",infographic:"Знаете ли вы"};
-  const iconImages=new Map(),visualAssignments=new Map();
+  const iconImages=new Map(),visualAssignments=new Map(),infographicImages=new Map();
+  let infographicLibrary=null;
+  function loadInfographicLibrary(){
+    const frame=document.querySelector(".infographic-reference-frame");
+    if(!frame)return;
+    const read=()=>{try{const lib=frame.contentWindow?.clipviInfographicLibrary;if(lib?.templates?.length)infographicLibrary=lib;}catch{}};
+    frame.addEventListener("load",read);read();
+  }
+  loadInfographicLibrary();
+  function makeLibraryInfographic(segment){
+    if(!infographicLibrary||!segment)return null;
+    const key=segment.index;if(infographicImages.has(key))return infographicImages.get(key);
+    const text=(segment.text||"").toLocaleLowerCase("ru-RU");
+    const categories=[
+      {keys:["рост","увелич","процент","доля","эффектив","результат","статист","данн"],names:["Столбцы роста","Линия тренда","Кольцо прогресса","Горизонтальные полосы","Рост %"]},
+      {keys:["сравн","лучше","хуже","против","разниц"],names:["VS сравнение","До / После"]},
+      {keys:["этап","шаг","процесс","сначала","затем","план"],names:["Шаги","Дорожная карта","Статус этапов"]},
+      {keys:["отзыв","оценк","рейтинг","клиент"],names:["Отзыв","Рейтинг","Звёзды"]},
+      {keys:["время","срок","таймер","дата"],names:["Таймер","Таймер подробный","Колесо даты"]},
+      {keys:["список","задач","провер","готов"],names:["Чек-лист","Пункты"]}
+    ];
+    const category=categories.find(c=>c.keys.some(k=>text.includes(k)));
+    const templates=infographicLibrary.templates;
+    const selected=(category&&templates.find(t=>category.names.includes(t.name)))||templates.find(t=>t.name===plan.infographic)||templates[1];
+    if(!selected)return null;
+    const doc=document.implementation.createHTMLDocument("ClipVi infographic");
+    const style=doc.createElement("style");style.textContent=infographicLibrary.css;doc.head.appendChild(style);
+    const stage=doc.createElement("div");stage.className="stage";stage.style.cssText="width:640px;height:400px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;background:transparent;";
+    stage.innerHTML=selected.html;
+    const card=stage.querySelector(".c");if(card){card.style.width="88%";card.style.maxHeight="94%";}
+    // Меняем только текстовые подписи внутри оригинального шаблона, сохраняя его структуру и стили.
+    const phrase=(segment.text||"").replace(/[.!?].*$/,"").trim();
+    const labelNodes=[...stage.querySelectorAll("small")];
+    if(labelNodes.length&&phrase)labelNodes[0].textContent=phrase.slice(0,42);
+    const titleNode=stage.querySelector(".c b");
+    if(titleNode&&phrase&&titleNode.textContent.length<24)titleNode.textContent=phrase.slice(0,28);
+    const css=[...doc.querySelectorAll("style")].map(x=>x.textContent).join("\n");
+    const markup=stage.outerHTML.replace(/&/g,"&amp;").replace(/#/g,"%23");
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+css+'</style>'+markup+'</div></foreignObject></svg>';
+    const img=new Image();img.onload=()=>{infographicImages.set(key,img);paint(audio.currentTime||0);};img.onerror=()=>{};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    infographicImages.set(key,img);return img;
+  }
   const visualRules=[
     {keys:["робот","нейросет","искусственн","алгоритм","компьютер","технолог","цифров"],icon:"robot"},
     {keys:["космос","планет","звезд","вселен","спутник"],icon:"satellite"},
@@ -345,37 +386,15 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     ctx.fillText(word,0,0,textMaxWidth);
     ctx.restore();
 
-    // UI-инфографика: самостоятельная карточка из коллекции ClipVi.
+    // Показываем исходный шаблон из библиотеки ClipVi без собственной перерисовки.
     if(visualIsInfographic){
       const infoAlpha=Math.max(0,Math.min(1,Math.min(local/.18,(1-local)/.16)));
-      if(infoAlpha>.01){
-        const cardW=Math.min(w*.38,h*.38),cardH=Math.min(h*.29,w*.62);
-        const cx=visualCenterX,cy=visualCenterY;
-        const x=cx-cardW/2,y=cy-cardH/2;
-        const accent="#2563eb",muted="#64748b",ink="#172033";
-        const title=(plan.infographic||"Инфографика").toLocaleUpperCase("ru-RU");
-        const phrase=(active?.text||"").replace(/[.!?].*$/,"").trim();
-        ctx.save();ctx.globalAlpha=infoAlpha;ctx.translate(cx,cy);
-        const pop=.88+.12*Math.min(1,local/.2);ctx.scale(pop,pop);
-        ctx.translate(-cx,-cy);
-        ctx.shadowColor="rgba(15,23,42,.16)";ctx.shadowBlur=w*.018;ctx.shadowOffsetY=h*.008;
-        ctx.fillStyle="rgba(255,255,255,.94)";ctx.beginPath();ctx.roundRect(x,y,cardW,cardH,cardW*.055);ctx.fill();
-        ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-        ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(x+cardW*.07,y+cardH*.12,cardW*.13,cardH*.055,cardH*.025);ctx.fill();
-        ctx.fillStyle=muted;ctx.font="700 "+Math.max(12,cardW*.035)+"px Montserrat,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
-        ctx.fillText(title.slice(0,25),x+cardW*.07,y+cardH*.27,cardW*.86);
-        ctx.fillStyle=ink;ctx.font="800 "+Math.max(15,cardW*.052)+"px Montserrat,sans-serif";
-        ctx.fillText((phrase||"Ключевая мысль").slice(0,34),x+cardW*.07,y+cardH*.43,cardW*.86);
-        const labels=["01","02","03"],vals=[.84,.62,.94];
-        const barY=y+cardH*.62,barGap=cardH*.105;
-        labels.forEach((label,index)=>{
-          const yy=barY+index*barGap;
-          ctx.fillStyle=muted;ctx.font="700 "+Math.max(10,cardW*.028)+"px Montserrat,sans-serif";ctx.fillText(label,x+cardW*.07,yy);
-          ctx.fillStyle="#e5edf8";ctx.beginPath();ctx.roundRect(x+cardW*.22,yy-cardH*.025,cardW*.68,cardH*.05,cardH*.025);ctx.fill();
-          ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(x+cardW*.22,yy-cardH*.025,cardW*.68*vals[(index+(active.index%3))%3],cardH*.05,cardH*.025);ctx.fill();
-        });
-        ctx.fillStyle=accent;ctx.beginPath();ctx.arc(x+cardW*.88,y+cardH*.13,cardW*.025,0,Math.PI*2);ctx.fill();
-        ctx.restore();
+      const libraryImage=makeLibraryInfographic(active);
+      if(libraryImage?.complete&&libraryImage.naturalWidth){
+        const cardW=Math.min(w*.62,h*.48),cardH=cardW*.625;
+        ctx.save();ctx.globalAlpha=infoAlpha;
+        const pop=.96+.04*Math.min(1,local/.2);ctx.translate(visualCenterX,visualCenterY);ctx.scale(pop,pop);
+        ctx.drawImage(libraryImage,-cardW/2,-cardH/2,cardW,cardH);ctx.restore();
       }
     }
 
