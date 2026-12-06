@@ -180,26 +180,51 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   segments.forEach((s,i)=>{const start=cursor;cursor+=wordCounts[i]/total;boundaries.push({index:i,start,end:cursor,text:s.text,words:s.text.split(/\s+/).filter(Boolean)});});
 
   const plan=project.libraryPlan||{background:"Плавный градиент",icon:"lightbulb",accent:"Градиентный текст",infographic:"Знаете ли вы"};
-  // Вместо статичных пиктограмм — абстрактные анимированные сцены на Canvas.
-  const visualPalette=["#8be9fd","#a78bfa","#f9a8d4","#86efac","#fcd34d"];
+  const iconImages=new Map(),visualAssignments=new Map();
+  const visualRules=[
+    {keys:["робот","нейросет","искусственн","алгоритм","компьютер","технолог","цифров"],icon:"robot"},
+    {keys:["космос","планет","звезд","вселен","спутник"],icon:"satellite"},
+    {keys:["лес","растен","природ","эколог","животн","океан","климат"],icon:"leaf"},
+    {keys:["спорт","футбол","баскетбол","теннис","побед","матч"],icon:"trophy"},
+    {keys:["здоров","врач","медицин","сердц","организм"],icon:"heart-pulse"},
+    {keys:["деньг","финанс","эконом","бизнес","рынок","инвестиц","продаж"],icon:"chart-line"},
+    {keys:["закон","государств","политик","президент","выбор"],icon:"bank"},
+    {keys:["истори","древн","войн","цивилизац","эпох"],icon:"book-open"},
+    {keys:["школ","образован","учен","наук","студент"],icon:"school"},
+    {keys:["музык","песн","звук","артист","концерт"],icon:"music"},
+    {keys:["путешеств","страна","город","туризм"],icon:"earth"},
+    {keys:["автомобил","машин","транспорт","дорог"],icon:"car"},
+    {keys:["новост","медиа","журналист","интернет","соцсет"],icon:"newspaper"}
+  ];
+  const fallbackVisuals=["lightbulb","robot","satellite","leaf","trophy","heart-pulse","chart-line","bank","book-open","school","music","earth","car","newspaper","camera","rocket","brain","tree","palette","shield"];
   function visualForSegment(segment){
-    const text=(segment?.text||"").toLocaleLowerCase("ru-RU");
-    let seed=0;for(let i=0;i<text.length;i++)seed=(seed*31+text.charCodeAt(i))>>>0;
-    return {seed:seed||1};
+    if(!segment)return {image:null};
+    if(visualAssignments.has(segment.index))return visualAssignments.get(segment.index);
+    const value=(segment.text||"").toLocaleLowerCase("ru-RU");
+    const match=visualRules.find(rule=>rule.keys.some(key=>value.includes(key)));
+    const previous=visualAssignments.get(segment.index-1)?.name;
+    let name=match?.icon||fallbackVisuals[segment.index%fallbackVisuals.length];
+    if(name===previous)name=fallbackVisuals[(fallbackVisuals.indexOf(name)+1)%fallbackVisuals.length];
+    const item={name,image:null};visualAssignments.set(segment.index,item);
+    if(!iconImages.has(name)){
+      iconImages.set(name,null);
+      fetch("https://api.iconify.design/mdi/"+encodeURIComponent(name)+".svg?color=%232563eb")
+        .then(response=>response.ok?response.blob():Promise.reject())
+        .then(blob=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{iconImages.set(name,img);item.image=img;URL.revokeObjectURL(url);paint(audio.currentTime||0);};img.src=url;})
+        .catch(()=>{});
+    }
+    item.image=iconImages.get(name);return item;
   }
-  const visualAssignments=new Map();
-  boundaries.forEach(boundary=>visualAssignments.set(boundary.index,visualForSegment(boundary)));
+  boundaries.forEach(visualForSegment);
   function paintBackground(w,h,time,backgroundName){
     const idx=Math.max(0,backgroundNames.indexOf(backgroundName));
     const t=time;
-    const dark=["#080b12","#101827","#05070c"];
-    const light=["#f6f9fd","#dbe7f5","#93c5fd"];
-    const colors=idx===5?light:dark;
+    const colors=["#f6f9fd","#e5eef9","#dbe7f5"];
     const grad=ctx.createLinearGradient(0,0,w,h);
     grad.addColorStop(0,colors[0]);grad.addColorStop(.52,colors[1]);grad.addColorStop(1,colors[2]);
     ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
     ctx.save();
-    const blue=idx===5?"rgba(37,99,235,":"rgba(96,165,250,";
+    const blue="rgba(37,99,235,";
     if(idx===0||idx===1||idx===2||idx===4||idx===9||idx===10){
       if(idx===0||idx===9){
         ctx.strokeStyle=blue+".24)";ctx.lineWidth=Math.max(1,w*.0015);
@@ -319,48 +344,16 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     ctx.fillText(word,0,0,textMaxWidth);
     ctx.restore();
 
-    // Один крупный анимированный абстрактный объект на реплику: без библиотечных пиктограмм.
-    const visualIntro=Math.min(1,local/.2);
-    const visualOutro=Math.min(1,(1-local)/.18);
+    // Анимированная SVG-пиктограмма из набора Material Design Icons.
+    const visualIntro=Math.min(1,local/.2),visualOutro=Math.min(1,(1-local)/.18);
     const visualAlpha=Math.max(0,Math.min(1,visualIntro,visualOutro));
-    if(visualAlpha>.01){
-      const seed=currentVisual.seed;
-      const palette=visualPalette;
-      const phase=time*1.35+(seed%97)*.07;
-      const radius=Math.min(w*.16,h*.20);
-      ctx.save();
-      ctx.globalAlpha=visualAlpha;
-      ctx.translate(visualCenterX,visualCenterY);
-      const pulse=1+.07*Math.sin(phase*1.7);
+    if(visualAlpha>.01&&currentVisual?.image){
+      const iconSize=Math.min(w*.31,h*.34),pulse=1+.045*Math.sin(time*5);
+      ctx.save();ctx.globalAlpha=visualAlpha;ctx.translate(visualCenterX,visualCenterY);
+      ctx.rotate(Math.sin(time*1.6)*.055);
       ctx.scale((.72+.28*visualIntro)*pulse,(.72+.28*visualIntro)*pulse);
-      // Вращающиеся орбиты и светящиеся узлы — непрерывная анимация вместо статичной иконки.
-      for(let ring=0;ring<3;ring++){
-        const rr=radius*(.48+ring*.24);
-        ctx.save();ctx.rotate(phase*(ring%2?-.22:.16)+ring*1.1);
-        ctx.beginPath();ctx.ellipse(0,0,rr,rr*(.42+ring*.12),ring*.45,0,Math.PI*2);
-        ctx.strokeStyle=palette[(seed+ring)%palette.length];
-        ctx.globalAlpha=visualAlpha*(.72-ring*.14);
-        ctx.lineWidth=Math.max(3,w*.004);
-        ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=22;
-        ctx.stroke();ctx.restore();
-      }
-      const nodes=8+(seed%5);
-      for(let n=0;n<nodes;n++){
-        const angle=phase*.55+n*Math.PI*2/nodes+(seed%31)*.03;
-        const orbit=radius*(.58+(n%3)*.17);
-        const x=Math.cos(angle)*orbit,y=Math.sin(angle)*orbit*.72;
-        const dot=Math.max(5,w*(.006+(n%3)*.002));
-        ctx.beginPath();ctx.arc(x,y,dot*(1+.25*Math.sin(phase+n)),0,Math.PI*2);
-        ctx.fillStyle=palette[(seed+n)%palette.length];
-        ctx.globalAlpha=visualAlpha*(.72+.28*Math.sin(phase*1.4+n)**2);
-        ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=24;ctx.fill();
-      }
-      const core=radius*.27*(1+.12*Math.sin(phase*2));
-      const glow=ctx.createRadialGradient(0,0,core*.1,0,0,core*2.5);
-      glow.addColorStop(0,"rgba(255,255,255,.95)");
-      glow.addColorStop(.28,palette[seed%palette.length]);
-      glow.addColorStop(1,"rgba(255,255,255,0)");
-      ctx.globalAlpha=visualAlpha;ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,core*2.5,0,Math.PI*2);ctx.fill();
+      ctx.shadowColor="rgba(37,99,235,.25)";ctx.shadowBlur=w*.02;
+      ctx.drawImage(currentVisual.image,-iconSize/2,-iconSize/2,iconSize,iconSize);
       ctx.restore();
     }
   }
