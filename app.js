@@ -182,13 +182,13 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     paintBackground(w,h,time,bgName);
     const segmentFade=active?Math.min(1,local/.16,(1-local)/.16):1;
     ctx.fillStyle="rgba(255,255,255,"+(1-Math.max(0,segmentFade))*.16+")";ctx.fillRect(0,0,w,h);
-    ctx.fillStyle="#a9d0ff";ctx.font="700 "+Math.round(w*.018)+"px Montserrat, sans-serif";ctx.textAlign="center";ctx.fillText(project.script.title||project.title,w/2,h*.09);
+    ctx.fillStyle="#a9d0ff";ctx.font="700 "+Math.round(w*.018)+"px Montserrat, sans-serif";ctx.textAlign="center";ctx.fillText((project.script.title||project.title).toLocaleUpperCase("ru-RU"),w/2,h*.09);
     if(iconImage){const iw=w*.13,ih=iw*(iconImage.height/iconImage.width||1);ctx.drawImage(iconImage,(w-iw)/2,h*.24,iw,ih);}
 
     const panelW=w*.78,panelH=h*.19,px=(w-panelW)/2,py=h*.4;
     ctx.save();ctx.fillStyle="rgba(5,13,27,.76)";ctx.strokeStyle="rgba(132,185,255,.46)";ctx.lineWidth=Math.max(1,w*.0015);ctx.beginPath();ctx.roundRect(px,py,panelW,panelH,w*.025);ctx.fill();ctx.stroke();
     ctx.fillStyle="#a9d0ff";ctx.textAlign="left";ctx.font="800 "+Math.round(w*.017)+"px Montserrat, sans-serif";ctx.fillText(plan.infographic.toUpperCase(),px+panelW*.06,py+panelH*.23);
-    const facts=(project.script.segments||[]).slice(0,3).map((seg,i)=>seg.text.split(/[.!?]/)[0].slice(0,42));
+    const facts=(project.script.segments||[]).slice(0,3).map((seg,i)=>seg.text.split(/[.!?]/)[0].slice(0,42).toLocaleUpperCase("ru-RU"));
     const kind=plan.infographic,centerX=px+panelW*.5,centerY=py+panelH*.64;
     if(["Кольцо прогресса","Круговая доля","Рейтинг","Спидометр"].includes(kind)){
       const radius=panelH*.25,progress=.62+.18*Math.sin(time*.7);
@@ -214,30 +214,43 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     }
     ctx.restore();
     const words=active?.words||[];
-    const pairIndex=Math.min(Math.max(0,words.length-1),Math.floor(local*Math.max(1,Math.ceil(words.length/2)))*2);
-    const shown=words.slice(pairIndex,pairIndex+2);
-    const stopWords=new Set(["это","этот","эта","эти","или","для","что","как","при","над","под","его","ее","её","они","она","оно","мы","вы","так","уже","еще","ещё","быть","был","была","были","будет","может","можно","когда","где","потом","также","очень","более","менее","среди","через","после","перед","если","потому","чтобы","который","которая","которые","всего","почти"]);
-    const isKeyword=word=>{const clean=word.toLowerCase().replace(/[^\\p{L}\\p{N}-]/gu,"");return (clean.length>=6&&!stopWords.has(clean))||/\\d/.test(clean)||/^[A-ZА-ЯЁ][а-яё]/.test(word);};
-    const font=Math.round(w*(project.format==="horizontal"?.043:.05));ctx.save();ctx.font="800 "+font+"px Montserrat, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-    const lineY=h*.77,space=font*.72;
-    const measured=shown.map(word=>({word,keyword:isKeyword(word)}));
-    const totalWidth=measured.reduce((sum,item)=>sum+ctx.measureText(item.word).width,0)+Math.max(0,measured.length-1)*space;
-    let x=w/2-totalWidth/2;
+    const pairCount=Math.max(1,Math.ceil(words.length/2));
+    const pairIndex=Math.min(Math.max(0,words.length-1),Math.floor(local*pairCount)*2);
+    const shown=words.slice(pairIndex,pairIndex+2).map(word=>word.toLocaleUpperCase("ru-RU"));
+    const stopWords=new Set(["ЭТО","ЭТОТ","ЭТА","ЭТИ","ИЛИ","ДЛЯ","ЧТО","КАК","ПРИ","НАД","ПОД","ЕГО","ЕЕ","ЕЁ","ОНИ","ОНА","ОНО","МЫ","ВЫ","ТАК","УЖЕ","ЕЩЕ","ЕЩЁ","БЫТЬ","БЫЛ","БЫЛА","БЫЛИ","БУДЕТ","МОЖЕТ","МОЖНО","КОГДА","ГДЕ","ПОТОМ","ТАКЖЕ","ОЧЕНЬ","БОЛЕЕ","МЕНЕЕ","СРЕДИ","ЧЕРЕЗ","ПОСЛЕ","ПЕРЕД","ЕСЛИ","ПОТОМУ","ЧТОБЫ","КОТОРЫЙ","КОТОРАЯ","КОТОРЫЕ","ВСЕГО","ПОЧТИ"]);
+    const isKeyword=word=>{const clean=word.toLocaleUpperCase("ru-RU").replace(/[^\\p{L}\\p{N}-]/gu,"");return (clean.length>=6&&!stopWords.has(clean))||/\\d/.test(clean);};
+    const layoutIndex=((active?.index||0)*7+3)%9;
+    const grids=[
+      [.5,.2],[.5,.5],[.5,.8],[.22,.3],[.78,.3],[.22,.68],[.78,.68],[.5,.34],[.5,.66]
+    ];
+    const target=grids[layoutIndex],layoutX=w*target[0],layoutY=h*target[1];
+    const fade=Math.min(1,local/.12,(1-local)/.12),enter=Math.max(0,Math.min(1,local/.14));
+    const font=Math.round(w*(project.format==="horizontal"?.064:.078));
+    ctx.save();ctx.font="900 "+font+"px Montserrat, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    const space=font*.55,measured=shown.map(word=>({word,keyword:isKeyword(word)}));
+    let fittedFont=font;
+    const measure=()=>measured.reduce((sum,item)=>sum+ctx.measureText(item.word).width,0)+Math.max(0,measured.length-1)*space;
+    let totalWidth=measure();
+    while(totalWidth>w*.88&&fittedFont>w*.035){fittedFont*=.92;ctx.font="900 "+Math.round(fittedFont)+"px Montserrat, sans-serif";totalWidth=measure();}
+    const lineY=layoutY+(1-enter)*font*.28,alpha=Math.max(0,fade);
+    let x=layoutX-totalWidth/2;
     measured.forEach(item=>{
       const tw=ctx.measureText(item.word).width,center=x+tw/2;
+      ctx.save();ctx.globalAlpha=alpha;
       if(item.keyword){
-        ctx.save();const style=plan.accent||"Градиентный текст";
-        if(["Неоновое свечение","Лучи со свечением","Линия со свечением"].includes(style)){ctx.shadowColor="#4d9dff";ctx.shadowBlur=font*.65;}
-        if(style==="Маркер сбоку"){ctx.fillStyle="rgba(75,156,255,.9)";ctx.fillRect(x-font*.12,lineY-font*.48,font*.07,font*.96);}
-        if(style==="Кольцо"){ctx.strokeStyle="rgba(115,180,255,.9)";ctx.lineWidth=Math.max(2,font*.06);ctx.beginPath();ctx.arc(center,lineY,font*.78,0,Math.PI*2);ctx.stroke();}
-        if(["Классические лучи","Лучи со свечением","Вращающиеся лучи"].includes(style)){ctx.save();ctx.translate(center,lineY);ctx.rotate(style==="Вращающиеся лучи"?time*.7:0);ctx.strokeStyle="rgba(125,185,255,.72)";ctx.lineWidth=Math.max(2,font*.035);for(let ray=0;ray<12;ray++){const angle=ray*Math.PI/6;ctx.beginPath();ctx.moveTo(Math.cos(angle)*(tw*.58+font*.18),Math.sin(angle)*(font*.6));ctx.lineTo(Math.cos(angle)*(tw*.58+font*.42),Math.sin(angle)*(font*1.05));ctx.stroke();}ctx.restore();}
-        if(style==="Заливка цветом"){ctx.fillStyle="rgba(82,153,235,.9)";ctx.beginPath();ctx.roundRect(x-font*.12,lineY-font*.58,tw+font*.24,font*1.16,font*.2);ctx.fill();}
-        if(style==="Линия со свечением"){ctx.fillStyle="#6caeff";ctx.fillRect(x,lineY+font*.58,tw,font*.045);}
-        if(style==="Градиентный текст"){const grad=ctx.createLinearGradient(x,lineY,x+tw,lineY);grad.addColorStop(0,"#fff");grad.addColorStop(.5,"#9ccaff");grad.addColorStop(1,"#fff");ctx.fillStyle=grad;}else if(style!=="Заливка цветом")ctx.fillStyle="#fff";
-        if(style==="Мягкие скобки"){ctx.fillStyle="#8fc2ff";ctx.fillText("‹ "+item.word+" ›",center,lineY);}else{ctx.lineWidth=font*.13;ctx.strokeStyle="rgba(0,0,0,.8)";ctx.strokeText(item.word,center,lineY);ctx.fillText(item.word,center,lineY);}
-        ctx.restore();
-      }else{ctx.fillStyle="#fff";ctx.globalAlpha=.9;ctx.fillText(item.word,center,lineY);ctx.globalAlpha=1;}
-      x+=tw+space;
+        const style=plan.accent||"Градиентный текст";
+        ctx.shadowColor="#4d9dff";
+        if(["Неоновое свечение","Лучи со свечением","Линия со свечением"].includes(style))ctx.shadowBlur=fittedFont*.7;
+        if(style==="Маркер сбоку"){ctx.fillStyle="rgba(75,156,255,.92)";ctx.fillRect(x-fittedFont*.16,lineY-fittedFont*.52,fittedFont*.09,fittedFont*1.04);}
+        if(style==="Кольцо"){ctx.strokeStyle="rgba(115,180,255,.95)";ctx.lineWidth=Math.max(3,fittedFont*.055);ctx.beginPath();ctx.arc(center,lineY,fittedFont*.82,0,Math.PI*2);ctx.stroke();}
+        if(["Классические лучи","Лучи со свечением","Вращающиеся лучи"].includes(style)){ctx.save();ctx.translate(center,lineY);ctx.rotate(style==="Вращающиеся лучи"?time*.9:0);ctx.strokeStyle="rgba(125,185,255,.8)";ctx.lineWidth=Math.max(2,fittedFont*.035);for(let ray=0;ray<12;ray++){const angle=ray*Math.PI/6;ctx.beginPath();ctx.moveTo(Math.cos(angle)*(tw*.58+fittedFont*.16),Math.sin(angle)*(fittedFont*.58));ctx.lineTo(Math.cos(angle)*(tw*.58+fittedFont*.48),Math.sin(angle)*(fittedFont*1.1));ctx.stroke();}ctx.restore();}
+        if(style==="Заливка цветом"||style==="Объёмный Pop"){ctx.fillStyle="rgba(65,139,235,.92)";ctx.beginPath();ctx.roundRect(x-fittedFont*.12,lineY-fittedFont*.58,tw+fittedFont*.24,fittedFont*1.16,fittedFont*.2);ctx.fill();}
+        if(style==="Линия со свечением"){ctx.fillStyle="#6caeff";ctx.fillRect(x,lineY+fittedFont*.62,tw,fittedFont*.05);}
+        if(style==="Градиентный текст"||style==="Неоновое свечение"){const grad=ctx.createLinearGradient(x,lineY,x+tw,lineY);grad.addColorStop(0,"#fff");grad.addColorStop(.5,"#9ccaff");grad.addColorStop(1,"#fff");ctx.fillStyle=grad;}else if(style!=="Заливка цветом"&&style!=="Объёмный Pop")ctx.fillStyle="#fff";
+        if(style==="Мягкие скобки"){ctx.fillStyle="#8fc2ff";ctx.fillText("‹ "+item.word+" ›",center,lineY);}else{ctx.lineWidth=fittedFont*.14;ctx.strokeStyle="rgba(0,0,0,.86)";ctx.strokeText(item.word,center,lineY);ctx.fillText(item.word,center,lineY);}
+        if(style==="Объёмный Pop"){ctx.fillStyle="rgba(255,255,255,.55)";ctx.fillText(item.word,center-fittedFont*.035,lineY-fittedFont*.04);}
+      }else{ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=fittedFont*.18;ctx.fillText(item.word,center,lineY);}
+      ctx.restore();x+=tw+space;
     });
     ctx.restore();
     ctx.fillStyle="rgba(255,255,255,.55)";ctx.font="600 "+Math.round(w*.014)+"px Montserrat, sans-serif";ctx.fillText("CLIPVI · "+bgName,w/2,h*.94);
