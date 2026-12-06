@@ -274,10 +274,14 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.font="900 "+baseFont+"px Montserrat, sans-serif";
     let fitted=baseFont;
-    while(ctx.measureText(word).width>w*.88&&fitted>w*.045){fitted=Math.round(fitted*.94);ctx.font="900 "+fitted+"px Montserrat, sans-serif";}
+    const safeHeight=h*.22;
+    while((ctx.measureText(word).width>w*.78||fitted>safeHeight)&&fitted>w*.035){fitted=Math.round(fitted*.94);ctx.font="900 "+fitted+"px Montserrat, sans-serif";}
     const slot=(wordIndex+(active?.index||0)*2)%6;
     const anchors=[[.28,.27],[.72,.29],[.28,.72],[.72,.72],[.5,.23],[.5,.77]];
-    const [ax,ay]=anchors[slot],cx=w*ax,cy=h*ay;
+    const [ax,ay]=anchors[slot];
+    const textHalf=ctx.measureText(word).width*.5*1.35;
+    const cx=Math.max(textHalf+w*.055,Math.min(w-textHalf-w*.055,w*ax));
+    const cy=Math.max(fitted*1.1+h*.07,Math.min(h-fitted*1.1-h*.07,h*ay));
     const assetAnchors=[[.76,.72],[.24,.72],[.76,.28],[.24,.28],[.22,.72],[.78,.28]];
     const [assetX,assetY]=assetAnchors[slot];
     let offsetY=0,scale=1,scaleY=1,blur=0,rotate=0;
@@ -324,17 +328,18 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     }
     // A compact library-style info tile uses a separate safe strip.
     if(isKeyword&&alpha>.35&&plan.infographic){
-      const cardW=w*.34,cardH=h*.075;
-      const cardX=Math.max(w*.04,Math.min(w-cardW-w*.04,w*assetX-cardW/2));
-      const cardY=assetY<.5?h*.84:h*.08;
-      ctx.save();ctx.globalAlpha=alpha*.9;ctx.fillStyle="rgba(8,14,26,.78)";
-      ctx.beginPath();ctx.roundRect(cardX,cardY,cardW,cardH,cardH*.18);ctx.fill();
-      ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=Math.max(2,w*.0015);ctx.stroke();
-      ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";
-      ctx.font="700 "+Math.round(w*.022)+"px Montserrat,sans-serif";
-      ctx.fillText(plan.infographic.toLocaleUpperCase("ru-RU"),cardX+cardW/2,cardY+cardH*.38,cardW*.9);
-      ctx.fillStyle="rgba(255,255,255,.78)";
-      ctx.fillRect(cardX+cardW*.14,cardY+cardH*.65,cardW*.72,Math.max(3,cardH*.045));
+      const cardW=w*.38,cardH=h*.105,cardX=Math.max(w*.055,Math.min(w-cardW-w*.055,w*assetX-cardW/2)),cardY=assetY<.5?h*.78:h*.06;
+      ctx.save();ctx.globalAlpha=alpha*.94;ctx.shadowColor="rgba(0,0,0,.28)";ctx.shadowBlur=w*.018;ctx.fillStyle="rgba(8,14,26,.88)";
+      ctx.beginPath();ctx.roundRect(cardX,cardY,cardW,cardH,cardH*.16);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,255,.42)";ctx.lineWidth=Math.max(2,w*.0015);ctx.stroke();
+      ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle="#fff";ctx.font="800 "+Math.round(w*.022)+"px Montserrat,sans-serif";
+      const label=plan.infographic.toLocaleUpperCase("ru-RU");ctx.fillText(label,cardX+cardW*.08,cardY+cardH*.23,cardW*.84);
+      const bx=cardX+cardW*.08,by=cardY+cardH*.48,bw=cardW*.84,bh=cardH*.32;ctx.fillStyle="rgba(255,255,255,.13)";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,bh*.25);ctx.fill();ctx.fillStyle="rgba(147,197,253,.9)";
+      if(/кольцо|прогресс|доля|рейтинг|спидометр/i.test(label)){
+        ctx.lineWidth=Math.max(5,w*.009);ctx.strokeStyle="rgba(255,255,255,.18)";ctx.beginPath();ctx.arc(bx+bw*.18,by+bh*.5,bh*.42,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#93c5fd";ctx.beginPath();ctx.arc(bx+bw*.18,by+bh*.5,bh*.42,-Math.PI/2,Math.PI*.72);ctx.stroke();
+        ctx.fillStyle="#fff";ctx.font="700 "+Math.round(w*.018)+"px Montserrat,sans-serif";ctx.fillText("75%",bx+bw*.34,by+bh*.5,bw*.55);
+      }else if(/шаги|дорожная карта|этапы|пункты|чек-лист/i.test(label)){
+        for(let n=0;n<3;n++){const xx=bx+bw*(.08+n*.32);ctx.beginPath();ctx.arc(xx,by+bh*.5,bh*.25,0,Math.PI*2);ctx.fill();if(n<2)ctx.fillRect(xx+bh*.3,by+bh*.43,bw*.18,bh*.14);}
+      }else{for(let n=0;n<5;n++){const bar=bw*.105,xx=bx+bw*(.08+n*.19),height=bh*(.35+(.2+((n*7+active.index*3)%5)/7)*.65);ctx.fillRect(xx,by+bh-height,bar,height);}}
       ctx.restore();
     }
 
@@ -377,8 +382,9 @@ document.getElementById("search-button").addEventListener("click",()=>{
 });
 document.getElementById("internet-query").addEventListener("keydown",event=>{if(event.key==="Enter")document.getElementById("search-button").click();});
 document.addEventListener("pointermove",event=>{
+  if(event.target.closest&&event.target.closest(".editor-preview,.video-canvas"))return;
   const panel=event.target.closest&&event.target.closest(".glass");
-  if(!panel)return;
+  if(!panel||panel.classList.contains("editor-preview"))return;
   const rect=panel.getBoundingClientRect();
   panel.style.setProperty("--mx",(event.clientX-rect.left)+"px");
   panel.style.setProperty("--my",(event.clientY-rect.top)+"px");
