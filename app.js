@@ -89,7 +89,8 @@ async function createVideoProject(){
     const scriptData=await scriptResponse.json().catch(()=>({}));
     if(!scriptResponse.ok)throw new Error(scriptData.error||"Не удалось создать сценарий");
     if(!Array.isArray(scriptData.segments)||!scriptData.segments.length)throw new Error("Worker вернул пустой сценарий");
-    const narration=scriptData.segments.map(s=>s.text).join(" ");\n    const libraryPlan=buildLibraryAssetPlan(prompt,scriptData.segments);
+    const narration=scriptData.segments.map(s=>s.text).join(" ");
+    const libraryPlan=buildLibraryAssetPlan(prompt,scriptData.segments);
     button.innerHTML="<span>Создаём озвучку…</span><span>◌</span>";
     const voiceResponse=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:narration,voice:"Kore"})});
     const voiceData=await voiceResponse.json().catch(()=>({}));
