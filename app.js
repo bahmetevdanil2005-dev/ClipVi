@@ -85,20 +85,20 @@ async function createVideoProject(){
   button.disabled=true;button.innerHTML="<span>Создаём сценарий и озвучку…</span><span>◌</span>";
   try{
     const seconds=Number(document.getElementById("video-duration").value)||40;
-    const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,bgs:["Сетка вниз","Лучи из центра","Пульс из центра","Аврора-поток"]})});
+    const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,bgs:["Сетка вниз","Лучи из центра","Пульс из центра","Аврора-поток"]})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
     const scriptData=await scriptResponse.json().catch(()=>({}));
     if(!scriptResponse.ok)throw new Error(scriptData.error||"Не удалось создать сценарий");
     if(!Array.isArray(scriptData.segments)||!scriptData.segments.length)throw new Error("Worker вернул пустой сценарий");
     const narration=scriptData.segments.map(s=>s.text).join(" ");
     const libraryPlan=buildLibraryAssetPlan(prompt,scriptData.segments);
     button.innerHTML="<span>Создаём озвучку…</span><span>◌</span>";
-    const voiceResponse=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:narration,voice:"Kore"})});
+    const voiceResponse=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:narration,voice:"Kore"})}).catch(()=>{throw new Error("Сервер ClipVi недоступен при создании озвучки. Проверьте Cloudflare Worker.")});
     const voiceData=await voiceResponse.json().catch(()=>({}));
     if(!voiceResponse.ok)throw new Error(voiceData.error||"Не удалось создать озвучку");
     if(!voiceData.pcm)throw new Error("Worker не вернул аудиодорожку");
     const audioBlob=pcmToWav(voiceData.pcm,voiceData.sampleRate||24000);
-    activeVideoProject={title,format:selectedFormat,quality:selectedQuality,script:scriptData,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
-    localStorage.setItem("clipvi-current-project",JSON.stringify({title,format:selectedFormat,quality:selectedQuality,script:scriptData,createdAt:Date.now()}));
+    activeVideoProject={title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
+    localStorage.setItem("clipvi-current-project",JSON.stringify({title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,createdAt:Date.now()}));
     openVideoEditor(activeVideoProject);
     toast("Сценарий и озвучка готовы");
   }catch(error){
