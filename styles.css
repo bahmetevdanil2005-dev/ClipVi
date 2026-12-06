@@ -841,7 +841,7 @@ video.media-library-preview{object-fit:contain}
 .editor-view{padding-bottom:110px}
 .editor-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px;align-items:start}
 .editor-preview,.editor-script{padding:18px;min-width:0}
-.video-canvas{display:block;width:min(100%,420px);max-height:72vh;aspect-ratio:9/16;object-fit:contain;margin:0 auto;border-radius:16px;background:#050914}
+.video-canvas{display:block;width:min(100%,420px);height:auto;max-height:none;aspect-ratio:auto;object-fit:fill;margin:0 auto;border-radius:0;background:transparent}
 .editor-controls{display:flex;gap:10px;margin-top:15px}
 .editor-play{margin:0;justify-content:center;gap:12px}
 .editor-export{flex:1;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-weight:700}
@@ -852,7 +852,7 @@ video.media-library-preview{object-fit:contain}
 .editor-segment span{color:var(--muted);font-size:10px;padding-top:3px}
 .editor-segment p{font-size:12px;line-height:1.55;margin:0}
 .editor-audio{width:100%;margin-top:16px}
-@media(max-width:760px){.editor-layout{grid-template-columns:1fr}.video-canvas{max-height:60vh}.editor-segments{max-height:none}}
+@media(max-width:760px){.editor-layout{grid-template-columns:1fr}.video-canvas{width:min(100%,420px);height:auto;max-height:none}.editor-segments{max-height:none}}
 
 /* Library assets selected for each generated video */
 .editor-library-assets{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
