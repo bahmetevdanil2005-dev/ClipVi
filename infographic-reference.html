@@ -342,6 +342,18 @@ header{background:#fff!important;border-color:var(--cv-line)!important}
 .chroma .stage{background:#f7fbff!important}
 
 
+
+/* Contrast fixes for the six reported infographic cards */
+.share-track{stroke:#cbddea!important}
+.leg s[style*="ffffff40"]{background:#c3d7e6!important}
+.gauge-track{stroke:#cbddea!important}
+.gauge-needle{stroke:#24445d!important}
+.ndl circle{fill:#24445d!important}
+.reels .rband{background:transparent!important;border:2px solid #1688d4!important;box-shadow:inset 0 0 0 1px #ffffff,0 0 14px rgba(22,136,212,.18)!important;pointer-events:none!important;z-index:3}
+.review-deck .dc{background:linear-gradient(145deg,#ffffff,#eaf5fd)!important;color:#17364f!important;border:1px solid #9cc9e8!important;box-shadow:0 10px 24px rgba(20,105,165,.18)!important}
+.review-deck .dc b,.review-deck .dc i{color:#17364f!important}
+.review-deck .dc svg{fill:#1688d4!important}
+
 </style>
 </head>
 <body>
@@ -378,7 +390,7 @@ const T=[
 ["Цена со скидкой",100,C('mid',`<span class="tag a" style="--d:650">−40%</span><small class="a">Только сегодня</small><div class="old a" style="--d:100">9 900 ₽<u class="gx" style="--d:700"></u></div><b class="n big a" style="--d:200" data-from="9900" data-to="5940" data-suf=" ₽" data-delay="900">9 900 ₽</b>`)],
 ["Таймер",0,C('',`<div class="ring"><svg viewBox="0 0 120 120"><circle class="t" cx="60" cy="60" r="50"/><circle class="v cd" pathLength="1" cx="60" cy="60" r="50"/></svg><b class="n" data-from="5" data-to="0" data-dur="5000" data-lin="1" data-delay="600" style="font-size:44px">5</b></div>`)],
 ["Знаете ли вы",50,C('fact',`<div class="ic a">💡</div><div class="a" style="--d:200"><small>Знаете ли вы</small><p>Посетитель решает, остаться ли на сайте, за 3 секунды.</p></div>`)],
-["Круговая доля",220,C('',`<div class="ring" style="width:150px;height:150px"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="#ffffff30"/><circle class="v dr" pathLength="1" style="--o:.35" cx="60" cy="60" r="50"/></svg><b class="n" data-to="65" data-suf="%">0%</b></div><div class="leg a" style="--d:900"><span><s style="background:var(--ac)"></s>Мобильные</span><span><s style="background:#ffffff40"></s>Десктоп</span></div>`)],
+["Круговая доля",220,C('',`<div class="ring" style="width:150px;height:150px"><svg viewBox="0 0 120 120"><circle class="share-track" cx="60" cy="60" r="50" stroke="#ffffff30"/><circle class="v dr" pathLength="1" style="--o:.35" cx="60" cy="60" r="50"/></svg><b class="n" data-to="65" data-suf="%">0%</b></div><div class="leg a" style="--d:900"><span><s style="background:var(--ac)"></s>Мобильные</span><span><s style="background:#ffffff40"></s>Десктоп</span></div>`)],
 ["Воронка",160,C('',`<div class="fn">${fn}</div>`)],
 ["Лайки",345,C('row',`<div class="hearts"><i></i><svg class="a" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.800-8 11-8 11z"/></svg></div><div><b class="n big" style="font-size:44px" data-to="24.8" data-dec="1" data-suf="K" data-delay="700">0K</b><small>лайков</small></div>`)]
 ];
@@ -391,7 +403,7 @@ T.push(
 ["Платёжная карта",230,C('pay',`<div class="pc"><div class="row" style="justify-content:space-between"><div class="chipc"></div><span style="font-size:18px;opacity:.8">)))</span></div><b class="num">•••• •••• •••• 4821</b><div class="row" style="justify-content:space-between"><div><small>Владелец</small><i style="color:#fff;font-weight:600">DANIL B.</i></div><div><small>Срок</small><i style="color:#fff;font-weight:600">09/29</i></div><div class="mc"><u></u><u></u></div></div></div>`)],
 ["Операции",100,C('',`<small class="a" style="margin-bottom:6px">Сегодня</small>${[['🛒','Продукты','Супермаркет','−2 340 ₽','#ff7a8c'],['💼','Оплата заказа','Клиент','+45 000 ₽','#5dffa8'],['☕','Кофе','Кофейня','−290 ₽','#ff7a8c']].map(([e,t,s,v,c],i)=>`<div class="tx a" style="--d:${i*180}"><em>${e}</em><div><b>${t}</b><i>${s}</i></div><b style="margin-left:auto;color:${c}">${v}</b></div>`).join('')}`)],
 ["Статус этапов",150,C('',`<div class="vt"><div class="vl gy" style="--d:100"></div>${[['✓','Дизайн','готово','ok'],['2','Разработка','60%','act'],['3','Запуск','скоро','']].map(([n,t,s,k],i)=>`<div class="vr ${k} a" style="--d:${i*250}"><em>${n}</em><div><b>${t}</b><i>${s}</i></div></div>`).join('')}</div>`)],
-["Спидометр",20,C('mid',`<svg viewBox="0 0 200 110" style="width:78%"><path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#ffffff1c" stroke-width="12" stroke-linecap="round"/><path class="dr" pathLength="1" style="--o:.28;--d:100" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round"/><g class="ndl"><path d="M100 100L100 38" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#fff"/></g></svg><b class="n" style="font-size:24px;margin-top:-6px" data-to="72" data-suf=" км/ч" data-delay="700">0</b>`)]
+["Спидометр",20,C('mid',`<svg viewBox="0 0 200 110" style="width:78%"><path class="gauge-track" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#ffffff1c" stroke-width="12" stroke-linecap="round"/><path class="dr" pathLength="1" style="--o:.28;--d:100" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round"/><g class="ndl"><path class="gauge-needle" d="M100 100L100 38" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#fff"/></g></svg><b class="n" style="font-size:24px;margin-top:-6px" data-to="72" data-suf=" км/ч" data-delay="700">0</b>`)]
 );
 T.push(
 ["Поиск в браузере",215,C('w',`<div class="tabs"><span>Новая вкладка</span></div><div class="addr"><span>‹ › ⟳</span><u>🔒 google.com</u></div><div class="bd"><div class="sb a" style="--d:100"><div class="in"><span>🔍</span><span class="ty" data-t="сайт под ключ недорого" data-delay="700" data-sp="55"></span></div><div class="sg2">${[['сайт под ключ <b>недорого</b>',1],['сайт под ключ <b>цена</b>',0],['сайт под ключ <b>для бизнеса</b>',0]].map(([t,h],i)=>`<div class="a ${h?'hl':''}" style="--d:${1700+i*140}"><span>🔍</span><span>${t}</span></div>`).join('')}</div></div></div>`)],
@@ -484,7 +496,7 @@ T.push(
 ["Колесо времени",60,C('fb p3',`<div style="text-align:center"><small class="a" style="margin-bottom:6px">Созвон</small><div class="dw"><div class="hband2"></div>${col([...Array(24)].map((_,i)=>pad(i)),-384,0)}<div style="line-height:160px;font-weight:800;font-size:18px">:</div>${col([...Array(60)].map((_,i)=>pad(i)),-896,300)}</div></div>`)],
 ["Колесо услуг",205,C('fb p3',VP([['Сайт',25000],['Бот',15000],['Приложение',90000],['CRM',60000],['Воронка',20000],['Интеграция',10000]].map(([n,p])=>`${n} <i style="font-size:12px;color:var(--ac)">от ${p.toLocaleString('ru')} ₽</i>`),270))],
 ["Колесо иконок",170,C('fb p3',VP([['🌐','Сайты'],['🤖','Боты'],['📱','Приложения'],['📈','CRM'],['🎯','Воронки'],['🔗','Интеграции']].map(([e,t])=>`${e} ${t}`)))],
-["Колода отзывов",230,C('fb p3',DK(230,124,RVS.map(([q,a])=>`${sts(14)}<b style="font-size:14px;margin:8px 0 3px">${q}</b><i>${a}</i>`)))],
+["Колода отзывов",230,C('fb p3 review-deck',DK(230,124,RVS.map(([q,a])=>`${sts(14)}<b style="font-size:14px;margin:8px 0 3px">${q}</b><i>${a}</i>`)))],
 ["Колода карт",260,C('fb p3',DK(210,132,['4821','7390','1056','6644'].map(n=>`<div class="chipc"></div><b class="num" style="font-size:15px">•••• •••• ${n}</b><i style="color:#fff">DANIL B.</i>`),'align-items:flex-start;justify-content:space-between;padding:14px 16px;text-align:left'))],
 ["Колода уведомлений",330,C('fb p3',DK(250,60,[['💬','Новая заявка','Сайт · сейчас'],['💳','Оплата получена','45 000 ₽'],['🔔','Напоминание','Созвон в 14:30'],['✓','Задача готова','Макет согласован']].map(([e,t,x])=>`<span class="ib">${e}</span><div><b style="font-size:13px">${t}</b><i>${x}</i></div>`),'flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;text-align:left'))]
 );
