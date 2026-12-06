@@ -196,10 +196,21 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     {keys:["автомобил","машин","транспорт","дорог"],icon:"car"},
     {keys:["новост","медиа","журналист","интернет","соцсет"],icon:"newspaper"}
   ];
+  const fallbackVisuals=["lightbulb","robot","satellite-variant","leaf","trophy","heart-pulse","chart-line","bank","book-open-variant","school","music","earth","car","newspaper","camera","rocket","brain","tree","palette","shield-check"];
+  const visualAssignments=new Map();
   function visualForSegment(segment){
-    const value=(segment?.text||"").toLocaleLowerCase("ru-RU");
+    if(!segment)return {name:plan.icon||"lightbulb",image:null};
+    if(visualAssignments.has(segment.index))return visualAssignments.get(segment.index);
+    const value=(segment.text||"").toLocaleLowerCase("ru-RU");
     const match=visualRules.find(rule=>rule.keys.some(key=>value.includes(key)));
-    const name=match?.icon||plan.icon||"lightbulb";
+    const previous=visualAssignments.get(segment.index-1)?.name;
+    let name=match?.icon||plan.icon||fallbackVisuals[segment.index%fallbackVisuals.length];
+    if(name===previous){
+      const start=Math.max(0,fallbackVisuals.indexOf(name));
+      name=fallbackVisuals.slice(start+1).concat(fallbackVisuals.slice(0,start+1)).find(candidate=>candidate!==previous)||"lightbulb";
+    }
+    const assignment={name,image:null};
+    visualAssignments.set(segment.index,assignment);
     if(!iconImages.has(name)){
       iconImages.set(name,null);
       fetch("https://api.iconify.design/mdi/"+encodeURIComponent(name)+".svg?color=%23ffffff")
@@ -207,7 +218,8 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
         .then(blob=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{iconImages.set(name,img);URL.revokeObjectURL(url);paint(audio.currentTime||0);};img.src=url;})
         .catch(()=>{});
     }
-    return {name,image:iconImages.get(name)};
+    assignment.image=iconImages.get(name);
+    return assignment;
   }
   boundaries.forEach(boundary=>visualForSegment(boundary));
   function paintBackground(w,h,time,backgroundName){
@@ -278,8 +290,8 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   function paint(time){
     const w=canvas.width,h=canvas.height,progress=Math.max(0,Math.min(1,time/Math.max(audio.duration||1,1)));
     const active=boundaries.find(x=>progress>=x.start&&progress<x.end)||boundaries[boundaries.length-1],local=active?Math.max(0,(progress-active.start)/(active.end-active.start)):0;
-    const bgList=backgroundNames.filter(name=>name!==plan.background);
-    const bgName=active?(active.index===0?plan.background:bgList[(active.index-1)%Math.max(1,bgList.length)]):plan.background;
+    const baseBackgroundIndex=Math.max(0,backgroundNames.indexOf(plan.background));
+    const bgName=active?backgroundNames[(baseBackgroundIndex+active.index)%backgroundNames.length]:plan.background;
     paintBackground(w,h,time,bgName);
     const segmentFade=active?Math.min(1,local/.12,(1-local)/.12):1;
     ctx.fillStyle="rgba(255,255,255,"+(1-Math.max(0,segmentFade))*.16+")";ctx.fillRect(0,0,w,h);
