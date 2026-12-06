@@ -187,7 +187,10 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     for(const sheet of [...document.styleSheets]){
       try{for(const rule of [...sheet.cssRules])chunks.push(rule.cssText);}catch{}
     }
-    subtitleLibraryCss=chunks.filter(rule=>/subtitle-|\\.anim-|\\.accent-card|\\.kw-text|\\.accent-rays|@keyframes/.test(rule)).join("\\n");
+    // Берём определения пресетов, все состояния акцентов и связанные keyframes.
+    // Важно: селекторы .anim-* и .accent-card должны матчиться как CSS-классы,
+    // а не как буквальная точка с обратным слешем.
+    subtitleLibraryCss=chunks.filter(rule=>/(^|[\\s,{])(:root|\\.subtitle-demo|\\.subtitle-line|\\.subtitle-word|\\.anim-|\\.accent-card|\\.kw-|\\.accent-rays)|@keyframes/.test(rule)).join("\\n");
   }
   readSubtitleLibraryCss();
   function makeLibraryWordImage(word,preset,accent){
