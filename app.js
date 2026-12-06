@@ -169,10 +169,35 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     paintBackground(w,h,time);
     ctx.fillStyle="#a9d0ff";ctx.font="700 "+Math.round(w*.018)+"px Arial";ctx.textAlign="center";ctx.fillText(project.script.title||project.title,w/2,h*.09);
     if(iconImage){const iw=w*.13,ih=iw*(iconImage.height/iconImage.width||1);ctx.drawImage(iconImage,(w-iw)/2,h*.24,iw,ih);}
+
     const panelW=w*.78,panelH=h*.19,px=(w-panelW)/2,py=h*.4;
-    ctx.fillStyle="rgba(5,13,27,.7)";ctx.strokeStyle="rgba(132,185,255,.4)";ctx.lineWidth=Math.max(1,w*.0015);ctx.beginPath();ctx.roundRect(px,py,panelW,panelH,w*.025);ctx.fill();ctx.stroke();
-    ctx.fillStyle="#8fc2ff";ctx.textAlign="left";ctx.font="700 "+Math.round(w*.017)+"px Arial";ctx.fillText(plan.infographic.toUpperCase(),px+panelW*.06,py+panelH*.24);
-    const bullets=(project.script.segments||[]).slice(0,3);bullets.forEach((seg,i)=>{const yy=py+panelH*(.48+i*.19);ctx.fillStyle="#6baeff";ctx.beginPath();ctx.arc(px+panelW*.075,yy-4,w*.006,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="600 "+Math.round(w*.016)+"px Arial";ctx.fillText(seg.text.split(/[.!?]/)[0].slice(0,46),px+panelW*.12,yy,panelW*.8);});
+    ctx.save();ctx.fillStyle="rgba(5,13,27,.76)";ctx.strokeStyle="rgba(132,185,255,.46)";ctx.lineWidth=Math.max(1,w*.0015);ctx.beginPath();ctx.roundRect(px,py,panelW,panelH,w*.025);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#a9d0ff";ctx.textAlign="left";ctx.font="800 "+Math.round(w*.017)+"px Arial";ctx.fillText(plan.infographic.toUpperCase(),px+panelW*.06,py+panelH*.23);
+    const facts=(project.script.segments||[]).slice(0,3).map((seg,i)=>seg.text.split(/[.!?]/)[0].slice(0,42));
+    const kind=plan.infographic,centerX=px+panelW*.5,centerY=py+panelH*.64;
+    if(["Кольцо прогресса","Круговая доля","Рейтинг","Спидометр"].includes(kind)){
+      const radius=panelH*.25,progress=.62+.18*Math.sin(time*.7);
+      ctx.beginPath();ctx.arc(centerX,centerY,radius,0,Math.PI*2);ctx.strokeStyle="rgba(255,255,255,.14)";ctx.lineWidth=Math.max(5,w*.012);ctx.stroke();
+      ctx.beginPath();ctx.arc(centerX,centerY,radius,-Math.PI/2,-Math.PI/2+Math.PI*2*progress);ctx.strokeStyle="#68adff";ctx.lineWidth=Math.max(5,w*.012);ctx.lineCap="round";ctx.stroke();
+      ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="800 "+Math.round(w*.032)+"px Arial";ctx.fillText(Math.round(progress*100)+"%",centerX,centerY+radius*.22);
+      ctx.font="600 "+Math.round(w*.014)+"px Arial";ctx.fillStyle="#b7d8ff";ctx.fillText(facts[0]||"Ключевой показатель",centerX,py+panelH*.92);
+    }else if(["Столбцы роста","Линия тренда","Рост %","Горизонтальные полосы","Одометр"].includes(kind)){
+      const values=[.36,.62,.48,.86,.72],baseY=py+panelH*.86,barW=panelW*.09,gap=panelW*.055;
+      if(kind==="Линия тренда"){ctx.beginPath();values.forEach((v,i)=>{const xx=px+panelW*.13+i*(barW+gap),yy=baseY-v*panelH*.54;if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);});ctx.strokeStyle="#79b8ff";ctx.lineWidth=Math.max(3,w*.006);ctx.stroke();}
+      values.forEach((v,i)=>{const xx=px+panelW*.13+i*(barW+gap),hh=v*panelH*.54;ctx.fillStyle="rgba(95,164,255,"+(.42+i*.1)+")";ctx.fillRect(xx,baseY-hh,barW,hh);});
+      ctx.fillStyle="#fff";ctx.textAlign="left";ctx.font="600 "+Math.round(w*.013)+"px Arial";ctx.fillText(facts[0]||"Динамика показателя",px+panelW*.7,py+panelH*.66,panelW*.25);
+    }else if(["Шаги","Дорожная карта","Чек-лист","Пункты","Статус этапов"].includes(kind)){
+      facts.forEach((fact,i)=>{const yy=py+panelH*(.43+i*.2),xx=px+panelW*.1;ctx.beginPath();ctx.arc(xx,yy-3,w*.012,0,Math.PI*2);ctx.fillStyle=i===0?"#8bc2ff":"rgba(139,194,255,.5)";ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="left";ctx.font="600 "+Math.round(w*.015)+"px Arial";ctx.fillText(fact,xx+w*.035,yy,panelW*.78);if(i<2){ctx.strokeStyle="rgba(139,194,255,.3)";ctx.beginPath();ctx.moveTo(xx,yy+panelH*.07);ctx.lineTo(xx,yy+panelH*.15);ctx.stroke();}});
+    }else if(["VS сравнение","До / После","Сплит"].includes(kind)){
+      const gap=panelW*.06,cw=panelW*.38,ch=panelH*.48,yy=py+panelH*.4;
+      [[px+panelW*.07,"ДО",facts[0]||"Исходная точка"],[px+panelW*.55,"ПОСЛЕ",facts[1]||"Новый результат"]].forEach(([xx,label,copy],i)=>{ctx.fillStyle=i?"rgba(65,145,235,.34)":"rgba(255,255,255,.08)";ctx.beginPath();ctx.roundRect(xx,yy,cw,ch,w*.012);ctx.fill();ctx.fillStyle="#8fc2ff";ctx.font="800 "+Math.round(w*.015)+"px Arial";ctx.fillText(label,xx+w*.018,yy+ch*.3);ctx.fillStyle="#fff";ctx.font="600 "+Math.round(w*.014)+"px Arial";ctx.fillText(copy,xx+w*.018,yy+ch*.7,cw-w*.035);});
+    }else if(kind==="Плеер"){
+      ctx.fillStyle="#fff";ctx.font="600 "+Math.round(w*.015)+"px Arial";ctx.fillText(facts[0]||"Аудиодорожка",px+panelW*.08,py+panelH*.5);
+      for(let i=0;i<32;i++){const xx=px+panelW*(.08+i*.026),hh=(.08+Math.abs(Math.sin(i*.7+time*2))*.2)*panelH;ctx.fillStyle="rgba(105,175,255,.8)";ctx.fillRect(xx,py+panelH*.8-hh/2,w*.008,hh);}
+    }else{
+      facts.forEach((fact,i)=>{const yy=py+panelH*(.45+i*.2);ctx.fillStyle="#69adff";ctx.beginPath();ctx.arc(px+panelW*.09,yy-4,w*.009,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="600 "+Math.round(w*.015)+"px Arial";ctx.textAlign="left";ctx.fillText(fact,px+panelW*.14,yy,panelW*.78);});
+    }
+    ctx.restore();
     const visible=active?Math.max(1,Math.ceil(active.words.length*local)):0,lines=[];let line="";
     (active?.words||[]).slice(0,visible).forEach(word=>{const test=(line+" "+word).trim();if(test.length>28&&line){lines.push(line);line=word;}else line=test;});if(line)lines.push(line);
     const font=Math.round(w*(project.format==="horizontal"?.043:.05));ctx.save();ctx.font="800 "+font+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
