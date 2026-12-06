@@ -269,7 +269,30 @@ document.addEventListener("pointermove",event=>{
   panel.style.setProperty("--my",(event.clientY-rect.top)+"px");
 });
 let toastTimer;
-function toast(message){const node=document.getElementById("toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2400);}
+function showError(message,error){
+ const details=[String(message||"Неизвестная ошибка"),error?.stack||error?.message||""].filter(Boolean).join("\\n\\n");
+ let panel=document.getElementById("clipvi-error-panel");
+ if(!panel){
+  panel=document.createElement("section");panel.id="clipvi-error-panel";panel.setAttribute("role","alert");panel.setAttribute("aria-live","assertive");
+  panel.innerHTML='<div class="clipvi-error-head"><strong>Ошибка ClipVi</strong><button type="button" class="clipvi-error-close" aria-label="Закрыть">×</button></div><pre class="clipvi-error-details"></pre><div class="clipvi-error-actions"><button type="button" class="clipvi-error-copy">Скопировать ошибку</button><span class="clipvi-error-copy-status" aria-live="polite"></span></div>';
+  const style=document.createElement("style");style.textContent="#clipvi-error-panel{position:fixed;z-index:99999;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));max-height: min(65vh,520px);overflow:auto;padding:16px;border:1px solid #ef6464;border-radius:16px;background:#171820;color:#fff;box-shadow:0 12px 48px #0008;font:14px/1.45 system-ui,sans-serif}#clipvi-error-panel .clipvi-error-head,#clipvi-error-panel .clipvi-error-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}#clipvi-error-panel .clipvi-error-head{margin-bottom:10px}#clipvi-error-panel .clipvi-error-close{border:0;background:transparent;color:#fff;font-size:26px;cursor:pointer}#clipvi-error-panel .clipvi-error-details{white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;margin:0 0 12px;color:#ffd9d9;font:12px/1.5 ui-monospace,monospace}#clipvi-error-panel .clipvi-error-copy{border:0;border-radius:9px;padding:10px 14px;background:#fff;color:#171820;font-weight:650;cursor:pointer}#clipvi-error-panel .clipvi-error-copy-status{font-size:12px;color:#b8f2c8}";
+  document.head.appendChild(style);document.body.appendChild(panel);
+  panel.querySelector(".clipvi-error-close").addEventListener("click",()=>panel.remove());
+  panel.querySelector(".clipvi-error-copy").addEventListener("click",async()=>{
+   const value=panel.dataset.error||"";
+   try{await navigator.clipboard.writeText(value);panel.querySelector(".clipvi-error-copy-status").textContent="Скопировано";}
+   catch(copyError){const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();panel.querySelector(".clipvi-error-copy-status").textContent=ok?"Скопировано":"Не удалось скопировать — выделите текст ошибки вручную";}
+  });
+ }
+ panel.dataset.error=details;panel.querySelector(".clipvi-error-details").textContent=details;panel.hidden=false;
+}
+function toast(message){
+ const text=String(message??"");
+ if(/ошиб|не удалось|недоступ|не уда[её]тся|не хватает места|запретил запись/i.test(text)){showError(text);return;}
+ const node=document.getElementById("toast");node.textContent=text;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),5000);
+}
+window.addEventListener("error",event=>showError(event.message||"Ошибка JavaScript",event.error));
+window.addEventListener("unhandledrejection",event=>showError("Необработанная ошибка Promise",event.reason));
 
 
 // Projects workspace: switch between saved work and the future library.
