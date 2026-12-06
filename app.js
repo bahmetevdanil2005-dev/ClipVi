@@ -279,7 +279,7 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
       recorder.stop();const blob=await finished;
       const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=(project.title.replace(/[^\p{L}\p{N}-]+/gu,"-")||"clipvi-video")+".webm";link.click();
       setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent="Видео экспортировано · WebM";
-    }catch(error){status.textContent=String(error.message||error).slice(0,120);}
+    }catch(error){status.textContent="Ошибка экспорта — подробности сохранены";showError("Не удалось экспортировать видео",error);}
     finally{exportButton.disabled=false;audio.pause();playButton.textContent="▶ Воспроизвести";}
   });
 }
@@ -316,8 +316,9 @@ function showError(message,error){
    catch(copyError){const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();panel.querySelector(".clipvi-error-copy-status").textContent=ok?"Скопировано":"Не удалось скопировать — выделите текст ошибки вручную";}
   });
  }
- panel.dataset.error=details;panel.querySelector(".clipvi-error-details").textContent=details;panel.hidden=false;
+ panel.dataset.error=details;panel.querySelector(".clipvi-error-details").textContent=details;panel.hidden=false;try{localStorage.setItem("clipvi-last-error",JSON.stringify({details,at:new Date().toISOString()}));}catch(storageError){}
 }
+window.addEventListener("DOMContentLoaded",()=>{try{const saved=JSON.parse(localStorage.getItem("clipvi-last-error")||"null");if(saved?.details)showError("Последняя ошибка (сохранена): "+saved.at,new Error(saved.details));}catch(error){}});
 function toast(message){
  const text=String(message??"");
  if(/ошиб|не удалось|недоступ|не уда[её]тся|не хватает места|запретил запись/i.test(text)){showError(text);return;}
