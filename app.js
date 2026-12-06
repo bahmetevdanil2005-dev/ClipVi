@@ -276,14 +276,14 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     let fitted=baseFont;
     const safeHeight=h*.22;
     while((ctx.measureText(word).width>w*.78||fitted>safeHeight)&&fitted>w*.035){fitted=Math.round(fitted*.94);ctx.font="900 "+fitted+"px Montserrat, sans-serif";}
-    const slot=(wordIndex+(active?.index||0)*2)%6;
-    const anchors=[[.28,.27],[.72,.29],[.28,.72],[.72,.72],[.5,.23],[.5,.77]];
-    const [ax,ay]=anchors[slot];
-    const textHalf=ctx.measureText(word).width*.5*1.35;
-    const cx=Math.max(textHalf+w*.055,Math.min(w-textHalf-w*.055,w*ax));
-    const cy=Math.max(fitted*1.1+h*.07,Math.min(h-fitted*1.1-h*.07,h*ay));
-    const assetAnchors=[[.76,.72],[.24,.72],[.76,.28],[.24,.28],[.22,.72],[.78,.28]];
-    const [assetX,assetY]=assetAnchors[slot];
+    // Один визуальный объект на фразу. Он закреплён в своей зоне;
+    // субтитр занимает только свободную часть кадра.
+    const visualIsInfographic=!!plan.infographic&&plan.infographic!=="Знаете ли вы";
+    const visualSide=(active?.index||0)%2===0?"left":"right";
+    const visualCenterX=visualSide==="left"?w*.245:w*.755;
+    const textCenterX=visualSide==="left"?w*.70:w*.30;
+    const visualCenterY=h*.50;
+    const visualSize=Math.min(w*.34,h*.43);
     let offsetY=0,scale=1,scaleY=1,blur=0,rotate=0;
     if(preset===1)offsetY=(1-enter)*fitted*.65;
     if(preset===2)scale=.45+.55*enter;
@@ -293,63 +293,51 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     if(preset===6)rotate=(1-enter)*Math.PI*.48;
     if(preset===7){scale=1.35-.35*enter;blur=(1-enter)*6;}
     if(preset===8){offsetY=-(1-enter)*fitted;scaleY=1.35-.35*enter;}
-    ctx.globalAlpha=alpha;
-    ctx.translate(cx,cy+offsetY);ctx.rotate(rotate);ctx.scale(scale,typeof scaleY==="number"?scaleY:scale);
-    if(blur)ctx.filter="blur("+blur+"px)";
-    if(isKeyword){
-      const style=plan.accent||"Градиентный текст";
-      ctx.shadowColor="transparent";ctx.shadowBlur=0;
-      if(["Маркер сбоку","Заливка цветом","Объёмный Pop"].includes(style)){
-        ctx.fillStyle="rgba(255,255,255,.18)";
-        const tw=ctx.measureText(word).width;
-        ctx.beginPath();ctx.roundRect(-tw*.58,-fitted*.62,tw*1.16,fitted*1.24,fitted*.2);ctx.fill();
-      }
-      if(["Классические лучи","Лучи со свечением","Вращающиеся лучи","Кольцо"].includes(style)){
-        ctx.save();ctx.rotate(style==="Вращающиеся лучи"?time*.8:0);
-        ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=Math.max(2,fitted*.025);
-        if(style==="Кольцо"){ctx.beginPath();ctx.arc(0,0,fitted*.88,0,Math.PI*2);ctx.stroke();}
-        else for(let r=0;r<12;r++){const a=r*Math.PI/6;ctx.beginPath();ctx.moveTo(Math.cos(a)*fitted*.72,Math.sin(a)*fitted*.72);ctx.lineTo(Math.cos(a)*fitted*1.02,Math.sin(a)*fitted*1.02);ctx.stroke();}
-        ctx.restore();
-      }
-      if(style==="Линия со свечением"){const tw=ctx.measureText(word).width;ctx.fillStyle="#fff";ctx.fillRect(-tw/2,fitted*.64,tw,fitted*.045);}
-      ctx.fillStyle=style==="Градиентный текст"||style==="Неоновое свечение"?"#ffffff":"#ffffff";
-    }else{
-      ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.fillStyle="#fff";
+    ctx.save();ctx.globalAlpha=alpha;ctx.textAlign="center";ctx.textBaseline="middle";
+    const textMaxWidth=w*.48;
+    let fittedWord=baseFont;
+    ctx.font="900 "+fittedWord+"px Montserrat,sans-serif";
+    while((ctx.measureText(word).width>textMaxWidth||fittedWord>h*.22)&&fittedWord>w*.035){
+      fittedWord=Math.round(fittedWord*.94);ctx.font="900 "+fittedWord+"px Montserrat,sans-serif";
     }
-    ctx.lineWidth=0;ctx.fillText(word,0,0);
+    ctx.translate(textCenterX,h*.5+offsetY);ctx.rotate(rotate);ctx.scale(scale,scaleY);
+    if(blur)ctx.filter="blur("+blur+"px)";
+    const style=plan.accent||"Градиентный текст";
+    if(isKeyword&&["Маркер сбоку","Заливка цветом","Объёмный Pop"].includes(style)){
+      const tw=ctx.measureText(word).width;ctx.fillStyle="rgba(255,255,255,.18)";
+      ctx.beginPath();ctx.roundRect(-tw*.58,-fittedWord*.62,tw*1.16,fittedWord*1.24,fittedWord*.2);ctx.fill();
+    }
+    ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.fillStyle="#fff";
+    ctx.fillText(word,0,0,textMaxWidth);
     ctx.restore();
 
-    // Keep visual assets in a dedicated zone opposite the active word.
+    // Render either the relevant library icon OR one infographic, never both.
     if(alpha>.12){
-      const iconSize=Math.min(w*.27,h*.19),ix=w*assetX,iy=h*assetY;
-      ctx.save();ctx.globalAlpha=alpha*.96;
-      if(iconImage)ctx.drawImage(iconImage,ix-iconSize/2,iy-iconSize/2,iconSize,iconSize);
-      else{
-        ctx.fillStyle="rgba(8,14,26,.76)";ctx.beginPath();ctx.arc(ix,iy,iconSize*.55,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=Math.max(3,iconSize*.035);
-        ctx.beginPath();ctx.arc(ix,iy,iconSize*.43,0,Math.PI*2);ctx.stroke();
-        ctx.fillStyle="#fff";ctx.font="900 "+Math.round(iconSize*.62)+"px Montserrat,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-        ctx.fillText("✦",ix,iy);
+      ctx.save();ctx.globalAlpha=alpha*.98;
+      if(visualIsInfographic){
+        const cardW=w*.43,cardH=h*.34,cardX=visualCenterX-cardW/2,cardY=visualCenterY-cardH/2;
+        ctx.fillStyle="rgba(8,14,26,.88)";ctx.strokeStyle="rgba(255,255,255,.48)";
+        ctx.lineWidth=Math.max(2,w*.0025);ctx.beginPath();ctx.roundRect(cardX,cardY,cardW,cardH,cardH*.12);ctx.fill();ctx.stroke();
+        ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";
+        ctx.font="900 "+Math.round(w*.034)+"px Montserrat,sans-serif";
+        ctx.fillText(plan.infographic.toLocaleUpperCase("ru-RU"),visualCenterX,cardY+cardH*.25,cardW*.86);
+        const bx=cardX+cardW*.12,by=cardY+cardH*.48,bw=cardW*.76,bh=cardH*.34;
+        ctx.fillStyle="rgba(255,255,255,.12)";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,bh*.18);ctx.fill();
+        ctx.fillStyle="#93c5fd";
+        if(/кольцо|прогресс|доля|рейтинг|спидометр/i.test(plan.infographic)){
+          ctx.lineWidth=Math.max(7,w*.015);ctx.strokeStyle="rgba(255,255,255,.2)";ctx.beginPath();ctx.arc(bx+bw*.24,by+bh*.5,bh*.38,0,Math.PI*2);ctx.stroke();
+          ctx.strokeStyle="#93c5fd";ctx.beginPath();ctx.arc(bx+bw*.24,by+bh*.5,bh*.38,-Math.PI/2,Math.PI*.72);ctx.stroke();
+          ctx.fillStyle="#fff";ctx.font="900 "+Math.round(w*.04)+"px Montserrat,sans-serif";ctx.fillText("75%",bx+bw*.62,by+bh*.5);
+        }else if(/шаги|дорожная карта|этапы|пункты|чек-лист/i.test(plan.infographic)){
+          for(let n=0;n<3;n++){const xx=bx+bw*(.16+n*.34);ctx.beginPath();ctx.arc(xx,by+bh*.5,bh*.22,0,Math.PI*2);ctx.fill();if(n<2)ctx.fillRect(xx+bh*.25,by+bh*.43,bw*.18,bh*.14);}
+        }else{
+          for(let n=0;n<5;n++){const bar=bw*.105,xx=bx+bw*(.08+n*.19),height=bh*(.4+((n*3+active.index)%5)*.12);ctx.fillRect(xx,by+bh-height,bar,height);}
+        }
+      }else if(iconImage){
+        ctx.drawImage(iconImage,visualCenterX-visualSize/2,visualCenterY-visualSize/2,visualSize,visualSize);
       }
       ctx.restore();
     }
-    // A compact library-style info tile uses a separate safe strip.
-    if(alpha>.2&&plan.infographic){
-      const cardW=w*.38,cardH=h*.105,cardX=Math.max(w*.055,Math.min(w-cardW-w*.055,w*assetX-cardW/2)),cardY=assetY<.5?h*.78:h*.06;
-      ctx.save();ctx.globalAlpha=alpha*.94;ctx.shadowColor="rgba(0,0,0,.28)";ctx.shadowBlur=w*.018;ctx.fillStyle="rgba(8,14,26,.88)";
-      ctx.beginPath();ctx.roundRect(cardX,cardY,cardW,cardH,cardH*.16);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,255,.42)";ctx.lineWidth=Math.max(2,w*.0015);ctx.stroke();
-      ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle="#fff";ctx.font="800 "+Math.round(w*.022)+"px Montserrat,sans-serif";
-      const label=plan.infographic.toLocaleUpperCase("ru-RU");ctx.fillText(label,cardX+cardW*.08,cardY+cardH*.23,cardW*.84);
-      const bx=cardX+cardW*.08,by=cardY+cardH*.48,bw=cardW*.84,bh=cardH*.32;ctx.fillStyle="rgba(255,255,255,.13)";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,bh*.25);ctx.fill();ctx.fillStyle="rgba(147,197,253,.9)";
-      if(/кольцо|прогресс|доля|рейтинг|спидометр/i.test(label)){
-        ctx.lineWidth=Math.max(5,w*.009);ctx.strokeStyle="rgba(255,255,255,.18)";ctx.beginPath();ctx.arc(bx+bw*.18,by+bh*.5,bh*.42,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#93c5fd";ctx.beginPath();ctx.arc(bx+bw*.18,by+bh*.5,bh*.42,-Math.PI/2,Math.PI*.72);ctx.stroke();
-        ctx.fillStyle="#fff";ctx.font="700 "+Math.round(w*.018)+"px Montserrat,sans-serif";ctx.fillText("75%",bx+bw*.34,by+bh*.5,bw*.55);
-      }else if(/шаги|дорожная карта|этапы|пункты|чек-лист/i.test(label)){
-        for(let n=0;n<3;n++){const xx=bx+bw*(.08+n*.32);ctx.beginPath();ctx.arc(xx,by+bh*.5,bh*.25,0,Math.PI*2);ctx.fill();if(n<2)ctx.fillRect(xx+bh*.3,by+bh*.43,bw*.18,bh*.14);}
-      }else{for(let n=0;n<5;n++){const bar=bw*.105,xx=bx+bw*(.08+n*.19),height=bh*(.35+(.2+((n*7+active.index*3)%5)/7)*.65);ctx.fillRect(xx,by+bh-height,bar,height);}}
-      ctx.restore();
-    }
-
   }
   function frame(){paint(audio.currentTime||0);if(!audio.paused&&!audio.ended)renderFrame=requestAnimationFrame(frame);}
   audio.addEventListener("loadedmetadata",()=>paint(0),{once:true});
