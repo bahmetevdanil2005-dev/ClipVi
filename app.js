@@ -201,7 +201,7 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     let fitted=baseFont;
     while(ctx.measureText(word).width>w*.88&&fitted>w*.045){fitted=Math.round(fitted*.94);ctx.font="900 "+fitted+"px Montserrat, sans-serif";}
     const cx=w*.5,cy=h*(.49+Math.sin((active?.index||0)*1.7)*.12);
-    let offsetY=0,scale=1,blur=0,rotate=0;
+    let offsetY=0,scale=1,scaleY=1,blur=0,rotate=0;
     if(preset===1)offsetY=(1-enter)*fitted*.65;
     if(preset===2)scale=.45+.55*enter;
     if(preset===3){scale=1.08-.08*enter;blur=(1-enter)*12;}
@@ -239,7 +239,6 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   }
   function frame(){paint(audio.currentTime||0);if(!audio.paused&&!audio.ended)renderFrame=requestAnimationFrame(frame);}
   audio.addEventListener("loadedmetadata",()=>paint(0),{once:true});
-  audio.addEventListener("timeupdate",()=>paint(audio.currentTime));
   playButton.addEventListener("click",async()=>{if(audio.paused){try{await audio.play();playButton.textContent="Ⅱ Пауза";frame();}catch(e){status.textContent="Не удалось воспроизвести аудио";}}else{audio.pause();playButton.textContent="▶ Продолжить";}});
   audio.addEventListener("ended",()=>{playButton.textContent="▶ Повторить";paint(0);});
   paint(0);
