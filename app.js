@@ -257,7 +257,11 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     ctx.font="900 "+baseFont+"px Montserrat, sans-serif";
     let fitted=baseFont;
     while(ctx.measureText(word).width>w*.88&&fitted>w*.045){fitted=Math.round(fitted*.94);ctx.font="900 "+fitted+"px Montserrat, sans-serif";}
-    const cx=w*.5,cy=h*(.49+Math.sin((active?.index||0)*1.7)*.12);
+    const slot=(wordIndex+(active?.index||0)*2)%6;
+    const anchors=[[.28,.27],[.72,.29],[.28,.72],[.72,.72],[.5,.23],[.5,.77]];
+    const [ax,ay]=anchors[slot],cx=w*ax,cy=h*ay;
+    const assetAnchors=[[.76,.72],[.24,.72],[.76,.28],[.24,.28],[.22,.72],[.78,.28]];
+    const [assetX,assetY]=assetAnchors[slot];
     let offsetY=0,scale=1,scaleY=1,blur=0,rotate=0;
     if(preset===1)offsetY=(1-enter)*fitted*.65;
     if(preset===2)scale=.45+.55*enter;
@@ -292,6 +296,29 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     }
     ctx.lineWidth=0;ctx.fillText(word,0,0);
     ctx.restore();
+
+    // Keep visual assets in a dedicated zone opposite the active word.
+    if(iconImage&&isKeyword&&alpha>.12){
+      const iconSize=Math.min(w*.19,h*.13),ix=w*assetX,iy=h*assetY;
+      ctx.save();ctx.globalAlpha=alpha*.92;
+      ctx.drawImage(iconImage,ix-iconSize/2,iy-iconSize/2,iconSize,iconSize);
+      ctx.restore();
+    }
+    // A compact library-style info tile uses a separate safe strip.
+    if(isKeyword&&alpha>.35&&plan.infographic){
+      const cardW=w*.34,cardH=h*.075;
+      const cardX=Math.max(w*.04,Math.min(w-cardW-w*.04,w*assetX-cardW/2));
+      const cardY=assetY<.5?h*.84:h*.08;
+      ctx.save();ctx.globalAlpha=alpha*.9;ctx.fillStyle="rgba(8,14,26,.78)";
+      ctx.beginPath();ctx.roundRect(cardX,cardY,cardW,cardH,cardH*.18);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=Math.max(2,w*.0015);ctx.stroke();
+      ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.font="700 "+Math.round(w*.022)+"px Montserrat,sans-serif";
+      ctx.fillText(plan.infographic.toLocaleUpperCase("ru-RU"),cardX+cardW/2,cardY+cardH*.38,cardW*.9);
+      ctx.fillStyle="rgba(255,255,255,.78)";
+      ctx.fillRect(cardX+cardW*.14,cardY+cardH*.65,cardW*.72,Math.max(3,cardH*.045));
+      ctx.restore();
+    }
 
   }
   function frame(){paint(audio.currentTime||0);if(!audio.paused&&!audio.ended)renderFrame=requestAnimationFrame(frame);}
