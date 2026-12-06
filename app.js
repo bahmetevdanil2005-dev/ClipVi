@@ -165,14 +165,12 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   let iconImage=null;
   fetch("https://api.iconify.design/mdi/"+encodeURIComponent(plan.icon)+".svg?color=%23ffffff").then(r=>r.ok?r.blob():Promise.reject()).then(blob=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{iconImage=img;URL.revokeObjectURL(url);paint(audio.currentTime||0);};img.src=url;}).catch(()=>{});
   function paintBackground(w,h,time,backgroundName){
-    const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"#050914");g.addColorStop(.5,"#102d50");g.addColorStop(1,"#02050c");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    const n=backgroundName||plan.background,t=time;
-    if(["Матрица-лава","Точечная лава","Волновая матрица"].includes(n)){for(let y=0;y<28;y++)for(let x=0;x<18;x++){const q=Math.sin(x*.48+y*.31+t)+Math.cos(x*.26-y*.43-t*.7);ctx.fillStyle="rgba(66,153,225,"+(.08+Math.max(0,q)*.12)+")";ctx.beginPath();ctx.arc((x+.5)*w/18,(y+.5)*h/28,w*.004*(1+Math.max(0,q)),0,Math.PI*2);ctx.fill();}}
-    else if(["Бинарный дождь","Линейный дождь"].includes(n)){ctx.font=Math.max(12,w*.018)+"px monospace";ctx.fillStyle="rgba(115,190,255,.25)";for(let x=0;x<w;x+=34){const y=(x*83+t*95)%(h+200)-100;for(let j=0;j<7;j++)ctx.fillText((x+j+Math.floor(t*4))%2?"1":"0",x,y+j*24);}}
-    else if(["Лучи из центра","Гиперпрыжок"].includes(n)){ctx.save();ctx.translate(w/2,h*.42);ctx.strokeStyle="rgba(106,174,255,.2)";for(let i=0;i<48;i++){const a=i*Math.PI/24+t*.04;ctx.beginPath();ctx.moveTo(Math.cos(a)*w*.08,Math.sin(a)*w*.08);ctx.lineTo(Math.cos(a)*w*.8,Math.sin(a)*h*.8);ctx.stroke();}ctx.restore();}
-    else if(n==="Пульс из центра"){ctx.strokeStyle="rgba(86,160,255,.25)";for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(w/2,h*.4,(t*75+i*w*.11)%(w*.75),0,Math.PI*2);ctx.stroke();}}
-    else if(["Диагональные полосы","Сетка вниз"].includes(n)){ctx.strokeStyle="rgba(111,174,255,.16)";for(let x=-h;x<w+h;x+=Math.max(28,w*.045)){ctx.beginPath();if(n==="Сетка вниз"){ctx.moveTo(x,0);ctx.lineTo(x,h);}else{ctx.moveTo(x+t*35,0);ctx.lineTo(x-h+t*35,h);}ctx.stroke();}}
-    else {const glow=ctx.createRadialGradient(w/2,h*.36,0,w/2,h*.36,w*.8);glow.addColorStop(0,"rgba(35,110,210,.32)");glow.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);if(["Аврора-поток","Волновой перелив"].includes(n)){for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(0,h*(.2+i*.13));for(let x=0;x<=w;x+=w/24)ctx.lineTo(x,h*(.2+i*.13)+Math.sin(x/w*5+t+i)*h*.035);ctx.strokeStyle="rgba(70,160,230,.16)";ctx.lineWidth=h*.03;ctx.stroke();}}}
+    const g=ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,"#080b12");g.addColorStop(.52,"#111827");g.addColorStop(1,"#05070c");
+    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    const glow=ctx.createRadialGradient(w*.5,h*.43,0,w*.5,h*.43,w*.62);
+    glow.addColorStop(0,"rgba(255,255,255,.075)");glow.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
   }
   function paint(time){
     const w=canvas.width,h=canvas.height,progress=Math.max(0,Math.min(1,time/Math.max(audio.duration||1,1)));
@@ -180,80 +178,64 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     const bgList=backgroundNames.filter(name=>name!==plan.background);
     const bgName=active?(active.index===0?plan.background:bgList[(active.index-1)%Math.max(1,bgList.length)]):plan.background;
     paintBackground(w,h,time,bgName);
-    const segmentFade=active?Math.min(1,local/.16,(1-local)/.16):1;
+    const segmentFade=active?Math.min(1,local/.12,(1-local)/.12):1;
     ctx.fillStyle="rgba(255,255,255,"+(1-Math.max(0,segmentFade))*.16+")";ctx.fillRect(0,0,w,h);
     ctx.fillStyle="#a9d0ff";ctx.font="700 "+Math.round(w*.018)+"px Montserrat, sans-serif";ctx.textAlign="center";ctx.fillText((project.script.title||project.title).toLocaleUpperCase("ru-RU"),w/2,h*.09);
     if(iconImage){const iw=w*.13,ih=iw*(iconImage.height/iconImage.width||1);ctx.drawImage(iconImage,(w-iw)/2,h*.24,iw,ih);}
 
-    const panelW=w*.78,panelH=h*.19,px=(w-panelW)/2,py=h*.4;
-    ctx.save();ctx.fillStyle="rgba(5,13,27,.76)";ctx.strokeStyle="rgba(132,185,255,.46)";ctx.lineWidth=Math.max(1,w*.0015);ctx.beginPath();ctx.roundRect(px,py,panelW,panelH,w*.025);ctx.fill();ctx.stroke();
-    ctx.fillStyle="#a9d0ff";ctx.textAlign="left";ctx.font="800 "+Math.round(w*.017)+"px Montserrat, sans-serif";ctx.fillText(plan.infographic.toUpperCase(),px+panelW*.06,py+panelH*.23);
-    const facts=(project.script.segments||[]).slice(0,3).map((seg,i)=>seg.text.split(/[.!?]/)[0].slice(0,42).toLocaleUpperCase("ru-RU"));
-    const kind=plan.infographic,centerX=px+panelW*.5,centerY=py+panelH*.64;
-    if(["Кольцо прогресса","Круговая доля","Рейтинг","Спидометр"].includes(kind)){
-      const radius=panelH*.25,progress=.62+.18*Math.sin(time*.7);
-      ctx.beginPath();ctx.arc(centerX,centerY,radius,0,Math.PI*2);ctx.strokeStyle="rgba(255,255,255,.14)";ctx.lineWidth=Math.max(5,w*.012);ctx.stroke();
-      ctx.beginPath();ctx.arc(centerX,centerY,radius,-Math.PI/2,-Math.PI/2+Math.PI*2*progress);ctx.strokeStyle="#68adff";ctx.lineWidth=Math.max(5,w*.012);ctx.lineCap="round";ctx.stroke();
-      ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="800 "+Math.round(w*.032)+"px Montserrat, sans-serif";ctx.fillText(Math.round(progress*100)+"%",centerX,centerY+radius*.22);
-      ctx.font="600 "+Math.round(w*.014)+"px Montserrat, sans-serif";ctx.fillStyle="#b7d8ff";ctx.fillText(facts[0]||"Ключевой показатель",centerX,py+panelH*.92);
-    }else if(["Столбцы роста","Линия тренда","Рост %","Горизонтальные полосы","Одометр"].includes(kind)){
-      const values=[.36,.62,.48,.86,.72],baseY=py+panelH*.86,barW=panelW*.09,gap=panelW*.055;
-      if(kind==="Линия тренда"){ctx.beginPath();values.forEach((v,i)=>{const xx=px+panelW*.13+i*(barW+gap),yy=baseY-v*panelH*.54;if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);});ctx.strokeStyle="#79b8ff";ctx.lineWidth=Math.max(3,w*.006);ctx.stroke();}
-      values.forEach((v,i)=>{const xx=px+panelW*.13+i*(barW+gap),hh=v*panelH*.54;ctx.fillStyle="rgba(95,164,255,"+(.42+i*.1)+")";ctx.fillRect(xx,baseY-hh,barW,hh);});
-      ctx.fillStyle="#fff";ctx.textAlign="left";ctx.font="600 "+Math.round(w*.013)+"px Montserrat, sans-serif";ctx.fillText(facts[0]||"Динамика показателя",px+panelW*.7,py+panelH*.66,panelW*.25);
-    }else if(["Шаги","Дорожная карта","Чек-лист","Пункты","Статус этапов"].includes(kind)){
-      facts.forEach((fact,i)=>{const yy=py+panelH*(.43+i*.2),xx=px+panelW*.1;ctx.beginPath();ctx.arc(xx,yy-3,w*.012,0,Math.PI*2);ctx.fillStyle=i===0?"#8bc2ff":"rgba(139,194,255,.5)";ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="left";ctx.font="600 "+Math.round(w*.015)+"px Montserrat, sans-serif";ctx.fillText(fact,xx+w*.035,yy,panelW*.78);if(i<2){ctx.strokeStyle="rgba(139,194,255,.3)";ctx.beginPath();ctx.moveTo(xx,yy+panelH*.07);ctx.lineTo(xx,yy+panelH*.15);ctx.stroke();}});
-    }else if(["VS сравнение","До / После","Сплит"].includes(kind)){
-      const gap=panelW*.06,cw=panelW*.38,ch=panelH*.48,yy=py+panelH*.4;
-      [[px+panelW*.07,"ДО",facts[0]||"Исходная точка"],[px+panelW*.55,"ПОСЛЕ",facts[1]||"Новый результат"]].forEach(([xx,label,copy],i)=>{ctx.fillStyle=i?"rgba(65,145,235,.34)":"rgba(255,255,255,.08)";ctx.beginPath();ctx.roundRect(xx,yy,cw,ch,w*.012);ctx.fill();ctx.fillStyle="#8fc2ff";ctx.font="800 "+Math.round(w*.015)+"px Montserrat, sans-serif";ctx.fillText(label,xx+w*.018,yy+ch*.3);ctx.fillStyle="#fff";ctx.font="600 "+Math.round(w*.014)+"px Montserrat, sans-serif";ctx.fillText(copy,xx+w*.018,yy+ch*.7,cw-w*.035);});
-    }else if(kind==="Плеер"){
-      ctx.fillStyle="#fff";ctx.font="600 "+Math.round(w*.015)+"px Montserrat, sans-serif";ctx.fillText(facts[0]||"Аудиодорожка",px+panelW*.08,py+panelH*.5);
-      for(let i=0;i<32;i++){const xx=px+panelW*(.08+i*.026),hh=(.08+Math.abs(Math.sin(i*.7+time*2))*.2)*panelH;ctx.fillStyle="rgba(105,175,255,.8)";ctx.fillRect(xx,py+panelH*.8-hh/2,w*.008,hh);}
-    }else{
-      facts.forEach((fact,i)=>{const yy=py+panelH*(.45+i*.2);ctx.fillStyle="#69adff";ctx.beginPath();ctx.arc(px+panelW*.09,yy-4,w*.009,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="600 "+Math.round(w*.015)+"px Montserrat, sans-serif";ctx.textAlign="left";ctx.fillText(fact,px+panelW*.14,yy,panelW*.78);});
-    }
-    ctx.restore();
     const words=active?.words||[];
-    const pairCount=Math.max(1,Math.ceil(words.length/2));
-    const pairIndex=Math.min(Math.max(0,words.length-1),Math.floor(local*pairCount)*2);
-    const shown=words.slice(pairIndex,pairIndex+2).map(word=>word.toLocaleUpperCase("ru-RU"));
-    const stopWords=new Set(["ЭТО","ЭТОТ","ЭТА","ЭТИ","ИЛИ","ДЛЯ","ЧТО","КАК","ПРИ","НАД","ПОД","ЕГО","ЕЕ","ЕЁ","ОНИ","ОНА","ОНО","МЫ","ВЫ","ТАК","УЖЕ","ЕЩЕ","ЕЩЁ","БЫТЬ","БЫЛ","БЫЛА","БЫЛИ","БУДЕТ","МОЖЕТ","МОЖНО","КОГДА","ГДЕ","ПОТОМ","ТАКЖЕ","ОЧЕНЬ","БОЛЕЕ","МЕНЕЕ","СРЕДИ","ЧЕРЕЗ","ПОСЛЕ","ПЕРЕД","ЕСЛИ","ПОТОМУ","ЧТОБЫ","КОТОРЫЙ","КОТОРАЯ","КОТОРЫЕ","ВСЕГО","ПОЧТИ"]);
-    const isKeyword=word=>{const clean=word.toLocaleUpperCase("ru-RU").replace(/[^\\p{L}\\p{N}-]/gu,"");return (clean.length>=6&&!stopWords.has(clean))||/\\d/.test(clean);};
-    const layoutIndex=((active?.index||0)*7+3)%9;
-    const grids=[
-      [.5,.2],[.5,.5],[.5,.8],[.22,.3],[.78,.3],[.22,.68],[.78,.68],[.5,.34],[.5,.66]
-    ];
-    const target=grids[layoutIndex],layoutX=w*target[0],layoutY=h*target[1];
-    const fade=Math.min(1,local/.12,(1-local)/.12),enter=Math.max(0,Math.min(1,local/.14));
-    const font=Math.round(w*(project.format==="horizontal"?.064:.078));
-    ctx.save();ctx.font="900 "+font+"px Montserrat, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-    const space=font*.55,measured=shown.map(word=>({word,keyword:isKeyword(word)}));
-    let fittedFont=font;
-    const measure=()=>measured.reduce((sum,item)=>sum+ctx.measureText(item.word).width,0)+Math.max(0,measured.length-1)*space;
-    let totalWidth=measure();
-    while(totalWidth>w*.88&&fittedFont>w*.035){fittedFont*=.92;ctx.font="900 "+Math.round(fittedFont)+"px Montserrat, sans-serif";totalWidth=measure();}
-    const lineY=layoutY+(1-enter)*font*.28,alpha=Math.max(0,fade);
-    let x=layoutX-totalWidth/2;
-    measured.forEach(item=>{
-      const tw=ctx.measureText(item.word).width,center=x+tw/2;
-      ctx.save();ctx.globalAlpha=alpha;
-      if(item.keyword){
-        const style=plan.accent||"Градиентный текст";
-        ctx.shadowColor="#4d9dff";
-        if(["Неоновое свечение","Лучи со свечением","Линия со свечением"].includes(style))ctx.shadowBlur=fittedFont*.7;
-        if(style==="Маркер сбоку"){ctx.fillStyle="rgba(75,156,255,.92)";ctx.fillRect(x-fittedFont*.16,lineY-fittedFont*.52,fittedFont*.09,fittedFont*1.04);}
-        if(style==="Кольцо"){ctx.strokeStyle="rgba(115,180,255,.95)";ctx.lineWidth=Math.max(3,fittedFont*.055);ctx.beginPath();ctx.arc(center,lineY,fittedFont*.82,0,Math.PI*2);ctx.stroke();}
-        if(["Классические лучи","Лучи со свечением","Вращающиеся лучи"].includes(style)){ctx.save();ctx.translate(center,lineY);ctx.rotate(style==="Вращающиеся лучи"?time*.9:0);ctx.strokeStyle="rgba(125,185,255,.8)";ctx.lineWidth=Math.max(2,fittedFont*.035);for(let ray=0;ray<12;ray++){const angle=ray*Math.PI/6;ctx.beginPath();ctx.moveTo(Math.cos(angle)*(tw*.58+fittedFont*.16),Math.sin(angle)*(fittedFont*.58));ctx.lineTo(Math.cos(angle)*(tw*.58+fittedFont*.48),Math.sin(angle)*(fittedFont*1.1));ctx.stroke();}ctx.restore();}
-        if(style==="Заливка цветом"||style==="Объёмный Pop"){ctx.fillStyle="rgba(65,139,235,.92)";ctx.beginPath();ctx.roundRect(x-fittedFont*.12,lineY-fittedFont*.58,tw+fittedFont*.24,fittedFont*1.16,fittedFont*.2);ctx.fill();}
-        if(style==="Линия со свечением"){ctx.fillStyle="#6caeff";ctx.fillRect(x,lineY+fittedFont*.62,tw,fittedFont*.05);}
-        if(style==="Градиентный текст"||style==="Неоновое свечение"){const grad=ctx.createLinearGradient(x,lineY,x+tw,lineY);grad.addColorStop(0,"#fff");grad.addColorStop(.5,"#9ccaff");grad.addColorStop(1,"#fff");ctx.fillStyle=grad;}else if(style!=="Заливка цветом"&&style!=="Объёмный Pop")ctx.fillStyle="#fff";
-        if(style==="Мягкие скобки"){ctx.fillStyle="#8fc2ff";ctx.fillText("‹ "+item.word+" ›",center,lineY);}else{ctx.lineWidth=fittedFont*.14;ctx.strokeStyle="rgba(0,0,0,.86)";ctx.strokeText(item.word,center,lineY);ctx.fillText(item.word,center,lineY);}
-        if(style==="Объёмный Pop"){ctx.fillStyle="rgba(255,255,255,.55)";ctx.fillText(item.word,center-fittedFont*.035,lineY-fittedFont*.04);}
-      }else{ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=fittedFont*.18;ctx.fillText(item.word,center,lineY);}
-      ctx.restore();x+=tw+space;
-    });
+    
+    const wordIndex=Math.min(Math.max(0,words.length-1),Math.floor(local*Math.max(1,words.length)));
+    const rawWord=(words[wordIndex]||"").toLocaleUpperCase("ru-RU");
+    const word=rawWord.trim();
+    const clean=word.replace(/[^\\p{L}\\p{N}-]/gu,"");
+    const stopWords=new Set(["ЭТО","ЭТОТ","ЭТА","ЭТИ","ИЛИ","ДЛЯ","ЧТО","КАК","ПРИ","НАД","ПОД","ЕГО","ЕЁ","ОНИ","ОНА","МЫ","ВЫ","ТАК","УЖЕ","ЕЩЁ","БЫТЬ","БЫЛ","БЫЛА","БЫЛИ","БУДЕТ","МОЖЕТ","МОЖНО","КОГДА","ГДЕ","ПОСЛЕ","ПЕРЕД","ЕСЛИ","ЧТОБЫ"]);
+    const isKeyword=(clean.length>=6&&!stopWords.has(clean))||/\\d/.test(clean);
+    const preset=(active?.index||0)%8+1;
+    const elapsed=(local* Math.max(1,words.length))%1;
+    const enter=Math.min(1,elapsed/.28),leave=Math.min(1,(1-elapsed)/.22);
+    const alpha=Math.max(0,Math.min(1,enter,leave));
+    const baseFont=Math.round(w*(project.format==="horizontal"?.095:.12));
+    ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font="900 "+baseFont+"px Montserrat, sans-serif";
+    let fitted=baseFont;
+    while(ctx.measureText(word).width>w*.88&&fitted>w*.045){fitted=Math.round(fitted*.94);ctx.font="900 "+fitted+"px Montserrat, sans-serif";}
+    const cx=w*.5,cy=h*(.49+Math.sin((active?.index||0)*1.7)*.12);
+    let offsetY=0,scale=1,blur=0,rotate=0;
+    if(preset===1)offsetY=(1-enter)*fitted*.65;
+    if(preset===2)scale=.45+.55*enter;
+    if(preset===3){scale=1.08-.08*enter;blur=(1-enter)*12;}
+    if(preset===4)rotate=(1-enter)*Math.PI*.48;
+    if(preset===5)offsetY=-(1-enter)*fitted*.8;
+    if(preset===6)rotate=(1-enter)*Math.PI*.48;
+    if(preset===7){scale=1.35-.35*enter;blur=(1-enter)*6;}
+    if(preset===8){offsetY=-(1-enter)*fitted;scaleY=1.35-.35*enter;}
+    ctx.globalAlpha=alpha;
+    ctx.translate(cx,cy+offsetY);ctx.rotate(rotate);ctx.scale(scale,typeof scaleY==="number"?scaleY:scale);
+    if(blur)ctx.filter="blur("+blur+"px)";
+    if(isKeyword){
+      const style=plan.accent||"Градиентный текст";
+      ctx.shadowColor="#ffffff";ctx.shadowBlur=fitted*.34;
+      if(["Маркер сбоку","Заливка цветом","Объёмный Pop"].includes(style)){
+        ctx.fillStyle="rgba(255,255,255,.18)";
+        const tw=ctx.measureText(word).width;
+        ctx.beginPath();ctx.roundRect(-tw*.58,-fitted*.62,tw*1.16,fitted*1.24,fitted*.2);ctx.fill();
+      }
+      if(["Классические лучи","Лучи со свечением","Вращающиеся лучи","Кольцо"].includes(style)){
+        ctx.save();ctx.rotate(style==="Вращающиеся лучи"?time*.8:0);
+        ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=Math.max(2,fitted*.025);
+        if(style==="Кольцо"){ctx.beginPath();ctx.arc(0,0,fitted*.88,0,Math.PI*2);ctx.stroke();}
+        else for(let r=0;r<12;r++){const a=r*Math.PI/6;ctx.beginPath();ctx.moveTo(Math.cos(a)*fitted*.72,Math.sin(a)*fitted*.72);ctx.lineTo(Math.cos(a)*fitted*1.02,Math.sin(a)*fitted*1.02);ctx.stroke();}
+        ctx.restore();
+      }
+      if(style==="Линия со свечением"){const tw=ctx.measureText(word).width;ctx.fillStyle="#fff";ctx.fillRect(-tw/2,fitted*.64,tw,fitted*.045);}
+      ctx.fillStyle=style==="Градиентный текст"||style==="Неоновое свечение"?"#ffffff":"#ffffff";
+    }else{
+      ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=fitted*.18;ctx.fillStyle="#fff";
+    }
+    ctx.lineWidth=fitted*.12;ctx.strokeStyle="rgba(0,0,0,.8)";ctx.strokeText(word,0,0);ctx.fillText(word,0,0);
     ctx.restore();
-    ctx.fillStyle="rgba(255,255,255,.55)";ctx.font="600 "+Math.round(w*.014)+"px Montserrat, sans-serif";ctx.fillText("CLIPVI · "+bgName,w/2,h*.94);
+
   }
   function frame(){paint(audio.currentTime||0);if(!audio.paused&&!audio.ended)renderFrame=requestAnimationFrame(frame);}
   audio.addEventListener("loadedmetadata",()=>paint(0),{once:true});
