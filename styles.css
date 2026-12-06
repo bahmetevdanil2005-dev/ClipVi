@@ -833,3 +833,23 @@ video.media-library-preview{object-fit:contain}
 /* Infographics panel follows the same clean presentation as Library > Backgrounds */
 .library-infographic-panel{width:100%;margin-top:8px;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important}
 .infographic-reference-frame{display:block;width:100%;height:6500px;border:0;background:#000!important;color-scheme:dark}
+
+/* AI video creation and in-browser editing */
+.topic-field{height:auto;min-height:88px;padding:12px 14px;resize:vertical;line-height:1.5}
+.duration-field{margin:0 0 4px;appearance:auto}
+.primary-button:disabled{opacity:.55;cursor:wait;transform:none}
+.editor-view{padding-bottom:110px}
+.editor-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.editor-preview,.editor-script{padding:18px;min-width:0}
+.video-canvas{display:block;width:min(100%,420px);max-height:72vh;aspect-ratio:9/16;object-fit:contain;margin:0 auto;border-radius:16px;background:#050914}
+.editor-controls{display:flex;gap:10px;margin-top:15px}
+.editor-play{margin:0;justify-content:center;gap:12px}
+.editor-export{flex:1;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-weight:700}
+.editor-status{font-size:11px;color:var(--muted);text-align:center;margin:12px 0 0}
+.editor-script h2{margin:0 0 14px;font-size:18px}
+.editor-segments{display:grid;gap:8px;max-height:54vh;overflow:auto}
+.editor-segment{display:flex;gap:12px;padding:11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035)}
+.editor-segment span{color:var(--muted);font-size:10px;padding-top:3px}
+.editor-segment p{font-size:12px;line-height:1.55;margin:0}
+.editor-audio{width:100%;margin-top:16px}
+@media(max-width:760px){.editor-layout{grid-template-columns:1fr}.video-canvas{max-height:60vh}.editor-segments{max-height:none}}
