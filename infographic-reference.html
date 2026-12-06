@@ -328,7 +328,7 @@ const fn=[['Показы',10000,100],['Клики',4200,72],['Заявки',1300
 const stars=[0,1,2,3,4].map(i=>`<span class="a" style="--d:${i*110}">${star}</span>`).join('');
 
 const T=[
-["До / После",150,C('row',`<div class="p a"><small>До</small><b>12 000 ₽</b><i>в месяц</i></div><div class="arw a" style="--d:250">→</div><div class="p hi a" style="--d:450"><small>После</small><b class="n" data-from="12000" data-to="84000" data-suf=" ₽" data-delay="900">12 000 ₽</b><i>в месяц</i></div>`)],
+["До / После",150,C('row',`<div class="p a"><small>До</small><b>12 000 ₽</b><i>в месяц</i></div><div class="arw a" style="--d:250">→</div><div class="p hi"><small>После</small><b class="n" data-from="12000" data-to="84000" data-suf=" ₽">12 000 ₽</b><i>в месяц</i></div>`)],
 ["Счётчик",200,C('mid',`<small class="a">Клиентов за год</small><b class="n big a" data-to="12480" style="--d:100">0</b><div class="trk"><u class="gx" style="--d:300"></u></div>`)],
 ["Кольцо прогресса",280,C('',`<div class="ring"><svg viewBox="0 0 120 120"><circle class="t" cx="60" cy="60" r="50"/><circle class="v dr" pathLength="1" style="--o:.22" cx="60" cy="60" r="50"/></svg><b class="n" data-to="78" data-suf="%" data-dur="1300">0%</b></div>`)],
 ["Столбцы роста",35,C('',`<small class="a" style="margin-bottom:10px">Выручка по месяцам</small><div class="bars">${bars}</div>`)],
