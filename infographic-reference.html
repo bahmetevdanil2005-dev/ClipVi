@@ -572,6 +572,11 @@ function count(s){s.querySelectorAll('.n').forEach(e=>{
 function play(c,html){const s=c.querySelector('.stage');s.innerHTML=ic(html);count(s);typer(s)}
 
 const g=document.getElementById('grid');
+// Shared source for the video renderer: export the exact library templates and styles.
+window.clipviInfographicLibrary={
+ templates:T.map(([name,h,html])=>({name,h,html:ic(html)})),
+ css:[...document.querySelectorAll("style")].map(node=>node.textContent).join("\n")
+};
 const cards=T.map(([name,h,html],i)=>{
   const c=document.createElement('div');c.className='card';c.style.setProperty('--h',h);
   c.innerHTML=`<div class="stage"></div><span class="name">${String(i+1).padStart(2,'0')} ${name}</span>`;
