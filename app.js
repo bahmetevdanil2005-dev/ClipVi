@@ -382,7 +382,7 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     // Анимированная SVG-пиктограмма из набора Material Design Icons.
     const visualIntro=Math.min(1,local/.2),visualOutro=Math.min(1,(1-local)/.18);
     const visualAlpha=Math.max(0,Math.min(1,visualIntro,visualOutro));
-    if(visualAlpha>.01&&currentVisual?.image){
+    if(!visualIsInfographic&&visualAlpha>.01&&currentVisual?.image){
       const iconSize=Math.min(w*.31,h*.34),pulse=1+.045*Math.sin(time*5);
       ctx.save();ctx.globalAlpha=visualAlpha;ctx.translate(visualCenterX,visualCenterY);
       ctx.rotate(Math.sin(time*1.6)*.055);
