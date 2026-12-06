@@ -853,3 +853,7 @@ video.media-library-preview{object-fit:contain}
 .editor-segment p{font-size:12px;line-height:1.55;margin:0}
 .editor-audio{width:100%;margin-top:16px}
 @media(max-width:760px){.editor-layout{grid-template-columns:1fr}.video-canvas{max-height:60vh}.editor-segments{max-height:none}}
+
+/* Library assets selected for each generated video */
+.editor-library-assets{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+.editor-asset-chip{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid rgba(135,184,255,.2);border-radius:999px;background:rgba(38,91,150,.13);color:rgba(225,239,255,.82);font-size:10px;line-height:1.35}
