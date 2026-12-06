@@ -215,7 +215,8 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     }
     item.image=iconImages.get(name);return item;
   }
-  boundaries.forEach(visualForSegment);
+  // Чередуем настоящие SVG-иконки и UI-инфографику из набора библиотеки: один визуальный блок на фразу.
+  boundaries.forEach(segment=>{if(segment.index%2===0)visualForSegment(segment);});
   function paintBackground(w,h,time,backgroundName){
     const idx=Math.max(0,backgroundNames.indexOf(backgroundName));
     const t=time;
@@ -311,7 +312,7 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     // Один визуальный объект на фразу. Он закреплён в своей зоне;
     // субтитр занимает только свободную часть кадра.
     const currentVisual=visualAssignments.get(active?.index)||visualForSegment(active);
-    const visualIsInfographic=false;
+    const visualIsInfographic=Boolean(active&&active.index%2===1);
     const visualSide=(active?.index||0)%2===0?"left":"right";
     const visualCenterX=visualSide==="left"?w*.245:w*.755;
     const textCenterX=visualSide==="left"?w*.70:w*.30;
@@ -340,9 +341,43 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
       const tw=ctx.measureText(word).width;ctx.fillStyle="rgba(255,255,255,.18)";
       ctx.beginPath();ctx.roundRect(-tw*.58,-fittedWord*.62,tw*1.16,fittedWord*1.24,fittedWord*.2);ctx.fill();
     }
-    ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.fillStyle="#fff";
+    ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.fillStyle="#111827";
     ctx.fillText(word,0,0,textMaxWidth);
     ctx.restore();
+
+    // UI-инфографика: самостоятельная карточка из коллекции ClipVi.
+    if(visualIsInfographic){
+      const infoAlpha=Math.max(0,Math.min(1,Math.min(local/.18,(1-local)/.16)));
+      if(infoAlpha>.01){
+        const cardW=Math.min(w*.38,h*.38),cardH=Math.min(h*.29,w*.62);
+        const cx=visualCenterX,cy=visualCenterY;
+        const x=cx-cardW/2,y=cy-cardH/2;
+        const accent="#2563eb",muted="#64748b",ink="#172033";
+        const title=(plan.infographic||"Инфографика").toLocaleUpperCase("ru-RU");
+        const phrase=(active?.text||"").replace(/[.!?].*$/,"").trim();
+        ctx.save();ctx.globalAlpha=infoAlpha;ctx.translate(cx,cy);
+        const pop=.88+.12*Math.min(1,local/.2);ctx.scale(pop,pop);
+        ctx.translate(-cx,-cy);
+        ctx.shadowColor="rgba(15,23,42,.16)";ctx.shadowBlur=w*.018;ctx.shadowOffsetY=h*.008;
+        ctx.fillStyle="rgba(255,255,255,.94)";ctx.beginPath();ctx.roundRect(x,y,cardW,cardH,cardW*.055);ctx.fill();
+        ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+        ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(x+cardW*.07,y+cardH*.12,cardW*.13,cardH*.055,cardH*.025);ctx.fill();
+        ctx.fillStyle=muted;ctx.font="700 "+Math.max(12,cardW*.035)+"px Montserrat,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
+        ctx.fillText(title.slice(0,25),x+cardW*.07,y+cardH*.27,cardW*.86);
+        ctx.fillStyle=ink;ctx.font="800 "+Math.max(15,cardW*.052)+"px Montserrat,sans-serif";
+        ctx.fillText((phrase||"Ключевая мысль").slice(0,34),x+cardW*.07,y+cardH*.43,cardW*.86);
+        const labels=["01","02","03"],vals=[.84,.62,.94];
+        const barY=y+cardH*.62,barGap=cardH*.105;
+        labels.forEach((label,index)=>{
+          const yy=barY+index*barGap;
+          ctx.fillStyle=muted;ctx.font="700 "+Math.max(10,cardW*.028)+"px Montserrat,sans-serif";ctx.fillText(label,x+cardW*.07,yy);
+          ctx.fillStyle="#e5edf8";ctx.beginPath();ctx.roundRect(x+cardW*.22,yy-cardH*.025,cardW*.68,cardH*.05,cardH*.025);ctx.fill();
+          ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(x+cardW*.22,yy-cardH*.025,cardW*.68*vals[(index+(active.index%3))%3],cardH*.05,cardH*.025);ctx.fill();
+        });
+        ctx.fillStyle=accent;ctx.beginPath();ctx.arc(x+cardW*.88,y+cardH*.13,cardW*.025,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+      }
+    }
 
     // Анимированная SVG-пиктограмма из набора Material Design Icons.
     const visualIntro=Math.min(1,local/.2),visualOutro=Math.min(1,(1-local)/.18);
