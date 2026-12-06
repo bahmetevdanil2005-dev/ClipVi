@@ -217,9 +217,9 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     const titleNode=stage.querySelector(".c b");
     if(titleNode&&phrase&&titleNode.textContent.length<24)titleNode.textContent=phrase.slice(0,28);
     const css=[...doc.querySelectorAll("style")].map(x=>x.textContent).join("\n");
-    const markup=stage.outerHTML.replace(/&/g,"&amp;").replace(/#/g,"%23");
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+css+'</style>'+markup+'</div></foreignObject></svg>';
-    const img=new Image();img.onload=()=>{infographicImages.set(key,img);paint(audio.currentTime||0);};img.onerror=()=>{};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    const markup=stage.outerHTML;
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="640" height="400"><foreignObject x="0" y="0" width="640" height="400"><xhtml:div style="width:640px;height:400px;overflow:hidden;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)"><xhtml:style>'+css+'</xhtml:style>'+markup+'</xhtml:div></foreignObject></svg>';
+    const img=new Image();img.onload=()=>{infographicImages.set(key,img);paint(audio.currentTime||0);};img.onerror=()=>{infographicImages.delete(key);console.warn("ClipVi: не удалось отобразить шаблон инфографики",selected.name);};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
     infographicImages.set(key,img);return img;
   }
   const visualRules=[
