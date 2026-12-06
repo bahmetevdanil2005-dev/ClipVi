@@ -882,3 +882,8 @@ iconify-icon:not(:defined)::before{
   display:inline-block;
   font:700 1em/1 Montserrat,sans-serif;
 }
+
+/* Final resilient island layout: keep it above page content and independent of entrance animation. */
+nav.island.glass{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important;top:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;width:max-content!important;height:auto!important;max-width:calc(100vw - 24px)!important;min-height:58px!important;padding:6px!important;margin:0!important;opacity:1!important;visibility:visible!important;transform:translateX(-50%)!important;animation:none!important;z-index:9999!important;pointer-events:auto!important;overflow:visible!important}
+nav.island.glass .nav-item{display:flex!important;visibility:visible!important;opacity:1!important;flex-shrink:0!important}
+nav.island.glass .nav-item i,nav.island.glass .nav-item svg,nav.island.glass .nav-item .clipvi-icon-fallback{display:grid!important;visibility:visible!important;opacity:1!important}
