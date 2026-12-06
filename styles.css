@@ -829,3 +829,7 @@ video.media-library-preview{object-fit:contain}
 
 .library-infographic-panel{width:100%;margin-top:4px;background:#f4f9fe!important;border:1px solid #dceaf6;border-radius:22px;overflow:hidden}
 .infographic-reference-frame{display:block;width:100%;height:6500px;border:0;background:#f4f9fe!important;color-scheme:light}
+
+/* Infographics panel follows the same clean presentation as Library > Backgrounds */
+.library-infographic-panel{width:100%;margin-top:8px;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important}
+.infographic-reference-frame{display:block;width:100%;height:6500px;border:0;background:#000!important;color-scheme:dark}
