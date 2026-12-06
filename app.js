@@ -164,7 +164,7 @@ function openVideoEditor(project){
   const audio=document.createElement("audio");audio.src=project.audioUrl;audio.preload="auto";audio.className="editor-audio";audio.controls=true;
   const plan=project.libraryPlan||{background:"Плавный градиент",icon:"lightbulb",accent:"Градиентный текст",infographic:"Знаете ли вы"};
   const assetSummary=document.createElement("div");assetSummary.className="editor-asset-summary";
-  [["Фон",plan.background],["Иконка",plan.icon],["Анимация",plan.accent],["Инфографика",plan.infographic]].forEach(([label,value])=>{const chip=document.createElement("span");chip.className="editor-asset-chip";chip.textContent=label+": "+value;assetSummary.appendChild(chip);});
+  [["Фон",plan.background],["Анимация",plan.accent],["Инфографика",plan.infographic]].forEach(([label,value])=>{const chip=document.createElement("span");chip.className="editor-asset-chip";chip.textContent=label+": "+value;assetSummary.appendChild(chip);});
   side.append(scriptHead,assetSummary,segmentList,audio);layout.append(preview,side);view.append(heading,title,lead,layout);
   showView("editor");
   setupVideoCanvas(canvas,project,audio,play,exportButton,status);
@@ -180,48 +180,15 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   segments.forEach((s,i)=>{const start=cursor;cursor+=wordCounts[i]/total;boundaries.push({index:i,start,end:cursor,text:s.text,words:s.text.split(/\s+/).filter(Boolean)});});
 
   const plan=project.libraryPlan||{background:"Плавный градиент",icon:"lightbulb",accent:"Градиентный текст",infographic:"Знаете ли вы"};
-  const iconImages=new Map();
-  const visualRules=[
-    {keys:["робот","нейросет","искусственн","алгоритм","компьютер","технолог","цифров"],icon:"robot"},
-    {keys:["космос","планет","звезд","вселен","спутник"],icon:"satellite-variant"},
-    {keys:["лес","растен","природ","эколог","животн","океан","климат"],icon:"leaf"},
-    {keys:["спорт","футбол","баскетбол","теннис","побед","матч"],icon:"trophy"},
-    {keys:["здоров","врач","медицин","сердц","организм"],icon:"heart-pulse"},
-    {keys:["деньг","финанс","эконом","бизнес","рынок","инвестиц","продаж"],icon:"chart-line"},
-    {keys:["закон","государств","политик","президент","выбор"],icon:"bank"},
-    {keys:["истори","древн","войн","цивилизац","эпох"],icon:"book-open-variant"},
-    {keys:["школ","образован","учен","наук","студент"],icon:"school"},
-    {keys:["музык","песн","звук","артист","концерт"],icon:"music"},
-    {keys:["путешеств","страна","город","туризм"],icon:"earth"},
-    {keys:["автомобил","машин","транспорт","дорог"],icon:"car"},
-    {keys:["новост","медиа","журналист","интернет","соцсет"],icon:"newspaper"}
-  ];
-  const fallbackVisuals=["lightbulb","robot","satellite-variant","leaf","trophy","heart-pulse","chart-line","bank","book-open-variant","school","music","earth","car","newspaper","camera","rocket","brain","tree","palette","shield-check"];
-  const visualAssignments=new Map();
+  // Вместо статичных пиктограмм — абстрактные анимированные сцены на Canvas.
+  const visualPalette=["#8be9fd","#a78bfa","#f9a8d4","#86efac","#fcd34d"];
   function visualForSegment(segment){
-    if(!segment)return {name:plan.icon||"lightbulb",image:null};
-    if(visualAssignments.has(segment.index))return visualAssignments.get(segment.index);
-    const value=(segment.text||"").toLocaleLowerCase("ru-RU");
-    const match=visualRules.find(rule=>rule.keys.some(key=>value.includes(key)));
-    const previous=visualAssignments.get(segment.index-1)?.name;
-    let name=match?.icon||plan.icon||fallbackVisuals[segment.index%fallbackVisuals.length];
-    if(name===previous){
-      const start=Math.max(0,fallbackVisuals.indexOf(name));
-      name=fallbackVisuals.slice(start+1).concat(fallbackVisuals.slice(0,start+1)).find(candidate=>candidate!==previous)||"lightbulb";
-    }
-    const assignment={name,image:null};
-    visualAssignments.set(segment.index,assignment);
-    if(!iconImages.has(name)){
-      iconImages.set(name,null);
-      fetch("https://api.iconify.design/mdi/"+encodeURIComponent(name)+".svg?color=%23ffffff")
-        .then(response=>response.ok?response.blob():Promise.reject())
-        .then(blob=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{iconImages.set(name,img);assignment.image=img;URL.revokeObjectURL(url);paint(audio.currentTime||0);};img.src=url;})
-        .catch(()=>{});
-    }
-    assignment.image=iconImages.get(name);
-    return assignment;
+    const text=(segment?.text||"").toLocaleLowerCase("ru-RU");
+    let seed=0;for(let i=0;i<text.length;i++)seed=(seed*31+text.charCodeAt(i))>>>0;
+    return {seed:seed||1};
   }
-  boundaries.forEach(boundary=>visualForSegment(boundary));
+  const visualAssignments=new Map();
+  boundaries.forEach(boundary=>visualAssignments.set(boundary.index,visualForSegment(boundary)));
   function paintBackground(w,h,time,backgroundName){
     const idx=Math.max(0,backgroundNames.indexOf(backgroundName));
     const t=time;
@@ -318,7 +285,7 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     while((ctx.measureText(word).width>w*.78||fitted>safeHeight)&&fitted>w*.035){fitted=Math.round(fitted*.94);ctx.font="900 "+fitted+"px Montserrat, sans-serif";}
     // Один визуальный объект на фразу. Он закреплён в своей зоне;
     // субтитр занимает только свободную часть кадра.
-    const currentVisual=visualForSegment(active);
+    const currentVisual=visualAssignments.get(active?.index)||visualForSegment(active);
     const visualIsInfographic=false;
     const visualSide=(active?.index||0)%2===0?"left":"right";
     const visualCenterX=visualSide==="left"?w*.245:w*.755;
@@ -352,38 +319,48 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     ctx.fillText(word,0,0,textMaxWidth);
     ctx.restore();
 
-    // Render either the relevant library icon OR one infographic, never both.
-    const visualIntro=Math.min(1,local/.22);
+    // Один крупный анимированный абстрактный объект на реплику: без библиотечных пиктограмм.
+    const visualIntro=Math.min(1,local/.2);
     const visualOutro=Math.min(1,(1-local)/.18);
     const visualAlpha=Math.max(0,Math.min(1,visualIntro,visualOutro));
     if(visualAlpha>.01){
+      const seed=currentVisual.seed;
+      const palette=visualPalette;
+      const phase=time*1.35+(seed%97)*.07;
+      const radius=Math.min(w*.16,h*.20);
       ctx.save();
       ctx.globalAlpha=visualAlpha;
-      const visualScale=.72+.28*visualIntro;
       ctx.translate(visualCenterX,visualCenterY);
-      ctx.scale(visualScale,visualScale);
-      if(visualIsInfographic){
-        const cardW=w*.43,cardH=h*.34,cardX=visualCenterX-cardW/2,cardY=visualCenterY-cardH/2;
-        ctx.fillStyle="rgba(8,14,26,.88)";ctx.strokeStyle="rgba(255,255,255,.48)";
-        ctx.lineWidth=Math.max(2,w*.0025);ctx.beginPath();ctx.roundRect(cardX,cardY,cardW,cardH,cardH*.12);ctx.fill();ctx.stroke();
-        ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";
-        ctx.font="900 "+Math.round(w*.034)+"px Montserrat,sans-serif";
-        ctx.fillText(plan.infographic.toLocaleUpperCase("ru-RU"),visualCenterX,cardY+cardH*.25,cardW*.86);
-        const bx=cardX+cardW*.12,by=cardY+cardH*.48,bw=cardW*.76,bh=cardH*.34;
-        ctx.fillStyle="rgba(255,255,255,.12)";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,bh*.18);ctx.fill();
-        ctx.fillStyle="#93c5fd";
-        if(/кольцо|прогресс|доля|рейтинг|спидометр/i.test(plan.infographic)){
-          ctx.lineWidth=Math.max(7,w*.015);ctx.strokeStyle="rgba(255,255,255,.2)";ctx.beginPath();ctx.arc(bx+bw*.24,by+bh*.5,bh*.38,0,Math.PI*2);ctx.stroke();
-          ctx.strokeStyle="#93c5fd";ctx.beginPath();ctx.arc(bx+bw*.24,by+bh*.5,bh*.38,-Math.PI/2,Math.PI*.72);ctx.stroke();
-          ctx.fillStyle="#fff";ctx.font="900 "+Math.round(w*.04)+"px Montserrat,sans-serif";ctx.fillText("75%",bx+bw*.62,by+bh*.5);
-        }else if(/шаги|дорожная карта|этапы|пункты|чек-лист/i.test(plan.infographic)){
-          for(let n=0;n<3;n++){const xx=bx+bw*(.16+n*.34);ctx.beginPath();ctx.arc(xx,by+bh*.5,bh*.22,0,Math.PI*2);ctx.fill();if(n<2)ctx.fillRect(xx+bh*.25,by+bh*.43,bw*.18,bh*.14);}
-        }else{
-          for(let n=0;n<5;n++){const bar=bw*.105,xx=bx+bw*(.08+n*.19),height=bh*(.4+((n*3+active.index)%5)*.12);ctx.fillRect(xx,by+bh-height,bar,height);}
-        }
-      }else if(currentVisual.image){
-        ctx.drawImage(currentVisual.image,-visualSize/2,-visualSize/2,visualSize,visualSize);
+      const pulse=1+.07*Math.sin(phase*1.7);
+      ctx.scale((.72+.28*visualIntro)*pulse,(.72+.28*visualIntro)*pulse);
+      // Вращающиеся орбиты и светящиеся узлы — непрерывная анимация вместо статичной иконки.
+      for(let ring=0;ring<3;ring++){
+        const rr=radius*(.48+ring*.24);
+        ctx.save();ctx.rotate(phase*(ring%2?-.22:.16)+ring*1.1);
+        ctx.beginPath();ctx.ellipse(0,0,rr,rr*(.42+ring*.12),ring*.45,0,Math.PI*2);
+        ctx.strokeStyle=palette[(seed+ring)%palette.length];
+        ctx.globalAlpha=visualAlpha*(.72-ring*.14);
+        ctx.lineWidth=Math.max(3,w*.004);
+        ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=22;
+        ctx.stroke();ctx.restore();
       }
+      const nodes=8+(seed%5);
+      for(let n=0;n<nodes;n++){
+        const angle=phase*.55+n*Math.PI*2/nodes+(seed%31)*.03;
+        const orbit=radius*(.58+(n%3)*.17);
+        const x=Math.cos(angle)*orbit,y=Math.sin(angle)*orbit*.72;
+        const dot=Math.max(5,w*(.006+(n%3)*.002));
+        ctx.beginPath();ctx.arc(x,y,dot*(1+.25*Math.sin(phase+n)),0,Math.PI*2);
+        ctx.fillStyle=palette[(seed+n)%palette.length];
+        ctx.globalAlpha=visualAlpha*(.72+.28*Math.sin(phase*1.4+n)**2);
+        ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=24;ctx.fill();
+      }
+      const core=radius*.27*(1+.12*Math.sin(phase*2));
+      const glow=ctx.createRadialGradient(0,0,core*.1,0,0,core*2.5);
+      glow.addColorStop(0,"rgba(255,255,255,.95)");
+      glow.addColorStop(.28,palette[seed%palette.length]);
+      glow.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.globalAlpha=visualAlpha;ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,core*2.5,0,Math.PI*2);ctx.fill();
       ctx.restore();
     }
   }
