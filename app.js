@@ -215,7 +215,7 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
       iconImages.set(name,null);
       fetch("https://api.iconify.design/mdi/"+encodeURIComponent(name)+".svg?color=%23ffffff")
         .then(response=>response.ok?response.blob():Promise.reject())
-        .then(blob=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{iconImages.set(name,img);URL.revokeObjectURL(url);paint(audio.currentTime||0);};img.src=url;})
+        .then(blob=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{iconImages.set(name,img);assignment.image=img;URL.revokeObjectURL(url);paint(audio.currentTime||0);};img.src=url;})
         .catch(()=>{});
     }
     assignment.image=iconImages.get(name);
