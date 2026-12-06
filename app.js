@@ -180,7 +180,27 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   segments.forEach((s,i)=>{const start=cursor;cursor+=wordCounts[i]/total;boundaries.push({index:i,start,end:cursor,text:s.text,words:s.text.split(/\s+/).filter(Boolean)});});
 
   const plan=project.libraryPlan||{background:"Плавный градиент",icon:"lightbulb",accent:"Градиентный текст",infographic:"Знаете ли вы"};
-  const iconImages=new Map(),visualAssignments=new Map(),infographicImages=new Map();
+  const iconImages=new Map(),visualAssignments=new Map(),infographicImages=new Map(),libraryWordImages=new Map();
+  let subtitleLibraryCss="";
+  function readSubtitleLibraryCss(){
+    const chunks=[];
+    for(const sheet of [...document.styleSheets]){
+      try{for(const rule of [...sheet.cssRules])chunks.push(rule.cssText);}catch{}
+    }
+    subtitleLibraryCss=chunks.filter(rule=>/subtitle-|\\.anim-|\\.accent-card|\\.kw-text|\\.accent-rays|@keyframes/.test(rule)).join("\\n");
+  }
+  readSubtitleLibraryCss();
+  function makeLibraryWordImage(word,preset,accent){
+    const key=[word,preset,accent].join("|");
+    if(libraryWordImages.has(key))return libraryWordImages.get(key);
+    const safeWord=String(word).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+    const activeCss=subtitleLibraryCss.replace(/:hover/g,".active");
+    const markup='<div xmlns="http://www.w3.org/1999/xhtml" style="width:620px;height:180px;display:grid;place-items:center;background:transparent;overflow:visible"><div class="subtitle-demo anim-'+preset+'" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:visible"><article class="accent-card kw-'+accent+' active" style="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center"><span class="kw-text subtitle-word" style="font-family:Montserrat,sans-serif;font-size:88px;font-weight:900;white-space:nowrap">'+safeWord+'</span></article></div></div>';
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="620" height="180"><foreignObject width="620" height="180"><xhtml:div><xhtml:style>'+activeCss+'</xhtml:style>'+markup+'</xhtml:div></foreignObject></svg>';
+    const img=new Image();img.onerror=()=>{libraryWordImages.delete(key);};
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    libraryWordImages.set(key,img);return img;
+  }
   let infographicLibrary=null;
   function loadInfographicLibrary(){
     const frame=document.querySelector(".infographic-reference-frame");
@@ -339,7 +359,10 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     const word=rawWord.trim();
     const clean=word.replace(/[^\\p{L}\\p{N}-]/gu,"");
     const stopWords=new Set(["ЭТО","ЭТОТ","ЭТА","ЭТИ","ИЛИ","ДЛЯ","ЧТО","КАК","ПРИ","НАД","ПОД","ЕГО","ЕЁ","ОНИ","ОНА","МЫ","ВЫ","ТАК","УЖЕ","ЕЩЁ","БЫТЬ","БЫЛ","БЫЛА","БЫЛИ","БУДЕТ","МОЖЕТ","МОЖНО","КОГДА","ГДЕ","ПОСЛЕ","ПЕРЕД","ЕСЛИ","ЧТОБЫ"]);
-    const isKeyword=(clean.length>=6&&!stopWords.has(clean))||/\\d/.test(clean);
+    const hasDigit=/\\d/.test(clean);
+    const originalWord=(words[wordIndex]||"").trim();
+    const isBrandOrName=/^[A-ZА-ЯЁ][A-ZА-ЯЁ0-9-]{1,}$/.test(word)||/^[A-ZА-ЯЁ][a-zа-яё]{2,}$/.test(originalWord)||hasDigit;
+    const isKeyword=(clean.length>=7&&!stopWords.has(clean))||hasDigit||isBrandOrName;
     const preset=(active?.index||0)%8+1;
     const elapsed=(local* Math.max(1,words.length))%1;
     const enter=Math.min(1,elapsed/.28),leave=Math.min(1,(1-elapsed)/.22);
@@ -378,12 +401,17 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     ctx.translate(textCenterX,h*.5+offsetY);ctx.rotate(rotate);ctx.scale(scale,scaleY);
     if(blur)ctx.filter="blur("+blur+"px)";
     const style=plan.accent||"Градиентный текст";
-    if(isKeyword&&["Маркер сбоку","Заливка цветом","Объёмный Pop"].includes(style)){
-      const tw=ctx.measureText(word).width;ctx.fillStyle="rgba(255,255,255,.18)";
-      ctx.beginPath();ctx.roundRect(-tw*.58,-fittedWord*.62,tw*1.16,fittedWord*1.24,fittedWord*.2);ctx.fill();
+    ctx.shadowColor="transparent";ctx.shadowBlur=0;
+    const libraryAccent=isKeyword?((active?.index||0)%11)+1:0;
+    const libraryWord=isKeyword?makeLibraryWordImage(word,preset,libraryAccent):null;
+    if(libraryWord?.complete&&libraryWord.naturalWidth){
+      const wordWidth=Math.min(textMaxWidth,Math.max(fittedWord*.7,ctx.measureText(word).width*1.22));
+      const wordHeight=fittedWord*1.65;
+      ctx.drawImage(libraryWord,-wordWidth/2,-wordHeight/2,wordWidth,wordHeight);
+    }else{
+      ctx.fillStyle="#111827";ctx.fillText(word,0,0,textMaxWidth);
+      if(isKeyword&&libraryWord)libraryWord.onload=()=>paint(audio.currentTime||0);
     }
-    ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.fillStyle="#111827";
-    ctx.fillText(word,0,0,textMaxWidth);
     ctx.restore();
 
     // Показываем исходный шаблон из библиотеки ClipVi без собственной перерисовки.
