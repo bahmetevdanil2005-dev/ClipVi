@@ -1,11 +1,28 @@
 const navItems=[...document.querySelectorAll(".nav-item")];
 const views=[...document.querySelectorAll(".view")];
-if(window.lucide){window.lucide.createIcons({attrs:{"stroke-width":1.8}});}
-window.addEventListener("load",()=>{if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});});
+function ensureNavigationIcons(){
+  const fallback={globe:"◎",folder:"▰",plus:"+",lightbulb:"✦","settings-2":"⚙",smartphone:"▯",monitor:"▭",square:"□","badge-hd":"HD",film:"▤",clapperboard:"▣",library:"▥","folder-check":"✓",image:"▧",captions:"≡","layout-template":"▦",images:"▧",video:"▶",badge:"◇",shapes:"⬡","chart-no-axes-column":"▥",search:"⌕","cloud-upload":"⇧"};
+  document.querySelectorAll("i[data-lucide]").forEach(node=>{
+    if(node.querySelector("svg"))return;
+    const name=node.getAttribute("data-lucide")||"";
+    if(window.lucide&&typeof window.lucide.createIcons==="function")return;
+    node.classList.add("clipvi-icon-fallback");
+    node.textContent=fallback[name]||"◇";
+    node.setAttribute("aria-hidden","true");
+  });
+}
+function refreshClipViIcons(){
+  if(window.lucide&&typeof window.lucide.createIcons==="function")window.lucide.createIcons({attrs:{"stroke-width":1.8}});
+  else ensureNavigationIcons();
+}
+refreshClipViIcons();
+window.addEventListener("load",refreshClipViIcons);
+window.addEventListener("pageshow",refreshClipViIcons);
+window.addEventListener("load",()=>{refreshClipViIcons();});
 function showView(name){
   views.forEach(view=>view.classList.toggle("active",view.id==="view-"+name));
   navItems.forEach(button=>button.classList.toggle("active",button.dataset.view===name));
-  if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});
+  refreshClipViIcons();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 navItems.forEach(button=>button.addEventListener("click",()=>{showView(button.dataset.view);if(button.dataset.view==="projects")renderSavedProjects();}));
@@ -46,7 +63,7 @@ function openProjectDB(){return new Promise((resolve,reject)=>{const request=ind
 async function saveProjectRecord(project){const db=await openProjectDB();const record={...project,id:project.id||"project-"+Date.now(),savedAt:Date.now()};return new Promise((resolve,reject)=>{const tx=db.transaction("projects","readwrite");tx.objectStore("projects").put(record);tx.oncomplete=()=>{db.close();resolve(record);};tx.onerror=()=>{db.close();reject(tx.error);};});}
 async function getSavedProjects(){const db=await openProjectDB();return new Promise((resolve,reject)=>{const request=db.transaction("projects","readonly").objectStore("projects").getAll();request.onsuccess=()=>{db.close();resolve((request.result||[]).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)));};request.onerror=()=>{db.close();reject(request.error);};});}
 async function restoreSavedProject(id){const all=await getSavedProjects();const project=all.find(item=>item.id===id);if(!project)throw new Error("Сохранённый проект не найден");activeVideoProject={...project,audioUrl:URL.createObjectURL(project.audioBlob)};openVideoEditor(activeVideoProject);}
-async function renderSavedProjects(){const pane=document.getElementById("projects-content");if(!pane)return;let host=document.getElementById("clipvi-saved-projects");if(!host){host=document.createElement("div");host.id="clipvi-saved-projects";host.className="clipvi-saved-projects";pane.appendChild(host);}try{const projects=await getSavedProjects();host.innerHTML="";if(!document.getElementById("clipvi-project-card-style")){const style=document.createElement("style");style.id="clipvi-project-card-style";style.textContent=".clipvi-saved-projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:22px}.clipvi-project-card{padding:20px;border-radius:18px}.clipvi-project-card h3{margin:0 0 8px;font-size:18px}.clipvi-project-card p{opacity:.68;font-size:13px;margin:0 0 16px}.clipvi-project-card .primary-button{width:100%}";document.head.appendChild(style);}const empty=pane.querySelector(".projects-empty");if(empty)empty.hidden=projects.length>0;const count=pane.querySelector(".workspace-count");if(count)count.innerHTML='<i data-lucide="folder-check"></i> '+projects.length+' проектов';projects.forEach(project=>{const card=document.createElement("article");card.className="glass clipvi-project-card";const name=document.createElement("h3");name.textContent=project.title||"Без названия";const info=document.createElement("p");info.textContent="Сохранено · "+new Date(project.savedAt||project.createdAt||Date.now()).toLocaleString("ru-RU");const open=document.createElement("button");open.type="button";open.className="primary-button";open.textContent="Открыть проект";open.addEventListener("click",()=>restoreSavedProject(project.id).catch(error=>showError("Не удалось открыть проект",error)));card.append(name,info,open);host.appendChild(card);});if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});}catch(error){showError("Не удалось загрузить сохранённые проекты",error);}}
+async function renderSavedProjects(){const pane=document.getElementById("projects-content");if(!pane)return;let host=document.getElementById("clipvi-saved-projects");if(!host){host=document.createElement("div");host.id="clipvi-saved-projects";host.className="clipvi-saved-projects";pane.appendChild(host);}try{const projects=await getSavedProjects();host.innerHTML="";if(!document.getElementById("clipvi-project-card-style")){const style=document.createElement("style");style.id="clipvi-project-card-style";style.textContent=".clipvi-saved-projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:22px}.clipvi-project-card{padding:20px;border-radius:18px}.clipvi-project-card h3{margin:0 0 8px;font-size:18px}.clipvi-project-card p{opacity:.68;font-size:13px;margin:0 0 16px}.clipvi-project-card .primary-button{width:100%}";document.head.appendChild(style);}const empty=pane.querySelector(".projects-empty");if(empty)empty.hidden=projects.length>0;const count=pane.querySelector(".workspace-count");if(count)count.innerHTML='<i data-lucide="folder-check"></i> '+projects.length+' проектов';projects.forEach(project=>{const card=document.createElement("article");card.className="glass clipvi-project-card";const name=document.createElement("h3");name.textContent=project.title||"Без названия";const info=document.createElement("p");info.textContent="Сохранено · "+new Date(project.savedAt||project.createdAt||Date.now()).toLocaleString("ru-RU");const open=document.createElement("button");open.type="button";open.className="primary-button";open.textContent="Открыть проект";open.addEventListener("click",()=>restoreSavedProject(project.id).catch(error=>showError("Не удалось открыть проект",error)));card.append(name,info,open);host.appendChild(card);});refreshClipViIcons();}catch(error){showError("Не удалось загрузить сохранённые проекты",error);}}
 function pcmToWav(base64,sampleRate=24000){
   const binary=atob(base64),pcm=new Uint8Array(binary.length);
   for(let i=0;i<binary.length;i++)pcm[i]=binary.charCodeAt(i);
@@ -410,7 +427,7 @@ function setProjectsTab(name){
   });
   const switcher=document.querySelector(".projects-switch");
   if(switcher)switcher.dataset.activeTab=name;
-  if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});
+  refreshClipViIcons();
 }
 projectTabs.forEach((tab,index)=>{
   tab.addEventListener("click",()=>setProjectsTab(tab.dataset.projectsTab));
@@ -838,7 +855,7 @@ async function renderMediaLibrary(){
   mediaCount.textContent=files.length+" файлов";
   mediaEmpty.hidden=files.length>0||currentMediaCategory==="Логотипы";
   mediaGrid.hidden=files.length===0||currentMediaCategory==="Логотипы";
-  if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});
+  refreshClipViIcons();
  }catch(error){
   mediaStorageNote.textContent="Не удалось открыть локальное хранилище. Проверьте настройки браузера.";
   toast("Хранилище файлов недоступно");
