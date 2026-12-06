@@ -53,6 +53,29 @@ function pcmToWav(base64,sampleRate=24000){
   new Uint8Array(buffer,44).set(pcm);
   return new Blob([buffer],{type:"audio/wav"});
 }
+
+function buildLibraryAssetPlan(topic,segments){
+ const text=(topic+" "+(segments||[]).map(x=>x.text||"").join(" ")).toLowerCase();
+ const rules=[
+  {k:["искусственн","нейросет","робот","алгоритм","технолог","компьютер","цифров"],i:"robot",b:"Матрица-лава",a:"Вращающиеся лучи",f:"Запрос к AI"},
+  {k:["космос","планет","звезд","вселен","спутник"],i:"satellite-variant",b:"Гиперпрыжок",a:"Кольцо",f:"Кольцо прогресса"},
+  {k:["природ","эколог","климат","лес","растен","животн","океан"],i:"leaf",b:"Аврора-поток",a:"Градиентный текст",f:"Знаете ли вы"},
+  {k:["спорт","футбол","баскетбол","теннис","олимпи"],i:"trophy",b:"Пульс из центра",a:"Объёмный Pop",f:"Счётчик"},
+  {k:["здоров","медицин","врач","сердц","организм"],i:"heart-pulse",b:"Пульс из центра",a:"Кольцо",f:"Кольцо прогресса"},
+  {k:["эконом","финанс","деньг","бизнес","рынок","инвестиц","продаж"],i:"chart-line",b:"Волновая матрица",a:"Линия со свечением",f:"Линия тренда"},
+  {k:["политик","государств","выбор","закон","президент"],i:"bank",b:"Диагональные полосы",a:"Маркер сбоку",f:"VS сравнение"},
+  {k:["истори","войн","древн","цивилизац","прошл","эпох"],i:"book-open-variant",b:"Плавный градиент",a:"Мягкие скобки",f:"Дорожная карта"},
+  {k:["образован","школ","обучен","наук","учен","студент"],i:"school",b:"Сетка вниз",a:"Градиентный текст",f:"Шаги"},
+  {k:["музык","песн","звук","артист","концерт"],i:"music",b:"Волновой перелив",a:"Неоновое свечение",f:"Плеер"},
+  {k:["путешеств","страна","город","туризм","географ"],i:"earth",b:"Аврора-поток",a:"Лучи со свечением",f:"Карусель по дуге"},
+  {k:["автомобил","машин","транспорт","электромобил"],i:"car",b:"Гиперпрыжок",a:"Объёмный Pop",f:"До / После"},
+  {k:["новост","медиа","журналист","интернет","соцсет"],i:"newspaper",b:"Бинарный дождь",a:"Линия со свечением",f:"Уведомление"}
+ ];
+ const hit=rules.find(r=>r.k.some(k=>text.includes(k)))||{i:"lightbulb",b:"Плавный градиент",a:"Градиентный текст",f:"Знаете ли вы"};
+ const icon=(iconItems||[]).find(x=>x.name===hit.i)||{name:"lightbulb",category:"Безопасность и символы"};
+ const infographics=["До / После","Счётчик","Кольцо прогресса","Столбцы роста","Линия тренда","VS сравнение","Чек-лист","Шаги","Отзыв","Рейтинг","Горизонтальные полосы","Рост %","Плашка с именем","Уведомление","Цена со скидкой","Таймер","Знаете ли вы","Круговая доля","Воронка","Лайки","Таймер подробный","Дорожная карта","Пункты","Обозначения","Платёжная карта","Операции","Статус этапов","Спидометр","Поиск в браузере","Запрос к AI","Терминал","Мессенджер","Плеер","Карусель по дуге","Колода","Колесо выбора","Встречные ленты","Шторка","Колесо тарифов","Одометр","Слот-ролики","Колесо даты","Круговая шторка","Диагональная шторка","Жалюзи","Сплит","Барабан","Колесо этапов","Колесо месяцев","Ленты отзывов","Вертикальные ленты","Слот-цифры","Слот-слова","Колесо времени","Колесо услуг","Колесо иконок","Колода отзывов","Колода карт","Колода уведомлений"];
+ return {background:backgroundNames.includes(hit.b)?hit.b:"Плавный градиент",icon:icon.name,iconCategory:icon.category,accent:accentNames.includes(hit.a)?hit.a:"Градиентный текст",infographic:infographics.includes(hit.f)?hit.f:"Знаете ли вы"};
+}
 async function createVideoProject(){
   const title=document.getElementById("video-title").value.trim();
   const prompt=document.getElementById("video-topic").value.trim();
@@ -66,7 +89,7 @@ async function createVideoProject(){
     const scriptData=await scriptResponse.json().catch(()=>({}));
     if(!scriptResponse.ok)throw new Error(scriptData.error||"Не удалось создать сценарий");
     if(!Array.isArray(scriptData.segments)||!scriptData.segments.length)throw new Error("Worker вернул пустой сценарий");
-    const narration=scriptData.segments.map(s=>s.text).join(" ");
+    const narration=scriptData.segments.map(s=>s.text).join(" ");\n    const libraryPlan=buildLibraryAssetPlan(prompt,scriptData.segments);
     button.innerHTML="<span>Создаём озвучку…</span><span>◌</span>";
     const voiceResponse=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:narration,voice:"Kore"})});
     const voiceData=await voiceResponse.json().catch(()=>({}));
@@ -112,7 +135,7 @@ function openVideoEditor(project){
     item.append(number,copy);segmentList.appendChild(item);
   });
   const audio=document.createElement("audio");audio.src=project.audioUrl;audio.preload="auto";audio.className="editor-audio";audio.controls=true;
-  side.append(scriptHead,segmentList,audio);layout.append(preview,side);view.append(heading,title,lead,layout);
+  side.append(scriptHead,assetSummary,segmentList,audio);layout.append(preview,side);view.append(heading,title,lead,layout);
   showView("editor");
   setupVideoCanvas(canvas,project,audio,play,exportButton,status);
 }
@@ -125,26 +148,36 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   const total=wordCounts.reduce((a,b)=>a+b,0);
   let boundaries=[],cursor=0;
   segments.forEach((s,i)=>{const start=cursor;cursor+=wordCounts[i]/total;boundaries.push({start,end:cursor,text:s.text,words:s.text.split(/\s+/)});});
+
+  const plan=project.libraryPlan||{background:"Плавный градиент",icon:"lightbulb",accent:"Градиентный текст",infographic:"Знаете ли вы"};
+  let iconImage=null;
+  fetch("https://api.iconify.design/mdi/"+encodeURIComponent(plan.icon)+".svg?color=%23ffffff").then(r=>r.ok?r.blob():Promise.reject()).then(blob=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{iconImage=img;URL.revokeObjectURL(url);paint(audio.currentTime||0);};img.src=url;}).catch(()=>{});
+  function paintBackground(w,h,time){
+    const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"#050914");g.addColorStop(.5,"#102d50");g.addColorStop(1,"#02050c");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    const n=plan.background,t=time;
+    if(["Матрица-лава","Точечная лава","Волновая матрица"].includes(n)){for(let y=0;y<28;y++)for(let x=0;x<18;x++){const q=Math.sin(x*.48+y*.31+t)+Math.cos(x*.26-y*.43-t*.7);ctx.fillStyle="rgba(66,153,225,"+(.08+Math.max(0,q)*.12)+")";ctx.beginPath();ctx.arc((x+.5)*w/18,(y+.5)*h/28,w*.004*(1+Math.max(0,q)),0,Math.PI*2);ctx.fill();}}
+    else if(["Бинарный дождь","Линейный дождь"].includes(n)){ctx.font=Math.max(12,w*.018)+"px monospace";ctx.fillStyle="rgba(115,190,255,.25)";for(let x=0;x<w;x+=34){const y=(x*83+t*95)%(h+200)-100;for(let j=0;j<7;j++)ctx.fillText((x+j+Math.floor(t*4))%2?"1":"0",x,y+j*24);}}
+    else if(["Лучи из центра","Гиперпрыжок"].includes(n)){ctx.save();ctx.translate(w/2,h*.42);ctx.strokeStyle="rgba(106,174,255,.2)";for(let i=0;i<48;i++){const a=i*Math.PI/24+t*.04;ctx.beginPath();ctx.moveTo(Math.cos(a)*w*.08,Math.sin(a)*w*.08);ctx.lineTo(Math.cos(a)*w*.8,Math.sin(a)*h*.8);ctx.stroke();}ctx.restore();}
+    else if(n==="Пульс из центра"){ctx.strokeStyle="rgba(86,160,255,.25)";for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(w/2,h*.4,(t*75+i*w*.11)%(w*.75),0,Math.PI*2);ctx.stroke();}}
+    else if(["Диагональные полосы","Сетка вниз"].includes(n)){ctx.strokeStyle="rgba(111,174,255,.16)";for(let x=-h;x<w+h;x+=Math.max(28,w*.045)){ctx.beginPath();if(n==="Сетка вниз"){ctx.moveTo(x,0);ctx.lineTo(x,h);}else{ctx.moveTo(x+t*35,0);ctx.lineTo(x-h+t*35,h);}ctx.stroke();}}
+    else {const glow=ctx.createRadialGradient(w/2,h*.36,0,w/2,h*.36,w*.8);glow.addColorStop(0,"rgba(35,110,210,.32)");glow.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);if(["Аврора-поток","Волновой перелив"].includes(n)){for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(0,h*(.2+i*.13));for(let x=0;x<=w;x+=w/24)ctx.lineTo(x,h*(.2+i*.13)+Math.sin(x/w*5+t+i)*h*.035);ctx.strokeStyle="rgba(70,160,230,.16)";ctx.lineWidth=h*.03;ctx.stroke();}}}
+  }
   function paint(time){
     const w=canvas.width,h=canvas.height,progress=Math.max(0,Math.min(1,time/Math.max(audio.duration||1,1)));
-    const active=boundaries.find(x=>progress>=x.start&&progress<x.end)||boundaries[boundaries.length-1];
-    const local=active?Math.max(0,(progress-active.start)/(active.end-active.start)):0;
-    const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,"#050914");grad.addColorStop(.52,"#102d50");grad.addColorStop(1,"#02050c");
-    ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
-    const pulse=.5+.5*Math.sin(time*1.25);
-    ctx.strokeStyle="rgba(86,160,255,"+(.12+pulse*.12)+")";ctx.lineWidth=Math.max(2,w*.002);
-    for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(w*.5,h*.39,w*(.12+i*.105)+Math.sin(time+i)*w*.006,0,Math.PI*2);ctx.stroke();}
-    ctx.fillStyle="rgba(135,184,255,.72)";ctx.font="600 "+Math.round(w*.018)+"px Arial";ctx.textAlign="center";
-    ctx.fillText(project.script.title||project.title,w*.5,h*.13);
-    const visible=active?Math.max(1,Math.ceil(active.words.length*local)):0;
-    const lines=[];let line="";
-    (active?.words||[]).slice(0,visible).forEach(word=>{const test=(line+" "+word).trim();if(test.length>28&&line){lines.push(line);line=word;}else line=test;});
-    if(line)lines.push(line);
-    const font=Math.round(w*(project.format==="horizontal"?.045:.052));
-    ctx.font="800 "+font+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
-    const lineHeight=font*1.25,startY=h*.72-(lines.length-1)*lineHeight/2;
-    lines.forEach((txt,i)=>{ctx.lineWidth=font*.16;ctx.strokeStyle="rgba(0,0,0,.8)";ctx.strokeText(txt,w/2,startY+i*lineHeight);ctx.fillStyle="#fff";ctx.fillText(txt,w/2,startY+i*lineHeight);});
-    ctx.fillStyle="rgba(255,255,255,.55)";ctx.font="500 "+Math.round(w*.016)+"px Arial";ctx.fillText("CLIPVI",w*.5,h*.92);
+    const active=boundaries.find(x=>progress>=x.start&&progress<x.end)||boundaries[boundaries.length-1],local=active?Math.max(0,(progress-active.start)/(active.end-active.start)):0;
+    paintBackground(w,h,time);
+    ctx.fillStyle="#a9d0ff";ctx.font="700 "+Math.round(w*.018)+"px Arial";ctx.textAlign="center";ctx.fillText(project.script.title||project.title,w/2,h*.09);
+    if(iconImage){const iw=w*.13,ih=iw*(iconImage.height/iconImage.width||1);ctx.drawImage(iconImage,(w-iw)/2,h*.24,iw,ih);}
+    const panelW=w*.78,panelH=h*.19,px=(w-panelW)/2,py=h*.4;
+    ctx.fillStyle="rgba(5,13,27,.7)";ctx.strokeStyle="rgba(132,185,255,.4)";ctx.lineWidth=Math.max(1,w*.0015);ctx.beginPath();ctx.roundRect(px,py,panelW,panelH,w*.025);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#8fc2ff";ctx.textAlign="left";ctx.font="700 "+Math.round(w*.017)+"px Arial";ctx.fillText(plan.infographic.toUpperCase(),px+panelW*.06,py+panelH*.24);
+    const bullets=(project.script.segments||[]).slice(0,3);bullets.forEach((seg,i)=>{const yy=py+panelH*(.48+i*.19);ctx.fillStyle="#6baeff";ctx.beginPath();ctx.arc(px+panelW*.075,yy-4,w*.006,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="600 "+Math.round(w*.016)+"px Arial";ctx.fillText(seg.text.split(/[.!?]/)[0].slice(0,46),px+panelW*.12,yy,panelW*.8);});
+    const visible=active?Math.max(1,Math.ceil(active.words.length*local)):0,lines=[];let line="";
+    (active?.words||[]).slice(0,visible).forEach(word=>{const test=(line+" "+word).trim();if(test.length>28&&line){lines.push(line);line=word;}else line=test;});if(line)lines.push(line);
+    const font=Math.round(w*(project.format==="horizontal"?.043:.05));ctx.save();ctx.font="800 "+font+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+    if(["Неоновое свечение","Лучи со свечением","Линия со свечением"].includes(plan.accent)){ctx.shadowColor="#4d9dff";ctx.shadowBlur=font*.5;}
+    const lh=font*1.22,sy=h*.77-(lines.length-1)*lh/2;lines.forEach((txt,i)=>{const y=sy+i*lh;if(plan.accent==="Маркер сбоку"){ctx.fillStyle="#4b9cff";ctx.fillRect(w*.12,y-font*.3,w*.012,font*.6);}ctx.lineWidth=font*.15;ctx.strokeStyle="rgba(0,0,0,.82)";ctx.strokeText(txt,w/2,y);ctx.fillStyle=plan.accent==="Заливка цветом"?"#8fc2ff":"#fff";ctx.fillText(txt,w/2,y);});ctx.restore();
+    ctx.fillStyle="rgba(255,255,255,.55)";ctx.font="600 "+Math.round(w*.014)+"px Arial";ctx.fillText("CLIPVI · "+plan.background,w/2,h*.94);
   }
   function frame(){paint(audio.currentTime||0);if(!audio.paused&&!audio.ended)renderFrame=requestAnimationFrame(frame);}
   audio.addEventListener("loadedmetadata",()=>paint(0),{once:true});
