@@ -361,7 +361,8 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     const stopWords=new Set(["ЭТО","ЭТОТ","ЭТА","ЭТИ","ИЛИ","ДЛЯ","ЧТО","КАК","ПРИ","НАД","ПОД","ЕГО","ЕЁ","ОНИ","ОНА","МЫ","ВЫ","ТАК","УЖЕ","ЕЩЁ","БЫТЬ","БЫЛ","БЫЛА","БЫЛИ","БУДЕТ","МОЖЕТ","МОЖНО","КОГДА","ГДЕ","ПОСЛЕ","ПЕРЕД","ЕСЛИ","ЧТОБЫ"]);
     const hasDigit=/\\d/.test(clean);
     const originalWord=(words[wordIndex]||"").trim();
-    const isBrandOrName=/^[A-ZА-ЯЁ][A-ZА-ЯЁ0-9-]{1,}$/.test(word)||/^[A-ZА-ЯЁ][a-zа-яё]{2,}$/.test(originalWord)||hasDigit;
+    const isAllCaps=originalWord.length>=2&&originalWord===originalWord.toLocaleUpperCase("ru-RU")&&/[A-ZА-ЯЁ]/.test(originalWord);
+    const isBrandOrName=isAllCaps||(wordIndex>0&&/^[A-ZА-ЯЁ][a-zа-яё]{2,}$/.test(originalWord))||hasDigit;
     const isKeyword=(clean.length>=7&&!stopWords.has(clean))||hasDigit||isBrandOrName;
     const preset=(active?.index||0)%8+1;
     const elapsed=(local* Math.max(1,words.length))%1;
