@@ -37,12 +37,142 @@ bindChoices("format-choices",value=>{
   document.getElementById("preview-stage").style.aspectRatio=ratio.replace(":"," / ");
 });
 bindChoices("quality-choices",value=>{selectedQuality=value;});
-document.getElementById("start-project").addEventListener("click",()=>{
+document.getElementById("start-project").addEventListener("click",createVideoProject);
+const WORKER_URL="https://video-radar-api.bahmetevdanil2005.workers.dev";
+let activeVideoProject=null;
+let renderFrame=0;
+function pcmToWav(base64,sampleRate=24000){
+  const binary=atob(base64),pcm=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)pcm[i]=binary.charCodeAt(i);
+  const buffer=new ArrayBuffer(44+pcm.length),view=new DataView(buffer);
+  const write=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
+  write(0,"RIFF");view.setUint32(4,36+pcm.length,true);write(8,"WAVE");write(12,"fmt ");
+  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+  view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);
+  view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,pcm.length,true);
+  new Uint8Array(buffer,44).set(pcm);
+  return new Blob([buffer],{type:"audio/wav"});
+}
+async function createVideoProject(){
   const title=document.getElementById("video-title").value.trim();
-  if(!title){document.getElementById("video-title").focus();toast("Сначала придумайте название проекта");return;}
-  try{localStorage.setItem("clipvi-current-project",JSON.stringify({title,format:selectedFormat,quality:selectedQuality,updatedAt:Date.now()}));toast("Черновик проекта создан");}
-  catch(error){toast("Не удалось сохранить черновик в этом браузере");}
-});
+  const prompt=document.getElementById("video-topic").value.trim();
+  if(!title){document.getElementById("video-title").focus();toast("Укажите название видео");return;}
+  if(!prompt){document.getElementById("video-topic").focus();toast("Опишите тему видео");return;}
+  const button=document.getElementById("start-project");
+  button.disabled=true;button.innerHTML="<span>Создаём сценарий и озвучку…</span><span>◌</span>";
+  try{
+    const seconds=Number(document.getElementById("video-duration").value)||40;
+    const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,bgs:["Сетка вниз","Лучи из центра","Пульс из центра","Аврора-поток"]})});
+    const scriptData=await scriptResponse.json().catch(()=>({}));
+    if(!scriptResponse.ok)throw new Error(scriptData.error||"Не удалось создать сценарий");
+    if(!Array.isArray(scriptData.segments)||!scriptData.segments.length)throw new Error("Worker вернул пустой сценарий");
+    const narration=scriptData.segments.map(s=>s.text).join(" ");
+    button.innerHTML="<span>Создаём озвучку…</span><span>◌</span>";
+    const voiceResponse=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:narration,voice:"Kore"})});
+    const voiceData=await voiceResponse.json().catch(()=>({}));
+    if(!voiceResponse.ok)throw new Error(voiceData.error||"Не удалось создать озвучку");
+    if(!voiceData.pcm)throw new Error("Worker не вернул аудиодорожку");
+    const audioBlob=pcmToWav(voiceData.pcm,voiceData.sampleRate||24000);
+    activeVideoProject={title,format:selectedFormat,quality:selectedQuality,script:scriptData,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
+    localStorage.setItem("clipvi-current-project",JSON.stringify({title,format:selectedFormat,quality:selectedQuality,script:scriptData,createdAt:Date.now()}));
+    openVideoEditor(activeVideoProject);
+    toast("Сценарий и озвучка готовы");
+  }catch(error){
+    toast(String(error.message||error).slice(0,180));
+  }finally{
+    button.disabled=false;button.innerHTML="<span>Создать видео</span><span>→</span>";
+  }
+}
+function openVideoEditor(project){
+  let view=document.getElementById("view-editor");
+  if(!view){
+    view=document.createElement("section");view.className="view editor-view";view.id="view-editor";
+    document.getElementById("main-content").appendChild(view);
+  }
+  views.push(view);
+  view.innerHTML="";
+  const heading=document.createElement("div");heading.className="eyebrow";heading.textContent="VIDEO EDITOR";
+  const title=document.createElement("h1");title.textContent=project.title;
+  const lead=document.createElement("p");lead.className="lead";lead.textContent="Сценарий, озвучка и анимированные субтитры готовы к просмотру.";
+  const layout=document.createElement("div");layout.className="editor-layout";
+  const preview=document.createElement("section");preview.className="glass editor-preview";
+  const canvas=document.createElement("canvas");canvas.className="video-canvas";
+  const controls=document.createElement("div");controls.className="editor-controls";
+  const play=document.createElement("button");play.className="primary-button editor-play";play.textContent="▶ Воспроизвести";
+  const exportButton=document.createElement("button");exportButton.className="editor-export";exportButton.textContent="Скачать видео";
+  const status=document.createElement("p");status.className="editor-status";status.textContent="Предпросмотр готов · экспорт в WebM";
+  controls.append(play,exportButton);preview.append(canvas,controls,status);
+  const side=document.createElement("section");side.className="glass editor-script";
+  const scriptHead=document.createElement("h2");scriptHead.textContent="Сценарий";
+  const segmentList=document.createElement("div");segmentList.className="editor-segments";
+  project.script.segments.forEach((segment,index)=>{
+    const item=document.createElement("article");item.className="editor-segment";
+    const number=document.createElement("span");number.textContent=String(index+1).padStart(2,"0");
+    const copy=document.createElement("p");copy.textContent=segment.text;
+    item.append(number,copy);segmentList.appendChild(item);
+  });
+  const audio=document.createElement("audio");audio.src=project.audioUrl;audio.preload="auto";audio.className="editor-audio";audio.controls=true;
+  side.append(scriptHead,segmentList,audio);layout.append(preview,side);view.append(heading,title,lead,layout);
+  showView("editor");
+  setupVideoCanvas(canvas,project,audio,play,exportButton,status);
+}
+function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
+  if(renderFrame)cancelAnimationFrame(renderFrame);
+  const ctx=canvas.getContext("2d"),size=project.format==="horizontal"?[1920,1080]:project.format==="square"?[1080,1080]:[1080,1920];
+  canvas.width=size[0];canvas.height=size[1];
+  const segments=project.script.segments;
+  const wordCounts=segments.map(s=>Math.max(1,s.text.split(/\s+/).length));
+  const total=wordCounts.reduce((a,b)=>a+b,0);
+  let boundaries=[],cursor=0;
+  segments.forEach((s,i)=>{const start=cursor;cursor+=wordCounts[i]/total;boundaries.push({start,end:cursor,text:s.text,words:s.text.split(/\s+/)});});
+  function paint(time){
+    const w=canvas.width,h=canvas.height,progress=Math.max(0,Math.min(1,time/Math.max(audio.duration||1,1)));
+    const active=boundaries.find(x=>progress>=x.start&&progress<x.end)||boundaries[boundaries.length-1];
+    const local=active?Math.max(0,(progress-active.start)/(active.end-active.start)):0;
+    const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,"#050914");grad.addColorStop(.52,"#102d50");grad.addColorStop(1,"#02050c");
+    ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+    const pulse=.5+.5*Math.sin(time*1.25);
+    ctx.strokeStyle="rgba(86,160,255,"+(.12+pulse*.12)+")";ctx.lineWidth=Math.max(2,w*.002);
+    for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(w*.5,h*.39,w*(.12+i*.105)+Math.sin(time+i)*w*.006,0,Math.PI*2);ctx.stroke();}
+    ctx.fillStyle="rgba(135,184,255,.72)";ctx.font="600 "+Math.round(w*.018)+"px Arial";ctx.textAlign="center";
+    ctx.fillText(project.script.title||project.title,w*.5,h*.13);
+    const visible=active?Math.max(1,Math.ceil(active.words.length*local)):0;
+    const lines=[];let line="";
+    (active?.words||[]).slice(0,visible).forEach(word=>{const test=(line+" "+word).trim();if(test.length>28&&line){lines.push(line);line=word;}else line=test;});
+    if(line)lines.push(line);
+    const font=Math.round(w*(project.format==="horizontal"?.045:.052));
+    ctx.font="800 "+font+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+    const lineHeight=font*1.25,startY=h*.72-(lines.length-1)*lineHeight/2;
+    lines.forEach((txt,i)=>{ctx.lineWidth=font*.16;ctx.strokeStyle="rgba(0,0,0,.8)";ctx.strokeText(txt,w/2,startY+i*lineHeight);ctx.fillStyle="#fff";ctx.fillText(txt,w/2,startY+i*lineHeight);});
+    ctx.fillStyle="rgba(255,255,255,.55)";ctx.font="500 "+Math.round(w*.016)+"px Arial";ctx.fillText("CLIPVI",w*.5,h*.92);
+  }
+  function frame(){paint(audio.currentTime||0);if(!audio.paused&&!audio.ended)renderFrame=requestAnimationFrame(frame);}
+  audio.addEventListener("loadedmetadata",()=>paint(0),{once:true});
+  audio.addEventListener("timeupdate",()=>paint(audio.currentTime));
+  playButton.addEventListener("click",async()=>{if(audio.paused){try{await audio.play();playButton.textContent="Ⅱ Пауза";frame();}catch(e){status.textContent="Не удалось воспроизвести аудио";}}else{audio.pause();playButton.textContent="▶ Продолжить";}});
+  audio.addEventListener("ended",()=>{playButton.textContent="▶ Повторить";paint(0);});
+  paint(0);
+  exportButton.addEventListener("click",async()=>{
+    if(!window.MediaRecorder||!canvas.captureStream){status.textContent="Экспорт видео не поддерживается этим браузером";return;}
+    exportButton.disabled=true;status.textContent="Записываем видео в реальном времени…";
+    try{
+      audio.pause();audio.currentTime=0;
+      const videoStream=canvas.captureStream(30),audioStream=audio.captureStream?audio.captureStream():audio.mozCaptureStream();
+      if(!audioStream)throw new Error("Браузер не позволяет записать аудиодорожку");
+      const stream=new MediaStream([...videoStream.getVideoTracks(),...audioStream.getAudioTracks()]);
+      const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(type=>MediaRecorder.isTypeSupported(type))||"";
+      const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];
+      recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
+      const finished=new Promise(resolve=>{recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||"video/webm"}));});
+      recorder.start(500);await audio.play();frame();
+      await new Promise(resolve=>audio.addEventListener("ended",resolve,{once:true}));
+      recorder.stop();const blob=await finished;
+      const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=(project.title.replace(/[^\p{L}\p{N}-]+/gu,"-")||"clipvi-video")+".webm";link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent="Видео экспортировано · WebM";
+    }catch(error){status.textContent=String(error.message||error).slice(0,120);}
+    finally{exportButton.disabled=false;audio.pause();playButton.textContent="▶ Воспроизвести";}
+  });
+}
 document.querySelectorAll(".source-tab").forEach(button=>button.addEventListener("click",()=>{
   document.querySelectorAll(".source-tab").forEach(tab=>tab.classList.toggle("active",tab===button));
   toast("Подключение поиска будет на следующем этапе");
