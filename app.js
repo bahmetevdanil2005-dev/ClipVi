@@ -196,20 +196,20 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     if(idx===0||idx===1||idx===2||idx===4||idx===9||idx===10){
       if(idx===0||idx===9){
         ctx.strokeStyle=blue+".24)";ctx.lineWidth=Math.max(1,w*.0015);
-        const shift=(t*28)%Math.max(28,w*.04),gap=Math.max(24,w*.04);
+        const shift=(t*28)%Math.max(28,w*.085),gap=Math.max(24,w*.085);
         for(let x=-gap+shift;x<w+gap;x+=gap){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
         for(let y=-gap+shift;y<h+gap;y+=gap){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
       }else if(idx===1){
         ctx.translate(w/2,h/2);ctx.rotate(t*.08);ctx.strokeStyle=blue+".18)";ctx.lineWidth=Math.max(2,w*.002);
-        for(let n=0;n<36;n++){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*.8,0);ctx.stroke();ctx.rotate(Math.PI/18);}
+        for(let n=0;n<36;n++){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*1.25,0);ctx.stroke();ctx.rotate(Math.PI/18);}
       }else if(idx===2){
         ctx.fillStyle=blue+".42)";
-        const gap=Math.max(18,w*.025),offset=(t*24)%gap;
+        const gap=Math.max(18,w*.06),offset=(t*24)%gap;
         for(let y=-gap+offset;y<h;y+=gap)for(let x=gap/2;x<w;x+=gap){ctx.beginPath();ctx.arc(x,y,Math.max(1,w*.002),0,Math.PI*2);ctx.fill();}
       }else if(idx===4){
         ctx.strokeStyle=blue+".2)";ctx.lineWidth=Math.max(2,w*.002);
         const shift=(t*42)%(w*.12);
-        for(let n=-h;n<w+h;n+=Math.max(32,w*.055)){ctx.beginPath();ctx.moveTo(n+shift,0);ctx.lineTo(n-h+shift,h);ctx.stroke();}
+        for(let n=-h;n<w+h;n+=Math.max(32,w*.085)){ctx.beginPath();ctx.moveTo(n+shift,0);ctx.lineTo(n-h+shift,h);ctx.stroke();}
       }else{
         const pulse=(t%3.5)/3.5;
         ctx.strokeStyle=blue+(1-pulse)*".7)";ctx.lineWidth=Math.max(2,w*.002);
@@ -320,14 +320,21 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     ctx.restore();
 
     // Keep visual assets in a dedicated zone opposite the active word.
-    if(iconImage&&isKeyword&&alpha>.12){
-      const iconSize=Math.min(w*.19,h*.13),ix=w*assetX,iy=h*assetY;
-      ctx.save();ctx.globalAlpha=alpha*.92;
-      ctx.drawImage(iconImage,ix-iconSize/2,iy-iconSize/2,iconSize,iconSize);
+    if(alpha>.12){
+      const iconSize=Math.min(w*.27,h*.19),ix=w*assetX,iy=h*assetY;
+      ctx.save();ctx.globalAlpha=alpha*.96;
+      if(iconImage)ctx.drawImage(iconImage,ix-iconSize/2,iy-iconSize/2,iconSize,iconSize);
+      else{
+        ctx.fillStyle="rgba(8,14,26,.76)";ctx.beginPath();ctx.arc(ix,iy,iconSize*.55,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=Math.max(3,iconSize*.035);
+        ctx.beginPath();ctx.arc(ix,iy,iconSize*.43,0,Math.PI*2);ctx.stroke();
+        ctx.fillStyle="#fff";ctx.font="900 "+Math.round(iconSize*.62)+"px Montserrat,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.fillText("✦",ix,iy);
+      }
       ctx.restore();
     }
     // A compact library-style info tile uses a separate safe strip.
-    if(isKeyword&&alpha>.35&&plan.infographic){
+    if(alpha>.2&&plan.infographic){
       const cardW=w*.38,cardH=h*.105,cardX=Math.max(w*.055,Math.min(w-cardW-w*.055,w*assetX-cardW/2)),cardY=assetY<.5?h*.78:h*.06;
       ctx.save();ctx.globalAlpha=alpha*.94;ctx.shadowColor="rgba(0,0,0,.28)";ctx.shadowBlur=w*.018;ctx.fillStyle="rgba(8,14,26,.88)";
       ctx.beginPath();ctx.roundRect(cardX,cardY,cardW,cardH,cardH*.16);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,255,.42)";ctx.lineWidth=Math.max(2,w*.0015);ctx.stroke();
