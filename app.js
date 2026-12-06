@@ -180,8 +180,36 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   segments.forEach((s,i)=>{const start=cursor;cursor+=wordCounts[i]/total;boundaries.push({index:i,start,end:cursor,text:s.text,words:s.text.split(/\s+/).filter(Boolean)});});
 
   const plan=project.libraryPlan||{background:"Плавный градиент",icon:"lightbulb",accent:"Градиентный текст",infographic:"Знаете ли вы"};
-  let iconImage=null;
-  fetch("https://api.iconify.design/mdi/"+encodeURIComponent(plan.icon)+".svg?color=%23ffffff").then(r=>r.ok?r.blob():Promise.reject()).then(blob=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{iconImage=img;URL.revokeObjectURL(url);paint(audio.currentTime||0);};img.src=url;}).catch(()=>{});
+  const iconImages=new Map();
+  const visualRules=[
+    {keys:["робот","нейросет","искусственн","алгоритм","компьютер","технолог","цифров"],icon:"robot"},
+    {keys:["космос","планет","звезд","вселен","спутник"],icon:"satellite-variant"},
+    {keys:["лес","растен","природ","эколог","животн","океан","климат"],icon:"leaf"},
+    {keys:["спорт","футбол","баскетбол","теннис","побед","матч"],icon:"trophy"},
+    {keys:["здоров","врач","медицин","сердц","организм"],icon:"heart-pulse"},
+    {keys:["деньг","финанс","эконом","бизнес","рынок","инвестиц","продаж"],icon:"chart-line"},
+    {keys:["закон","государств","политик","президент","выбор"],icon:"bank"},
+    {keys:["истори","древн","войн","цивилизац","эпох"],icon:"book-open-variant"},
+    {keys:["школ","образован","учен","наук","студент"],icon:"school"},
+    {keys:["музык","песн","звук","артист","концерт"],icon:"music"},
+    {keys:["путешеств","страна","город","туризм"],icon:"earth"},
+    {keys:["автомобил","машин","транспорт","дорог"],icon:"car"},
+    {keys:["новост","медиа","журналист","интернет","соцсет"],icon:"newspaper"}
+  ];
+  function visualForSegment(segment){
+    const value=(segment?.text||"").toLocaleLowerCase("ru-RU");
+    const match=visualRules.find(rule=>rule.keys.some(key=>value.includes(key)));
+    const name=match?.icon||plan.icon||"lightbulb";
+    if(!iconImages.has(name)){
+      iconImages.set(name,null);
+      fetch("https://api.iconify.design/mdi/"+encodeURIComponent(name)+".svg?color=%23ffffff")
+        .then(response=>response.ok?response.blob():Promise.reject())
+        .then(blob=>{const url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{iconImages.set(name,img);URL.revokeObjectURL(url);paint(audio.currentTime||0);};img.src=url;})
+        .catch(()=>{});
+    }
+    return {name,image:iconImages.get(name)};
+  }
+  boundaries.forEach(boundary=>visualForSegment(boundary));
   function paintBackground(w,h,time,backgroundName){
     const idx=Math.max(0,backgroundNames.indexOf(backgroundName));
     const t=time;
@@ -278,7 +306,8 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     while((ctx.measureText(word).width>w*.78||fitted>safeHeight)&&fitted>w*.035){fitted=Math.round(fitted*.94);ctx.font="900 "+fitted+"px Montserrat, sans-serif";}
     // Один визуальный объект на фразу. Он закреплён в своей зоне;
     // субтитр занимает только свободную часть кадра.
-    const visualIsInfographic=!!plan.infographic&&plan.infographic!=="Знаете ли вы";
+    const currentVisual=visualForSegment(active);
+    const visualIsInfographic=false;
     const visualSide=(active?.index||0)%2===0?"left":"right";
     const visualCenterX=visualSide==="left"?w*.245:w*.755;
     const textCenterX=visualSide==="left"?w*.70:w*.30;
@@ -312,8 +341,15 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     ctx.restore();
 
     // Render either the relevant library icon OR one infographic, never both.
-    if(alpha>.12){
-      ctx.save();ctx.globalAlpha=alpha*.98;
+    const visualIntro=Math.min(1,local/.22);
+    const visualOutro=Math.min(1,(1-local)/.18);
+    const visualAlpha=Math.max(0,Math.min(1,visualIntro,visualOutro));
+    if(visualAlpha>.01){
+      ctx.save();
+      ctx.globalAlpha=visualAlpha;
+      const visualScale=.72+.28*visualIntro;
+      ctx.translate(visualCenterX,visualCenterY);
+      ctx.scale(visualScale,visualScale);
       if(visualIsInfographic){
         const cardW=w*.43,cardH=h*.34,cardX=visualCenterX-cardW/2,cardY=visualCenterY-cardH/2;
         ctx.fillStyle="rgba(8,14,26,.88)";ctx.strokeStyle="rgba(255,255,255,.48)";
@@ -333,8 +369,8 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
         }else{
           for(let n=0;n<5;n++){const bar=bw*.105,xx=bx+bw*(.08+n*.19),height=bh*(.4+((n*3+active.index)%5)*.12);ctx.fillRect(xx,by+bh-height,bar,height);}
         }
-      }else if(iconImage){
-        ctx.drawImage(iconImage,visualCenterX-visualSize/2,visualCenterY-visualSize/2,visualSize,visualSize);
+      }else if(currentVisual.image){
+        ctx.drawImage(currentVisual.image,-visualSize/2,-visualSize/2,visualSize,visualSize);
       }
       ctx.restore();
     }
