@@ -887,3 +887,9 @@ iconify-icon:not(:defined)::before{
 nav.island.glass{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important;top:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;width:max-content!important;height:auto!important;max-width:calc(100vw - 24px)!important;min-height:58px!important;padding:6px!important;margin:0!important;opacity:1!important;visibility:visible!important;transform:translateX(-50%)!important;animation:none!important;z-index:9999!important;pointer-events:auto!important;overflow:visible!important}
 nav.island.glass .nav-item{display:flex!important;visibility:visible!important;opacity:1!important;flex-shrink:0!important}
 nav.island.glass .nav-item i,nav.island.glass .nav-item svg,nav.island.glass .nav-item .clipvi-icon-fallback{display:grid!important;visibility:visible!important;opacity:1!important}
+
+
+/* Video preview has no cursor-following glass glow. */
+.editor-preview.glass:after,.editor-preview.glass:hover:after{display:none!important;opacity:0!important;background:none!important}
+.editor-preview.glass:hover{transform:none!important}
+.video-canvas{max-width:100%;overflow:hidden}
