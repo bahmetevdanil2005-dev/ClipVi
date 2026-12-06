@@ -109,7 +109,7 @@ async function createVideoProject(){
   button.disabled=true;button.innerHTML="<span>Создаём сценарий и озвучку…</span><span>◌</span>";
   try{
     const seconds=Number(document.getElementById("video-duration").value)||40;
-    const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,bgs:["Сетка вниз","Лучи из центра","Пульс из центра","Аврора-поток"]})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
+    const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,bgs:backgroundNames})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
     const scriptData=await scriptResponse.json().catch(()=>({}));
     if(!scriptResponse.ok)throw new Error(scriptData.error||"Не удалось создать сценарий");
     if(!Array.isArray(scriptData.segments)||!scriptData.segments.length)throw new Error("Worker вернул пустой сценарий");
@@ -280,7 +280,7 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     item.image=iconImages.get(name);return item;
   }
   // Чередуем настоящие SVG-иконки и UI-инфографику из набора библиотеки: один визуальный блок на фразу.
-  boundaries.forEach(segment=>{if(segment.index%2===0)visualForSegment(segment);});
+  
   function paintBackground(w,h,time,backgroundName){
     const idx=Math.max(0,backgroundNames.indexOf(backgroundName));
     const t=time;
@@ -344,7 +344,7 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     }
     ctx.restore();
   }
-  function paint(time){
+  function paintOld(time){
     const w=canvas.width,h=canvas.height,progress=Math.max(0,Math.min(1,time/Math.max(audio.duration||1,1)));
     const active=boundaries.find(x=>progress>=x.start&&progress<x.end)||boundaries[boundaries.length-1],local=active?Math.max(0,(progress-active.start)/(active.end-active.start)):0;
     const baseBackgroundIndex=Math.max(0,backgroundNames.indexOf(plan.background));
@@ -443,6 +443,8 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
       ctx.restore();
     }
   }
+  const engine=window.ClipViEngine.create(canvas,project,audio,()=>paint(audio.currentTime||0));
+  function paint(time){engine.paint(time);}
   function frame(){paint(audio.currentTime||0);if(!audio.paused&&!audio.ended)renderFrame=requestAnimationFrame(frame);}
   audio.addEventListener("loadedmetadata",()=>paint(0),{once:true});
   playButton.addEventListener("click",async()=>{if(audio.paused){try{await audio.play();playButton.textContent="Ⅱ Пауза";frame();}catch(e){status.textContent="Не удалось воспроизвести аудио";}}else{audio.pause();playButton.textContent="▶ Продолжить";}});
