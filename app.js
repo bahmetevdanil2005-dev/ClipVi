@@ -8,7 +8,7 @@ function showView(name){
   if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});
   window.scrollTo({top:0,behavior:"smooth"});
 }
-navItems.forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
+navItems.forEach(button=>button.addEventListener("click",()=>{showView(button.dataset.view);if(button.dataset.view==="projects")renderSavedProjects();}));
 const createButton=document.querySelector(".nav-create");
 createButton.addEventListener("click",()=>{
   createButton.classList.remove("pulse");
@@ -41,6 +41,12 @@ document.getElementById("start-project").addEventListener("click",createVideoPro
 const WORKER_URL="https://video-radar-api.bahmetevdanil2005.workers.dev";
 let activeVideoProject=null;
 let renderFrame=0;
+const PROJECT_DB_NAME="clipvi-projects-v1";
+function openProjectDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(PROJECT_DB_NAME,1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("projects"))db.createObjectStore("projects",{keyPath:"id"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
+async function saveProjectRecord(project){const db=await openProjectDB();const record={...project,id:project.id||"project-"+Date.now(),savedAt:Date.now()};return new Promise((resolve,reject)=>{const tx=db.transaction("projects","readwrite");tx.objectStore("projects").put(record);tx.oncomplete=()=>{db.close();resolve(record);};tx.onerror=()=>{db.close();reject(tx.error);};});}
+async function getSavedProjects(){const db=await openProjectDB();return new Promise((resolve,reject)=>{const request=db.transaction("projects","readonly").objectStore("projects").getAll();request.onsuccess=()=>{db.close();resolve((request.result||[]).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)));};request.onerror=()=>{db.close();reject(request.error);};});}
+async function restoreSavedProject(id){const all=await getSavedProjects();const project=all.find(item=>item.id===id);if(!project)throw new Error("Сохранённый проект не найден");activeVideoProject={...project,audioUrl:URL.createObjectURL(project.audioBlob)};openVideoEditor(activeVideoProject);}
+async function renderSavedProjects(){const pane=document.getElementById("projects-content");if(!pane)return;let host=document.getElementById("clipvi-saved-projects");if(!host){host=document.createElement("div");host.id="clipvi-saved-projects";host.className="clipvi-saved-projects";pane.appendChild(host);}try{const projects=await getSavedProjects();host.innerHTML="";const empty=pane.querySelector(".projects-empty");if(empty)empty.hidden=projects.length>0;const count=pane.querySelector(".workspace-count");if(count)count.innerHTML='<i data-lucide="folder-check"></i> '+projects.length+' проектов';projects.forEach(project=>{const card=document.createElement("article");card.className="glass clipvi-project-card";const name=document.createElement("h3");name.textContent=project.title||"Без названия";const info=document.createElement("p");info.textContent="Сохранено · "+new Date(project.savedAt||project.createdAt||Date.now()).toLocaleString("ru-RU");const open=document.createElement("button");open.type="button";open.className="primary-button";open.textContent="Открыть проект";open.addEventListener("click",()=>restoreSavedProject(project.id).catch(error=>showError("Не удалось открыть проект",error)));card.append(name,info,open);host.appendChild(card);});if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});}catch(error){showError("Не удалось загрузить сохранённые проекты",error);}}
 function pcmToWav(base64,sampleRate=24000){
   const binary=atob(base64),pcm=new Uint8Array(binary.length);
   for(let i=0;i<binary.length;i++)pcm[i]=binary.charCodeAt(i);
@@ -97,8 +103,10 @@ async function createVideoProject(){
     if(!voiceResponse.ok)throw new Error(voiceData.error||"Не удалось создать озвучку");
     if(!voiceData.pcm)throw new Error("Worker не вернул аудиодорожку");
     const audioBlob=pcmToWav(voiceData.pcm,voiceData.sampleRate||24000);
-    activeVideoProject={title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
-    localStorage.setItem("clipvi-current-project",JSON.stringify({title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,createdAt:Date.now()}));
+    activeVideoProject={id:"project-"+Date.now(),title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
+    await saveProjectRecord(activeVideoProject);
+    localStorage.setItem("clipvi-current-project",JSON.stringify({id:activeVideoProject.id,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,createdAt:activeVideoProject.createdAt}));
+    await renderSavedProjects();
     openVideoEditor(activeVideoProject);
     toast("Сценарий и озвучка готовы");
   }catch(error){
