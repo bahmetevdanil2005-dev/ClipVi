@@ -857,3 +857,28 @@ video.media-library-preview{object-fit:contain}
 /* Library assets selected for each generated video */
 .editor-library-assets{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
 .editor-asset-chip{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid rgba(135,184,255,.2);border-radius:999px;background:rgba(38,91,150,.13);color:rgba(225,239,255,.82);font-size:10px;line-height:1.35}
+
+
+/* Reliability guard: the floating island must remain visible if its entrance animation is interrupted. */
+.island{
+  opacity:1!important;
+  visibility:visible!important;
+  animation:none!important;
+  transform:translateX(-50%)!important;
+  z-index:100!important;
+}
+.island .nav-item{visibility:visible!important;opacity:1!important}
+.clipvi-icon-fallback{
+  display:inline-grid!important;
+  place-items:center;
+  width:1.35em;
+  height:1.35em;
+  font:700 1em/1 Montserrat,sans-serif;
+  font-style:normal;
+  color:currentColor;
+}
+iconify-icon:not(:defined)::before{
+  content:"◇";
+  display:inline-block;
+  font:700 1em/1 Montserrat,sans-serif;
+}
