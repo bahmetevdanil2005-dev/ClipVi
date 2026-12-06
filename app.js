@@ -1,24 +1,25 @@
 const navItems=[...document.querySelectorAll(".nav-item")];
 const views=[...document.querySelectorAll(".view")];
 function ensureNavigationIcons(){
-  const fallback={globe:"◎",folder:"▰",plus:"+",lightbulb:"✦","settings-2":"⚙",smartphone:"▯",monitor:"▭",square:"□","badge-hd":"HD",film:"▤",clapperboard:"▣",library:"▥","folder-check":"✓",image:"▧",captions:"≡","layout-template":"▦",images:"▧",video:"▶",badge:"◇",shapes:"⬡","chart-no-axes-column":"▥",search:"⌕","cloud-upload":"⇧"};
+  const fallback={globe:"◎",folder:"▰",plus:"+",lightbulb:"✦","settings-2":"⚙",smartphone:"▯",monitor:"▭",square:"□","badge-hd":"HD",film:"▤",clapperboard:"▣",library:"▥","folder-check":"✓",image:"▧",captions:"≡","layout-template":"▦",images:"▧",video:"▶",badge:"◇",shapes:"⬡","chart-no-axes-column":"▥",search:"⌕","cloud-upload":"⇧","layers-3":"▦","trash-2":"×"};
   document.querySelectorAll("i[data-lucide]").forEach(node=>{
     if(node.querySelector("svg"))return;
     const name=node.getAttribute("data-lucide")||"";
-    if(window.lucide&&typeof window.lucide.createIcons==="function")return;
     node.classList.add("clipvi-icon-fallback");
     node.textContent=fallback[name]||"◇";
     node.setAttribute("aria-hidden","true");
   });
 }
 function refreshClipViIcons(){
-  if(window.lucide&&typeof window.lucide.createIcons==="function")window.lucide.createIcons({attrs:{"stroke-width":1.8}});
-  else ensureNavigationIcons();
+  if(window.lucide&&typeof window.lucide.createIcons==="function"){
+    try{window.lucide.createIcons({attrs:{"stroke-width":1.8}});}catch(error){}
+  }
+  ensureNavigationIcons();
 }
 refreshClipViIcons();
 window.addEventListener("load",refreshClipViIcons);
 window.addEventListener("pageshow",refreshClipViIcons);
-window.addEventListener("load",()=>{refreshClipViIcons();});
+
 function showView(name){
   views.forEach(view=>view.classList.toggle("active",view.id==="view-"+name));
   navItems.forEach(button=>button.classList.toggle("active",button.dataset.view===name));
