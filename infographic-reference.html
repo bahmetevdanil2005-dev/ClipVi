@@ -388,13 +388,20 @@ button:hover{background:#163a5d!important}
 .review-deck .dc b,.review-deck .dc i{color:#eaf6ff!important}
 .review-deck .dc svg{fill:#43b1ff!important}
 
+
+/* Clean black section canvas: only infographic cards retain a navy surface */
+html,body{background:#000!important;color:#eef7ff!important}
+body{padding:18px 22px 28px!important}
+.grid{background:transparent!important}
+.card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.stage{background:#000!important;border:0!important;box-shadow:none!important}
+.name{color:#9bbbd5!important}
+.c{background:linear-gradient(145deg,#102b46,#081a2d)!important;color:#eef7ff!important;border:1px solid #1e527b!important;box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.035)!important}
+.chroma .stage{background:#000!important}
+
 </style>
 </head>
 <body>
-<header>
-  <h1>Motion Cards · 59 инфографик для видео</h1>
-  <div><button id="all">Повторить все</button><button id="ch">Хромакей</button></div>
-</header>
 <div class="grid" id="grid"></div>
 
 <script>
@@ -560,8 +567,10 @@ const cards=T.map(([name,h,html],i)=>{
   c.onclick=()=>play(c,html);g.append(c);return[c,html];
 });
 const runAll=()=>cards.forEach(([c,h],i)=>setTimeout(()=>play(c,h),i*110));
-document.getElementById('all').onclick=runAll;
-document.getElementById('ch').onclick=()=>document.body.classList.toggle('chroma');
+const allButton=document.getElementById('all');
+const chromaButton=document.getElementById('ch');
+if(allButton)allButton.onclick=runAll;
+if(chromaButton)chromaButton.onclick=()=>document.body.classList.toggle('chroma');
 </script>
 </body>
 </html>
