@@ -33,6 +33,10 @@
             </div>
             <label class="field-label" for="video-title">Название видео</label>
             <input id="video-title" class="text-field" type="text" maxlength="80" placeholder="Например, История одного открытия">
+            <label class="field-label" for="video-topic">Тема и идея ролика</label>
+            <textarea id="video-topic" class="text-field topic-field" rows="3" placeholder="Например: почему искусственный интеллект меняет рынок труда и кому это угрожает"></textarea>
+            <label class="field-label" for="video-duration">Длительность</label>
+            <select id="video-duration" class="text-field duration-field"><option value="30">30 секунд</option><option value="40" selected>40 секунд</option><option value="60">1 минута</option><option value="90">1,5 минуты</option><option value="120">2 минуты</option></select>
             <div class="field-row">
               <div class="field-group">
                 <span class="field-label">Формат видео</span>
@@ -60,8 +64,8 @@
             </button>
             <div class="materials-empty" id="materials-empty"><span class="empty-symbol">＋</span><span>Добавленные материалы появятся здесь</span></div>
             <div class="material-list" id="material-list" hidden></div>
-            <button class="primary-button" id="start-project" type="button"><span>Продолжить</span><span>→</span></button>
-            <p class="microcopy">Проект пока хранится только в этом браузере.</p>
+            <button class="primary-button" id="start-project" type="button"><span>Создать видео</span><span>→</span></button>
+            <p class="microcopy">ClipVi создаст сценарий, озвучку и анимированный предпросмотр.</p>
           </section>
 
           <aside class="right-column">
