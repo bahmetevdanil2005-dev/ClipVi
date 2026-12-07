@@ -109,7 +109,8 @@ async function createVideoProject(){
   button.disabled=true;button.innerHTML="<span>Создаём сценарий…</span><span>◌</span>";
   try{
     const seconds=Number(document.getElementById("video-duration").value)||40;
-    const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,wps:Number(localStorage.getItem("clipvi-wps"))||0,bgs:backgroundNames,icons:[...new Set(iconItems.map(x=>x.name))],brands:popularBrands.map(b=>b[0])})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
+    const lib=await ClipViStage.names().catch(()=>({info:[],ui:[]}));
+    const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,infographics:lib.info,uis:lib.ui,wps:Number(localStorage.getItem("clipvi-wps"))||0,bgs:backgroundNames,icons:[...new Set(iconItems.map(x=>x.name))],brands:popularBrands.map(b=>b[0])})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
     const scriptData=await scriptResponse.json().catch(()=>({}));
     if(!scriptResponse.ok)throw new Error(scriptData.error||"Не удалось создать сценарий");
     if(!Array.isArray(scriptData.segments)||!scriptData.segments.length)throw new Error("Worker вернул пустой сценарий");
@@ -157,11 +158,11 @@ function openVideoEditor(project){
   const lead=document.createElement("p");lead.className="lead";lead.textContent="Сценарий, озвучка и анимированные субтитры готовы к просмотру.";
   const layout=document.createElement("div");layout.className="editor-layout";
   const preview=document.createElement("section");preview.className="glass editor-preview";
-  const canvas=document.createElement("canvas");canvas.className="video-canvas";
+  const canvas=document.createElement("div");canvas.className="cv-view";
   const controls=document.createElement("div");controls.className="editor-controls";
   const play=document.createElement("button");play.className="primary-button editor-play";play.textContent="▶ Воспроизвести";
   const exportButton=document.createElement("button");exportButton.className="editor-export";exportButton.textContent="Скачать видео";
-  const status=document.createElement("p");status.className="editor-status";status.textContent=project.hasVoice?"Предпросмотр готов · экспорт в WebM":"Видео без озвучки · нажмите «Озвучить», когда будет квота Gemini";
+  const status=document.createElement("p");status.className="editor-status";status.textContent=project.hasVoice?"Предпросмотр готов · экспорт в mp4":"Видео без озвучки · нажмите «Озвучить», когда будет квота Gemini";
   const voiceButton=document.createElement("button");voiceButton.className="editor-export editor-voice";voiceButton.textContent=project.hasVoice?"Переозвучить":"Озвучить";
   voiceButton.addEventListener("click",()=>makeVoice(project,voiceButton));
   controls.append(play,voiceButton,exportButton);preview.append(canvas,controls,status);
@@ -180,7 +181,7 @@ function openVideoEditor(project){
   [["Фон",plan.background],["Анимация",plan.accent],["Инфографика",plan.infographic]].forEach(([label,value])=>{const chip=document.createElement("span");chip.className="editor-asset-chip";chip.textContent=label+": "+value;assetSummary.appendChild(chip);});
   side.append(scriptHead,assetSummary,segmentList,audio);layout.append(preview,side);view.append(heading,title,lead,layout);
   showView("editor");
-  setupVideoCanvas(canvas,project,audio,play,exportButton,status);
+  ClipViStage.mount(canvas,project,audio,play,exportButton,status);
   buildPlayer(canvas,audio,play,preview);
 }
 
