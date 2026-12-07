@@ -106,7 +106,7 @@ async function createVideoProject(){
   if(!title){document.getElementById("video-title").focus();toast("Укажите название видео");return;}
   if(!prompt){document.getElementById("video-topic").focus();toast("Опишите тему видео");return;}
   const button=document.getElementById("start-project");
-  button.disabled=true;button.innerHTML="<span>Создаём сценарий и озвучку…</span><span>◌</span>";
+  button.disabled=true;button.innerHTML="<span>Создаём сценарий…</span><span>◌</span>";
   try{
     const seconds=Number(document.getElementById("video-duration").value)||40;
     const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,bgs:backgroundNames})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
@@ -115,23 +115,31 @@ async function createVideoProject(){
     if(!Array.isArray(scriptData.segments)||!scriptData.segments.length)throw new Error("Worker вернул пустой сценарий");
     const narration=scriptData.segments.map(s=>s.text).join(" ");
     const libraryPlan=buildLibraryAssetPlan(prompt,scriptData.segments);
-    button.innerHTML="<span>Создаём озвучку…</span><span>◌</span>";
-    const voiceResponse=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:narration,voice:"Kore"})}).catch(()=>{throw new Error("Сервер ClipVi недоступен при создании озвучки. Проверьте Cloudflare Worker.")});
-    const voiceData=await voiceResponse.json().catch(()=>({}));
-    if(!voiceResponse.ok)throw new Error(voiceData.error||"Не удалось создать озвучку");
-    if(!voiceData.pcm)throw new Error("Worker не вернул аудиодорожку");
-    const audioBlob=pcmToWav(voiceData.pcm,voiceData.sampleRate||24000);
-    activeVideoProject={id:"project-"+Date.now(),title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
+    const silentSeconds=Math.max(8,Math.round(narration.split(/\s+/).length/2.1));
+    const audioBlob=pcmToWav(btoa("\0".repeat(24000*2*silentSeconds)),24000);
+    activeVideoProject={id:"project-"+Date.now(),hasVoice:false,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
     await saveProjectRecord(activeVideoProject);
     localStorage.setItem("clipvi-current-project",JSON.stringify({id:activeVideoProject.id,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,createdAt:activeVideoProject.createdAt}));
     await renderSavedProjects();
     openVideoEditor(activeVideoProject);
-    toast("Сценарий и озвучка готовы");
+    toast("Сценарий готов. Озвучить можно кнопкой в редакторе");
   }catch(error){
     toast(String(error.message||error).slice(0,180));
   }finally{
     button.disabled=false;button.innerHTML="<span>Создать видео</span><span>→</span>";
   }
+}
+async function makeVoice(project,button){
+  const label=button.textContent;button.disabled=true;button.textContent="Озвучиваем…";
+  try{
+    const narration=project.script.segments.map(s=>s.text).join(" ");
+    const response=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:narration,voice:"Kore"})}).catch(()=>{throw new Error("Сервер ClipVi недоступен при создании озвучки. Проверьте Cloudflare Worker.")});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"Не удалось создать озвучку");
+    if(!data.pcm)throw new Error("Worker не вернул аудиодорожку");
+    project.audioBlob=pcmToWav(data.pcm,data.sampleRate||24000);project.audioUrl=URL.createObjectURL(project.audioBlob);project.hasVoice=true;
+    await saveProjectRecord(project);activeVideoProject=project;openVideoEditor(project);toast("Озвучка готова");
+  }catch(error){button.disabled=false;button.textContent=label;toast(String(error.message||error).slice(0,180));}
 }
 function openVideoEditor(project){
   let view=document.getElementById("view-editor");
@@ -150,8 +158,10 @@ function openVideoEditor(project){
   const controls=document.createElement("div");controls.className="editor-controls";
   const play=document.createElement("button");play.className="primary-button editor-play";play.textContent="▶ Воспроизвести";
   const exportButton=document.createElement("button");exportButton.className="editor-export";exportButton.textContent="Скачать видео";
-  const status=document.createElement("p");status.className="editor-status";status.textContent="Предпросмотр готов · экспорт в WebM";
-  controls.append(play,exportButton);preview.append(canvas,controls,status);
+  const status=document.createElement("p");status.className="editor-status";status.textContent=project.hasVoice?"Предпросмотр готов · экспорт в WebM":"Видео без озвучки · нажмите «Озвучить», когда будет квота Gemini";
+  const voiceButton=document.createElement("button");voiceButton.className="editor-export editor-voice";voiceButton.textContent=project.hasVoice?"Переозвучить":"Озвучить";
+  voiceButton.addEventListener("click",()=>makeVoice(project,voiceButton));
+  controls.append(play,voiceButton,exportButton);preview.append(canvas,controls,status);
   const side=document.createElement("section");side.className="glass editor-script";
   const scriptHead=document.createElement("h2");scriptHead.textContent="Сценарий";
   const segmentList=document.createElement("div");segmentList.className="editor-segments";
