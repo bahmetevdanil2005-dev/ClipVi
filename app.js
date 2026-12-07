@@ -1079,33 +1079,8 @@ const iconCatalog=[
  ["Монтаж и дизайн", "scissors-cutting","content-cut","layers","layers-triple","image-multiple","image-edit","palette","brush","vector-square","crop","aspect-ratio","subtitles","closed-caption","music","music-note","volume-high","waveform","transition","animation"],
  ["Безопасность и символы", "shield-check","lock","key","eye-check","alert-circle","check-circle","information","help-circle","star","bookmark","flag-variant","fire","lightbulb","bell","link-variant","pin","tag","infinity","plus-circle"]
 ];
-// The icon library section is intentionally kept empty.
-});
- iconCategoryList.appendChild(button);
-});
-function renderIconCatalog(){
- const query=iconSearch.value.trim().toLowerCase();
- const filtered=iconItems.filter(item=>(activeIconCategory==="Все"||item.category===activeIconCategory)&&(!query||(item.name+" "+item.category).toLowerCase().includes(query)));
- iconGrid.innerHTML="";
- filtered.forEach((item,index)=>{
-  const card=document.createElement("button");card.type="button";card.className="icon-library-card";card.style.setProperty("--icon-delay",Math.min(index%30,29)*18+"ms");
-  card.innerHTML='<span class="icon-library-art"><iconify-icon icon="mdi:'+item.name+'" fallback="mdi:shape-outline"></iconify-icon></span><span class="icon-library-name">'+item.name.replace(/-/g," ")+'</span><span class="icon-library-topic">'+item.category+'</span>';
-  card.addEventListener("click",()=>{
-   iconGrid.querySelectorAll(".icon-library-card.selected").forEach(old=>old.classList.remove("selected"));
-   card.classList.add("selected");
-   const value="mdi:"+item.name;
-   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(()=>toast("Иконка выбрана · "+value)).catch(()=>toast("Выбрана иконка · "+value));
-   else toast("Выбрана иконка · "+value);
-  });
-  iconGrid.appendChild(card);
- });
- document.getElementById("icon-total-count").textContent=filtered.length+" иконок";
- if(!filtered.length)iconGrid.innerHTML='<div class="icon-no-results">Ничего не найдено. Попробуйте другой запрос.</div>';
-}
-iconSearch.addEventListener("input",renderIconCatalog);
-renderIconCatalog();
-
-
-
+const iconItems=iconCatalog.flatMap(([category,...names])=>names.map(name=>({category,name})));
+iconItems.push(...["home","settings","magnify","menu","close","check","arrow-right","arrow-left","download","upload","share-variant","play","pause","stop","plus","minus","filter","sort","refresh","fullscreen"].map(name=>({category:"Интерфейс",name})));
+// Icon catalog UI intentionally left empty; iconItems remains available to other app logic.
 
 window.addEventListener("message",event=>{if(event.origin!==window.location.origin||event.data?.type!=="clipvi-infographic-height")return;const frame=document.querySelector(".infographic-reference-frame");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(500,event.data.height)+"px";});
