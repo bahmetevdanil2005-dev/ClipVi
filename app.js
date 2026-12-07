@@ -1079,13 +1079,8 @@ const iconCatalog=[
  ["Монтаж и дизайн", "scissors-cutting","content-cut","layers","layers-triple","image-multiple","image-edit","palette","brush","vector-square","crop","aspect-ratio","subtitles","closed-caption","music","music-note","volume-high","waveform","transition","animation"],
  ["Безопасность и символы", "shield-check","lock","key","eye-check","alert-circle","check-circle","information","help-circle","star","bookmark","flag-variant","fire","lightbulb","bell","link-variant","pin","tag","infinity","plus-circle"]
 ];
-let activeIconCategory="Все";
-const iconItems=iconCatalog.flatMap(([category,...names])=>names.map(name=>({category,name})));
-iconItems.push(...["home","settings","magnify","menu","close","check","arrow-right","arrow-left","download","upload","share-variant","play","pause","stop","plus","minus","filter","sort","refresh","fullscreen"].map(name=>({category:"Интерфейс",name})));
-const iconCategories=["Все",...iconCatalog.map(row=>row[0]),"Интерфейс"];
-iconCategories.forEach(category=>{
- const button=document.createElement("button");button.type="button";button.className="icon-category"+(category==="Все"?" active":"");button.textContent=category;
- button.addEventListener("click",()=>{activeIconCategory=category;iconCategoryList.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));renderIconCatalog();});
+// The icon library section is intentionally kept empty.
+});
  iconCategoryList.appendChild(button);
 });
 function renderIconCatalog(){
