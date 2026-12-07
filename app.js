@@ -63,7 +63,7 @@ const PROJECT_DB_NAME="clipvi-projects-v1";
 function openProjectDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(PROJECT_DB_NAME,1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("projects"))db.createObjectStore("projects",{keyPath:"id"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
 async function saveProjectRecord(project){const db=await openProjectDB();const record={...project,id:project.id||"project-"+Date.now(),savedAt:Date.now()};return new Promise((resolve,reject)=>{const tx=db.transaction("projects","readwrite");tx.objectStore("projects").put(record);tx.oncomplete=()=>{db.close();resolve(record);};tx.onerror=()=>{db.close();reject(tx.error);};});}
 async function getSavedProjects(){const db=await openProjectDB();return new Promise((resolve,reject)=>{const request=db.transaction("projects","readonly").objectStore("projects").getAll();request.onsuccess=()=>{db.close();resolve((request.result||[]).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)));};request.onerror=()=>{db.close();reject(request.error);};});}
-async function restoreSavedProject(id){const all=await getSavedProjects();const project=all.find(item=>item.id===id);if(!project)throw new Error("Сохранённый проект не найден");activeVideoProject={...project,audioUrl:URL.createObjectURL(project.audioBlob)};openVideoEditor(activeVideoProject);}
+async function restoreSavedProject(id){const all=await getSavedProjects();const project=all.find(item=>item.id===id);if(!project)throw new Error("Сохранённый проект не найден");activeVideoProject={...project,audioUrl:URL.createObjectURL(project.audioBlob)};await refreshUserLogoNames();openVideoEditor(activeVideoProject);}
 async function renderSavedProjects(){const pane=document.getElementById("projects-content");if(!pane)return;let host=document.getElementById("clipvi-saved-projects");if(!host){host=document.createElement("div");host.id="clipvi-saved-projects";host.className="clipvi-saved-projects";pane.appendChild(host);}try{const projects=await getSavedProjects();host.innerHTML="";if(!document.getElementById("clipvi-project-card-style")){const style=document.createElement("style");style.id="clipvi-project-card-style";style.textContent=".clipvi-saved-projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:22px}.clipvi-project-card{padding:20px;border-radius:18px}.clipvi-project-card h3{margin:0 0 8px;font-size:18px}.clipvi-project-card p{opacity:.68;font-size:13px;margin:0 0 16px}.clipvi-project-card .primary-button{width:100%}";document.head.appendChild(style);}const empty=pane.querySelector(".projects-empty");if(empty)empty.hidden=projects.length>0;const count=pane.querySelector(".workspace-count");if(count)count.innerHTML='<i data-lucide="folder-check"></i> '+projects.length+' проектов';projects.forEach(project=>{const card=document.createElement("article");card.className="glass clipvi-project-card";const name=document.createElement("h3");name.textContent=project.title||"Без названия";const info=document.createElement("p");info.textContent="Сохранено · "+new Date(project.savedAt||project.createdAt||Date.now()).toLocaleString("ru-RU");const open=document.createElement("button");open.type="button";open.className="primary-button";open.textContent="Открыть проект";open.addEventListener("click",()=>restoreSavedProject(project.id).catch(error=>showError("Не удалось открыть проект",error)));card.append(name,info,open);host.appendChild(card);});refreshClipViIcons();}catch(error){showError("Не удалось загрузить сохранённые проекты",error);}}
 function pcmToWav(base64,sampleRate=24000){
   const binary=atob(base64),pcm=new Uint8Array(binary.length);
@@ -109,18 +109,19 @@ async function createVideoProject(){
   button.disabled=true;button.innerHTML="<span>Создаём сценарий…</span><span>◌</span>";
   try{
     const seconds=Number(document.getElementById("video-duration").value)||40;
-    const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,bgs:backgroundNames,icons:[...new Set(iconItems.map(x=>x.name))],brands:popularBrands.map(b=>b[0])})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
+    const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,wps:Number(localStorage.getItem("clipvi-wps"))||0,bgs:backgroundNames,icons:[...new Set(iconItems.map(x=>x.name))],brands:popularBrands.map(b=>b[0])})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
     const scriptData=await scriptResponse.json().catch(()=>({}));
     if(!scriptResponse.ok)throw new Error(scriptData.error||"Не удалось создать сценарий");
     if(!Array.isArray(scriptData.segments)||!scriptData.segments.length)throw new Error("Worker вернул пустой сценарий");
     const narration=scriptData.segments.map(s=>s.text).join(" ");
     const libraryPlan=buildLibraryAssetPlan(prompt,scriptData.segments);
-    const silentSeconds=Math.max(8,Math.round(narration.split(/\s+/).length/2.1));
+    const silentSeconds=Math.max(8,seconds);
     const audioBlob=pcmToWav(btoa("\0".repeat(24000*2*silentSeconds)),24000);
-    activeVideoProject={id:"project-"+Date.now(),hasVoice:false,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
+    activeVideoProject={id:"project-"+Date.now(),hasVoice:false,seconds,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
     await saveProjectRecord(activeVideoProject);
     localStorage.setItem("clipvi-current-project",JSON.stringify({id:activeVideoProject.id,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,createdAt:activeVideoProject.createdAt}));
     await renderSavedProjects();
+    await refreshUserLogoNames();
     openVideoEditor(activeVideoProject);
     toast("Сценарий готов. Озвучить можно кнопкой в редакторе");
   }catch(error){
@@ -138,7 +139,9 @@ async function makeVoice(project,button){
     if(!response.ok)throw new Error(data.error||"Не удалось создать озвучку");
     if(!data.pcm)throw new Error("Worker не вернул аудиодорожку");
     project.audioBlob=pcmToWav(data.pcm,data.sampleRate||24000);project.audioUrl=URL.createObjectURL(project.audioBlob);project.hasVoice=true;
-    await saveProjectRecord(project);activeVideoProject=project;openVideoEditor(project);toast("Озвучка готова");
+    const spoken=(data.pcm.length*.75)/(2*(data.sampleRate||24000)),rate=narration.split(/\s+/).filter(Boolean).length/spoken;
+    if(rate>1.2&&rate<4)localStorage.setItem("clipvi-wps",rate.toFixed(2));
+    await saveProjectRecord(project);activeVideoProject=project;openVideoEditor(project);toast("Озвучка готова: "+Math.round(spoken)+" с"+(project.seconds?" из "+project.seconds:""));
   }catch(error){button.disabled=false;button.textContent=label;toast(String(error.message||error).slice(0,180));}
 }
 function openVideoEditor(project){
@@ -872,10 +875,18 @@ function brandCard(name,src){
  card.addEventListener("click",()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(name).then(()=>toast("Бренд выбран · "+name)).catch(()=>toast("Выбран бренд · "+name));else toast("Выбран бренд · "+name);brandGrid.querySelectorAll(".brand-logo-card.selected").forEach(item=>item.classList.remove("selected"));card.classList.add("selected");});
  return card;
 }
-async function renderBrandLogos(){
- if(!brandGrid)return;
- brandObjectUrls.forEach(url=>URL.revokeObjectURL(url));brandObjectUrls=[];
- brandGrid.innerHTML="";
+const BRAND_SOURCES={};
+async function refreshUserLogoNames(){try{const files=await mediaRequest("readonly",s=>s.getAll());window.clipviUserLogoNames=files.filter(f=>f.category==="Логотипы").map(f=>f.displayName||f.name.replace(/\.[^.]+$/,""))}catch(_){}}
+window.clipviLogoSources=async function(name){
+ const low=String(name).toLowerCase();
+ try{const files=await mediaRequest("readonly",s=>s.getAll());const f=files.find(x=>x.category==="Логотипы"&&String(x.displayName||x.name.replace(/\.[^.]+$/,"")).toLowerCase()===low&&((x.type||"").startsWith("image/")||/\.svg$/i.test(x.name)));if(f)return{user:URL.createObjectURL(f.blob)};}catch(_){}
+ if(!Object.keys(BRAND_SOURCES).length)renderBrandLogos(true);
+ return{urls:BRAND_SOURCES[low]||null};
+};
+async function renderBrandLogos(dry){
+ if(!brandGrid&&!dry)return;
+ if(!dry){brandObjectUrls.forEach(url=>URL.revokeObjectURL(url));brandObjectUrls=[];
+ brandGrid.innerHTML="";}
  const traceLogoUrls={
   yandex:"yandex.svg","yandex-market":"yandex-market.svg","yandex-go":"yandex-go.svg","2gis":"2gis.svg",avito:"avito.svg",megamarket:"mega-market.svg",
   sber:"sber.svg",tbank:"t-bank.svg","alfa-bank":"alfa-bank.svg",vtb:"vtb.svg",gazprombank:"https://trace-logos.ru/assets/logos/pngs/gazprom-bank.png",rshb:"rshb.svg",sovcombank:"sovcombank.svg",
@@ -911,6 +922,7 @@ async function renderBrandLogos(){
   const sources=[...(traceFile?[traceFile.startsWith("http")?traceFile:traceBase+traceFile]:[]),...(iconifySlug?["https://api.iconify.design/logos:"+iconifySlug+".svg"]:[]),...(iconifyRussian[slug]||[]),...(iconifyId&&iconifyId!==iconifySlug?["https://api.iconify.design/logos:"+iconifyId+".svg"]:[]),...(officialSlug?["https://thesvg.org/icons/"+officialSlug+"/default.svg"]:[]), "https://cdn.simpleicons.org/"+(iconifySlug||simpleSlug)+"/"+color, "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+(iconifySlug||simpleSlug)+".svg", "https://cdn.simpleicons.org/"+simpleSlug+"/"+color, "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+simpleSlug+".svg", ...(brandDomains[slug]?["https://www.google.com/s2/favicons?domain="+encodeURIComponent(brandDomains[slug])+"&sz=128"]:[])];
   if(slug==="pepsi")sources.unshift("https://cdn.simpleicons.org/pepsi/004B93","https://thesvg.org/icons/pepsi/default.svg");
   const uniqueSources=[...new Set(sources)];
+  BRAND_SOURCES[name.toLowerCase()]=uniqueSources;if(dry)return;
   const card=brandCard(name,uniqueSources[0]);card.dataset.brand=name;
   const mark=card.querySelector("img");let sourceIndex=0;
   mark.addEventListener("error",()=>{
@@ -922,6 +934,7 @@ async function renderBrandLogos(){
   if(slug==="tiktok")card.classList.add("brand-tiktok-card");
   brandGrid.appendChild(card);
  });
+ if(dry)return;
  try{
   const files=await mediaRequest("readonly",store=>store.getAll());
   files.filter(file=>file.category==="Логотипы").sort((a,b)=>a.createdAt-b.createdAt).forEach(file=>{
