@@ -203,14 +203,17 @@ function buildPlayer(canvas,audio,playButton,preview){
   const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
   const dur=()=>isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
   let running=false,seeking=false;
-  function ui(){const d=dur(),t=audio.currentTime||0,playing=!audio.paused&&!audio.ended;time.textContent=fmt(t)+" / "+fmt(d);if(!seeking)seek.value=d?Math.round(t/d*1000):0;seek.style.setProperty("--p",(d?t/d*100:0)+"%");pb.innerHTML=playing?ic.pause:ic.play;big.classList.toggle("hide",playing);}
-  function tick(){canvas._clipviPaint(audio.currentTime||0);ui();if(!audio.paused&&!audio.ended)requestAnimationFrame(tick);else running=false;}
+  let lastPlaying=null,lastTxt="",lastPct="";
+  function ui(){const d=dur(),t=audio.currentTime||0,playing=!audio.paused&&!audio.ended,txt=fmt(t)+" / "+fmt(d);if(txt!==lastTxt){time.textContent=txt;lastTxt=txt}
+    const pct=(d?t/d*100:0).toFixed(1);if(pct!==lastPct){if(!seeking)seek.value=d?Math.round(t/d*1000):0;seek.style.setProperty("--p",pct+"%");lastPct=pct}
+    if(playing!==lastPlaying){pb.innerHTML=playing?ic.pause:ic.play;big.classList.toggle("hide",playing);lastPlaying=playing}}
+  function tick(){canvas._clipviPaint(audio.currentTime||0,!audio.paused&&!audio.ended);ui();if(!audio.paused&&!audio.ended)requestAnimationFrame(tick);else running=false;}
   canvas._clipviKick=()=>{if(!running){running=true;requestAnimationFrame(tick);}};
   const toggle=()=>playButton.click();
   pb.addEventListener("click",toggle);big.addEventListener("click",toggle);canvas.addEventListener("click",toggle);
-  seek.addEventListener("input",()=>{seeking=true;audio.currentTime=seek.value/1000*dur();canvas._clipviPaint(audio.currentTime);ui();});
+  seek.addEventListener("input",()=>{seeking=true;audio.currentTime=seek.value/1000*dur();canvas._clipviPaint(audio.currentTime,false);ui();});
   seek.addEventListener("change",()=>{seeking=false;});
-  ["play","pause","ended","loadedmetadata","durationchange"].forEach(ev=>audio.addEventListener(ev,()=>{canvas._clipviPaint(audio.currentTime||0);ui();}));
+  ["play","pause","ended","loadedmetadata","durationchange"].forEach(ev=>audio.addEventListener(ev,()=>{canvas._clipviPaint(audio.currentTime||0,!audio.paused&&!audio.ended);ui();}));
   mute.addEventListener("click",()=>{audio.muted=!audio.muted;mute.innerHTML=audio.muted?ic.mute:ic.vol;});
   fs.addEventListener("click",()=>{const f=stage.requestFullscreen||stage.webkitRequestFullscreen;if(f)f.call(stage);});
   preview.tabIndex=0;
@@ -734,7 +737,6 @@ libraryFilters.forEach(button=>{
     libraryIconPanel.hidden=!showIcons;
     libraryMediaPanel.hidden=!showMedia;
     libraryUiPanel.hidden=!showUi;libraryInfographicPanel.hidden=!showInfographics;libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons||showMedia||showUi||showInfographics;
-    if(showIcons)renderAnimatedIconLibrary();
     if(showMedia)openMediaCategory(category);
     if(!showSubtitles)subtitleGrid.querySelectorAll(".subtitle-card").forEach(stopSubtitlePreview);
     if(showBackgrounds)startBackgroundCanvases();else stopBackgroundCanvases();
@@ -1080,44 +1082,38 @@ const iconCatalog=[
  ["Монтаж и дизайн", "scissors-cutting","content-cut","layers","layers-triple","image-multiple","image-edit","palette","brush","vector-square","crop","aspect-ratio","subtitles","closed-caption","music","music-note","volume-high","waveform","transition","animation"],
  ["Безопасность и символы", "shield-check","lock","key","eye-check","alert-circle","check-circle","information","help-circle","star","bookmark","flag-variant","fire","lightbulb","bell","link-variant","pin","tag","infinity","plus-circle"]
 ];
+let activeIconCategory="Все";
 const iconItems=iconCatalog.flatMap(([category,...names])=>names.map(name=>({category,name})));
 iconItems.push(...["home","settings","magnify","menu","close","check","arrow-right","arrow-left","download","upload","share-variant","play","pause","stop","plus","minus","filter","sort","refresh","fullscreen"].map(name=>({category:"Интерфейс",name})));
-// Imported animated icon library: useAnimations (MIT, Lottie JSON assets).
-const animatedIconItems=[
- ["sparkles","Искры","Эффекты"],["heart","Сердце","Эмоции"],["heart-v2","Сердце 2","Эмоции"],
- ["microphone","Микрофон","Медиа"],["microphone-v2","Запись голоса","Медиа"],["camera","Камера","Медиа"],
- ["music","Музыка","Медиа"],["play-pause-circle","Плеер","Медиа"],["github","GitHub","Технологии"],
- ["wifi","Wi-Fi","Технологии"],["cloud","Облако","Технологии"],["cloud-lightning","Гроза","Погода"],
- ["lock","Замок","Безопасность"],["check-circle","Готово","Символы"],["star","Звезда","Символы"],
- ["sun","Солнце","Погода"],["mail","Письмо","Коммуникация"],["refresh","Обновление","Действия"],
- ["download","Скачать","Действия"],["notification-v3","Уведомление","Коммуникация"],
- ["arrow-right","Вперёд","Навигация"],["calendar","Календарь","Планирование"],
- ["folder","Папка","Файлы"],["users","Люди","Социальное"]
-].map(([id,title,category])=>({id,title,category,url:"https://useanimations.com/icons/"+id+".json"}));
-function renderAnimatedIconLibrary(){
- if(!iconGrid||iconGrid.dataset.ready==="1")return;
- iconGrid.dataset.ready="1";
- const fragment=document.createDocumentFragment();
- animatedIconItems.forEach(item=>{
-  const card=document.createElement("article");card.className="animated-icon-card";
-  const stage=document.createElement("div");stage.className="animated-icon-stage";stage.dataset.lottie=item.url;stage.setAttribute("role","img");stage.setAttribute("aria-label",item.title);
-  const title=document.createElement("b");title.textContent=item.title;
-  const category=document.createElement("span");category.textContent=item.category;
-  card.append(stage,title,category);fragment.appendChild(card);
+const iconCategories=["Все",...iconCatalog.map(row=>row[0]),"Интерфейс"];
+iconCategories.forEach(category=>{
+ const button=document.createElement("button");button.type="button";button.className="icon-category"+(category==="Все"?" active":"");button.textContent=category;
+ button.addEventListener("click",()=>{activeIconCategory=category;iconCategoryList.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));renderIconCatalog();});
+ iconCategoryList.appendChild(button);
+});
+function renderIconCatalog(){
+ const query=iconSearch.value.trim().toLowerCase();
+ const filtered=iconItems.filter(item=>(activeIconCategory==="Все"||item.category===activeIconCategory)&&(!query||(item.name+" "+item.category).toLowerCase().includes(query)));
+ iconGrid.innerHTML="";
+ filtered.forEach((item,index)=>{
+  const card=document.createElement("button");card.type="button";card.className="icon-library-card";card.style.setProperty("--icon-delay",Math.min(index%30,29)*18+"ms");
+  card.innerHTML='<span class="icon-library-art"><iconify-icon icon="mdi:'+item.name+'" fallback="mdi:shape-outline"></iconify-icon></span><span class="icon-library-name">'+item.name.replace(/-/g," ")+'</span><span class="icon-library-topic">'+item.category+'</span>';
+  card.addEventListener("click",()=>{
+   iconGrid.querySelectorAll(".icon-library-card.selected").forEach(old=>old.classList.remove("selected"));
+   card.classList.add("selected");
+   const value="mdi:"+item.name;
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(()=>toast("Иконка выбрана · "+value)).catch(()=>toast("Выбрана иконка · "+value));
+   else toast("Выбрана иконка · "+value);
+  });
+  iconGrid.appendChild(card);
  });
- iconGrid.appendChild(fragment);
- if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- const cards=[...iconGrid.querySelectorAll(".animated-icon-stage")];
- const load=el=>{
-  if(el.dataset.loaded==="1"||!window.lottie)return;
-  el.dataset.loaded="1";
-  try{window.lottie.loadAnimation({container:el,renderer:"svg",loop:true,autoplay:true,path:el.dataset.lottie,rendererSettings:{preserveAspectRatio:"xMidYMid meet"}});}catch(error){el.dataset.loaded="error";}
- };
- if("IntersectionObserver" in window){
-  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){load(entry.target);observer.unobserve(entry.target);}}),{rootMargin:"180px"});
-  cards.forEach(el=>observer.observe(el));
- }else cards.forEach(load);
+ document.getElementById("icon-total-count").textContent=filtered.length+" иконок";
+ if(!filtered.length)iconGrid.innerHTML='<div class="icon-no-results">Ничего не найдено. Попробуйте другой запрос.</div>';
 }
+iconSearch.addEventListener("input",renderIconCatalog);
+renderIconCatalog();
+
+
 
 
 window.addEventListener("message",event=>{if(event.origin!==window.location.origin||event.data?.type!=="clipvi-infographic-height")return;const frame=document.querySelector(".infographic-reference-frame");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(500,event.data.height)+"px";});
