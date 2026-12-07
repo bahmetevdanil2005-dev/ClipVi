@@ -734,6 +734,7 @@ libraryFilters.forEach(button=>{
     libraryIconPanel.hidden=!showIcons;
     libraryMediaPanel.hidden=!showMedia;
     libraryUiPanel.hidden=!showUi;libraryInfographicPanel.hidden=!showInfographics;libraryEmptySpace.hidden=showSubtitles||showBackgrounds||showIcons||showMedia||showUi||showInfographics;
+    if(showIcons)renderAnimatedIconLibrary();
     if(showMedia)openMediaCategory(category);
     if(!showSubtitles)subtitleGrid.querySelectorAll(".subtitle-card").forEach(stopSubtitlePreview);
     if(showBackgrounds)startBackgroundCanvases();else stopBackgroundCanvases();
@@ -1081,6 +1082,42 @@ const iconCatalog=[
 ];
 const iconItems=iconCatalog.flatMap(([category,...names])=>names.map(name=>({category,name})));
 iconItems.push(...["home","settings","magnify","menu","close","check","arrow-right","arrow-left","download","upload","share-variant","play","pause","stop","plus","minus","filter","sort","refresh","fullscreen"].map(name=>({category:"Интерфейс",name})));
-// Icon catalog UI intentionally left empty; iconItems remains available to other app logic.
+// Imported animated icon library: useAnimations (MIT, Lottie JSON assets).
+const animatedIconItems=[
+ ["sparkles","Искры","Эффекты"],["heart","Сердце","Эмоции"],["heart-v2","Сердце 2","Эмоции"],
+ ["microphone","Микрофон","Медиа"],["microphone-v2","Запись голоса","Медиа"],["camera","Камера","Медиа"],
+ ["music","Музыка","Медиа"],["play-pause-circle","Плеер","Медиа"],["github","GitHub","Технологии"],
+ ["wifi","Wi-Fi","Технологии"],["cloud","Облако","Технологии"],["cloud-lightning","Гроза","Погода"],
+ ["lock","Замок","Безопасность"],["check-circle","Готово","Символы"],["star","Звезда","Символы"],
+ ["sun","Солнце","Погода"],["mail","Письмо","Коммуникация"],["refresh","Обновление","Действия"],
+ ["download","Скачать","Действия"],["notification-v3","Уведомление","Коммуникация"],
+ ["arrow-right","Вперёд","Навигация"],["calendar","Календарь","Планирование"],
+ ["folder","Папка","Файлы"],["users","Люди","Социальное"]
+].map(([id,title,category])=>({id,title,category,url:"https://useanimations.com/icons/"+id+".json"}));
+function renderAnimatedIconLibrary(){
+ if(!iconGrid||iconGrid.dataset.ready==="1")return;
+ iconGrid.dataset.ready="1";
+ const fragment=document.createDocumentFragment();
+ animatedIconItems.forEach(item=>{
+  const card=document.createElement("article");card.className="animated-icon-card";
+  const stage=document.createElement("div");stage.className="animated-icon-stage";stage.dataset.lottie=item.url;stage.setAttribute("role","img");stage.setAttribute("aria-label",item.title);
+  const title=document.createElement("b");title.textContent=item.title;
+  const category=document.createElement("span");category.textContent=item.category;
+  card.append(stage,title,category);fragment.appendChild(card);
+ });
+ iconGrid.appendChild(fragment);
+ if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const cards=[...iconGrid.querySelectorAll(".animated-icon-stage")];
+ const load=el=>{
+  if(el.dataset.loaded==="1"||!window.lottie)return;
+  el.dataset.loaded="1";
+  try{window.lottie.loadAnimation({container:el,renderer:"svg",loop:true,autoplay:true,path:el.dataset.lottie,rendererSettings:{preserveAspectRatio:"xMidYMid meet"}});}catch(error){el.dataset.loaded="error";}
+ };
+ if("IntersectionObserver" in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){load(entry.target);observer.unobserve(entry.target);}}),{rootMargin:"180px"});
+  cards.forEach(el=>observer.observe(el));
+ }else cards.forEach(load);
+}
+
 
 window.addEventListener("message",event=>{if(event.origin!==window.location.origin||event.data?.type!=="clipvi-infographic-height")return;const frame=document.querySelector(".infographic-reference-frame");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(500,event.data.height)+"px";});
