@@ -35,11 +35,12 @@ function loadAssets(){return ASSETS||(ASSETS=(async()=>{
   try{const doc=new DOMParser().parseFromString(await (await fetch("./ui-reference.html")).text(),"text/html");
     ui.css=[...doc.querySelectorAll("style")].map(s=>s.textContent).join("\n").replace(/:root/g,":host").replace(/:hover/g,".active")+"\n.stage{background:transparent!important;border:0!important;box-shadow:none!important}";
     doc.querySelectorAll(".stage").forEach(st=>{const lb=st.querySelector(".label");ui.names.push(lb?lb.textContent.trim():"");if(lb)lb.remove();ui.html.push(st.outerHTML)})}catch(e){console.warn("ClipVi: UI-библиотека недоступна",e)}
-  let info=null;
-  try{let f=document.querySelector(".infographic-reference-frame");if(!f){f=document.createElement("iframe");f.src="./infographic-reference.html";f.style.cssText="position:fixed;left:-9999px;width:800px;height:600px";document.body.appendChild(f)}
+  let info=null,created=false,tmp=null;
+  try{let f=document.querySelector(".infographic-reference-frame");if(!f){created=true;f=document.createElement("iframe");f.src="./infographic-reference.html";f.style.cssText="position:fixed;left:-9999px;width:800px;height:600px";document.body.appendChild(f);tmp=f}
     for(let i=0;i<120&&!info;i++){try{const l=f.contentWindow.clipviInfographicLibrary;if(l&&l.templates&&l.templates.length)info=l}catch(_){}if(!info)await sleep(100)}}catch(_){}
   if(info){let css=info.css;try{const f=document.querySelector(".infographic-reference-frame")||[...document.querySelectorAll("iframe")].find(x=>{try{return x.contentWindow.clipviInfographicLibrary}catch(_){return false}});
       css=[...f.contentDocument.querySelectorAll("style")].map(n=>n.textContent).join("\n")}catch(_){}
+    if(tmp)tmp.remove();
     info={templates:info.templates,css:css.replace(/:root/g,":host")+"\n.stage{background:transparent!important;border:0!important;box-shadow:none!important}"}}
   return{bgCss,subCss,ui,info};
 })())}
@@ -90,7 +91,8 @@ function planEl(seg,i,used,A){
 // ---------- картинки: иконки и логотипы как data-URL (внутри SVG внешние ссылки не грузятся) ----------
 const IMG={};
 const toDataUrl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
-function getImg(key,loader,done){if(key in IMG)return IMG[key];IMG[key]=null;(async()=>{try{IMG[key]=await loader()||false}catch(_){IMG[key]=false}done&&done()})();return null}
+const WARM=[];
+function getImg(key,loader,done){if(key in IMG)return IMG[key];IMG[key]=null;(async()=>{try{IMG[key]=await loader()||false}catch(_){IMG[key]=false}if(IMG[key]){const w=new Image();w.src=IMG[key];WARM.push(w);try{await w.decode()}catch(_){}}done&&done()})();return null}
 const iconUrl=(n,done)=>getImg("i:"+n,async()=>{const r=await fetch("https://api.iconify.design/mdi/"+encodeURIComponent(n)+".svg?color=%232563eb&width=256&height=256");return r.ok?toDataUrl(await r.blob()):null},done);
 function logoUrl(name,done){return getImg("b:"+name.toLowerCase(),async()=>{
   const r=window.clipviLogoSources?await window.clipviLogoSources(name):null,list=r?(r.user?[r.user]:(r.urls||[])):[],W=typeof WORKER_URL!=="undefined"?WORKER_URL:"";
@@ -142,10 +144,13 @@ function makeBg(index,WR,HR,Q,A){
 }
 
 // ---------- узлы сцены ----------
+const SHEETS=new Map();
+function sheet(css){let h=SHEETS.get(css);if(h===undefined){try{h=new CSSStyleSheet();h.replaceSync(css)}catch(_){h=null}SHEETS.set(css,h)}return h}
 function makeItem(css,node){
-  const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0";
-  const sr=host.attachShadow({mode:"open"}),st=document.createElement("style");st.textContent=css+"\n:host{display:block}";sr.append(st,node);
-  return{host,sr,css,node,box:{x:0,y:0,s:1},meta:null};
+  const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform";
+  const sr=host.attachShadow({mode:"open"}),sh=sheet(css+"\n:host{display:block;contain:layout style}");
+  if(sh&&"adoptedStyleSheets" in sr){sr.adoptedStyleSheets=[sh];sr.append(node)}else{const st=document.createElement("style");st.textContent=css+"\n:host{display:block}";sr.append(st,node)}
+  return{host,sr,css,node,box:{x:0,y:0,s:1},meta:null,refresh:true};
 }
 function place(it,x,y,s,z){it.box={x,y,s};it.host.style.transform="translate("+x+"px,"+y+"px) scale("+s+")";it.host.style.zIndex=z}
 const POP="@keyframes cvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}";
@@ -183,21 +188,22 @@ const LOGO_CSS=".row{display:flex;gap:26px;align-items:center;justify-content:ce
 function makeLogos(brands,size,redraw){const r=document.createElement("div");r.className="row";brands.forEach((b,i)=>{const t=logoTile(b.name,size,redraw);t.style.animationDelay=(i*.12)+"s";r.appendChild(t)});const it=makeItem(LOGO_CSS,r);it.local=true;return it}
 
 // ---------- детерминированные «JS»-части шаблонов (копия логики библиотеки) ----------
-function applyDyn(root,lt){
-  root.querySelectorAll(".n").forEach(e=>{const d=e.dataset;if(d.to===undefined)return;const f=+(d.from||0),t=+d.to,dec=+(d.dec||0),dur=Math.max(1,+(d.dur||1500)),p=Math.min(1,Math.max(0,lt*1000/dur)),k=d.lin?p:1-Math.pow(1-p,4),v=f+(t-f)*k;
-    e.textContent=d.pad?String(Math.round(v)).padStart(2,"0"):(d.pre||"")+v.toLocaleString("ru",{minimumFractionDigits:dec,maximumFractionDigits:dec})+(d.suf||"")});
-  root.querySelectorAll(".ty").forEach(e=>{const t=e.dataset.t||"",dl=+(e.dataset.delay||600),sp=+(e.dataset.sp||45),n=Math.max(0,Math.min(t.length,Math.floor((lt*1000-dl)/sp)));e.classList.toggle("on",lt*1000>=dl);e.classList.toggle("done",n>=t.length);e.textContent=t.slice(0,n)});
+function applyDyn(it,lt){
+  const root=it.sr;if(!it._n){it._n=[...root.querySelectorAll(".n")];it._ty=[...root.querySelectorAll(".ty")]}
+  it._n.forEach(e=>{const d=e.dataset;if(d.to===undefined)return;const f=+(d.from||0),t=+d.to,dec=+(d.dec||0),dur=Math.max(1,+(d.dur||1500)),p=Math.min(1,Math.max(0,lt*1000/dur)),k=d.lin?p:1-Math.pow(1-p,4),v=f+(t-f)*k,txt=d.pad?String(Math.round(v)).padStart(2,"0"):(d.pre||"")+v.toLocaleString("ru",{minimumFractionDigits:dec,maximumFractionDigits:dec})+(d.suf||"");if(e.textContent!==txt)e.textContent=txt});
+  it._ty.forEach(e=>{const t=e.dataset.t||"",dl=+(e.dataset.delay||600),sp=+(e.dataset.sp||45),n=Math.max(0,Math.min(t.length,Math.floor((lt*1000-dl)/sp))),txt=t.slice(0,n);e.classList.toggle("on",lt*1000>=dl);e.classList.toggle("done",n>=t.length);if(e.textContent!==txt)e.textContent=txt});
 }
 function liveAnims(it){try{const a=it.host.getAnimations({subtree:true});if(a.length||!it.sr.querySelectorAll)return a}catch(_){}const out=[];it.sr.querySelectorAll("*").forEach(e=>{try{out.push(...e.getAnimations())}catch(_){}});return out}
 
 // ---------- сцена ----------
 async function mount(view,project,audio,playBtn,exportBtn,status){
   const fmt=project.format,[W,H]=fmt==="horizontal"?[1920,1080]:fmt==="square"?[1080,1080]:[1080,1920],S=Math.min(W,H)/REF,WR=W/S,HR=H/S;
-  let ctrl=null;view._clipviPaint=t=>{ctrl&&ctrl.setTime(t)};
+  let ctrl=null;view._clipviPaint=(t,p)=>{ctrl&&ctrl.setTime(t,p)};
   view.style.cssText="position:relative;overflow:hidden;background:#fff;margin:auto;aspect-ratio:"+W+"/"+H+";width:min(100%,calc(min(72vh,820px)*"+W+"/"+H+"))";
   const world=document.createElement("div");world.className="cv-world";world.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;width:"+WR+"px;height:"+HR+"px;overflow:hidden";view.appendChild(world);
   const fit=()=>{world.style.transform="scale("+(view.clientWidth/WR)+")"};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(view);
-  const A=await loadAssets(),redraw=()=>ctrl&&ctrl.refresh();
+  const A=await loadAssets();try{await Promise.race([Promise.all([500,600,700,800,900].map(w=>document.fonts.load(w+' 40px Montserrat','Аб Ab 12'))),sleep(2500)])}catch(_){}
+  const redraw=()=>ctrl&&ctrl.refresh();
   let segs=timeline(project,audio.duration>0&&isFinite(audio.duration)?audio.duration:project.seconds||20,null),sp=null;
   const used=new Set(),plans=project.script.segments.map((s,i)=>planEl(s,i,used,A));
   const rnd=mulberry(project.title.length*131+7),order=[1,2,3,4,5,6,7,8].map(x=>({x,r:rnd()})).sort((a,b)=>a.r-b.r).map(o=>o.x);
@@ -214,29 +220,44 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
     else it=makeIcon(p.icon,redraw);
     return it}
   function fitIn(it,z,cap){const w=it.node.offsetWidth||it.host.offsetWidth||250,h=it.node.offsetHeight||it.host.offsetHeight||250,s=Math.min(z.w/w,z.h/h,cap||1.2);place(it,z.x+(z.w-w*s)/2,z.y+(z.h-h*s)/2,s,3)}
-  function ensure(key,factory,t0){let it=mounted.get(key);if(!it){it=factory();it.t0=t0;it.key=key;world.appendChild(it.host);mounted.set(key,it);if(it.build)it.build();(it.postMount||(()=>{}))()}return it}
-  function setTime(t){
-    t=Math.max(0,t);let k=segs.findIndex(s=>t>=s.a&&t<s.b);if(k<0)k=t<segs[0].a?0:segs.length-1;const s=segs[k],z=zones(k),want=new Set();
-    let ci=s.ch.findIndex(c=>t>=c.a&&t<c.b);if(ci<0)ci=t<s.a?0:s.ch.length-1;const ch=s.ch[ci];
-    const fade=k>0&&t-s.a<.3;
-    if(fade){const pk="bg:"+bgOf(k-1);want.add(pk);ensure(pk,()=>{const b=makeBg(bgOf(k-1),WR,HR,Q,A),it=makeItem(b.css,b.node);it.bg=b;return it},0).host.style.zIndex=1}
-    const bk="bg:"+bgOf(k);want.add(bk);const bgi=ensure(bk,()=>{const b=makeBg(bgOf(k),WR,HR,Q,A),it=makeItem(b.css,b.node);it.bg=b;return it},0);bgi.host.style.zIndex=2;bgi.host.style.opacity=fade?String(cl((t-s.a)/.3)):"1";
-    const ek="el:"+k;want.add(ek);const ei=ensure(ek,()=>buildEl(k),s.a);if(!ei.placed){fitIn(ei,z.el);ei.placed=true}
-    ei.host.style.opacity=k===segs.length-1?"1":String(cl((s.b-t)/.25));
-    const sk="sub:"+k+":"+ci;want.add(sk);
-    const si=ensure(sk,()=>{const g=segs.slice(0,k).reduce((a,x)=>a+x.ch.length,0)+ci,spec={preset:order[g%8],accent:((k*3+g)%11)+1};return makeSub(ch.words,spec,A,accSets[k])},ch.a);
-    if(!si.placed){const w=si.node.offsetWidth||200,h=si.node.offsetHeight||70,sc=Math.min(1,z.sub.mw/w);place(si,z.sub.cx-w*sc/2,z.sub.cy-h*sc/2,sc,5);si.placed=true;si.acc&&si.acc.length&&(void si.host.offsetWidth,si.acc.forEach(a=>a.classList.add("active")))}
-    const br=plans[k].brands;if(!plans[k].mainLogo)br.slice(0,2).forEach((b,j)=>{let o=0;const wc=s.ch.find(c=>b.at<c.o+c.words.length)||s.ch[0];if(t<wc.a)return;const lk="lg:"+k+":"+j;want.add(lk);
-      const li=ensure(lk,()=>makeLogos([b],110,redraw),wc.a);if(!li.placed){const w=li.node.offsetWidth||110,h=li.node.offsetHeight||110;place(li,z.el.x+z.el.w-w-j*(w+12)-4,z.el.y-h*.35,1,4);li.placed=true}});
-    for(const [key,it] of [...mounted]){if(!want.has(key)){it.host.remove();mounted.delete(key)}}
-    for(const it of mounted.values()){const lt=it.local?Math.max(0,t-it.t0):t;
-      if(it.dyn)applyDyn(it.sr,lt);
-      if(it.bg&&it.bg.canvas)it.bg.canvas.seek(Math.round(t*60));
-      for(const a of liveAnims(it)){try{if(a.playState!=="paused")a.pause();a.currentTime=lt*1000}catch(_){}}
-      it.lt=lt;it.svgs=it.sr.querySelectorAll("svg");}
-    ctrl.cur={t,k,ci,items:[...mounted.values()]};
+  function ensure(key,factory,t0){let it=mounted.get(key);if(!it){it=factory();it.t0=t0;it.key=key;it.host.style.visibility="hidden";world.appendChild(it.host);mounted.set(key,it)}return it}
+  const useBg=i=>ensure("bg:"+i,()=>{const b=makeBg(i,WR,HR,Q,A),x=makeItem(b.css,b.node);x.bg=b;return x},0);
+  const useEl=k=>{const it=ensure("el:"+k,()=>buildEl(k),segs[k].a);if(!it.placed){fitIn(it,zones(k).el);it.placed=true}return it};
+  function useSub(k,ci){const ch=segs[k].ch[ci],g=segs.slice(0,k).reduce((a,x)=>a+x.ch.length,0)+ci;
+    const it=ensure("sub:"+k+":"+ci,()=>makeSub(ch.words,{preset:order[g%8],accent:((k*3+g)%11)+1},A,accSets[k]),ch.a);
+    if(!it.placed){const z=zones(k).sub,w=it.node.offsetWidth||200,h=it.node.offsetHeight||70,sc=Math.min(1,z.mw/w);place(it,z.cx-w*sc/2,z.cy-h*sc/2,sc,5);it.placed=true;if(it.acc&&it.acc.length){void it.host.offsetWidth;it.acc.forEach(a=>a.classList.add("active"));it.refresh=true}}
+    return it}
+  function setAll(it,lt,play){for(const a of it.anims){try{if(play){a.currentTime=lt*1000;if(a.playState!=="running")a.play()}else{if(a.playState!=="paused")a.pause();a.currentTime=lt*1000}}catch(_){}}}
+  function drive(it,lt,playing){
+    if(it.refresh||(it.dyn&&(it.tick=(it.tick||0)+1)%20===0)){it.anims=liveAnims(it);it.refresh=false}
+    if(it.pre){if(!it.zeroed){setAll(it,0,false);it.zeroed=true;it.running=false}return}
+    it.zeroed=false;
+    if(playing){
+      const ref=it.anims.find(a=>a.playState==="running"&&a.effect&&a.effect.getComputedTiming().endTime===Infinity)||it.anims.find(a=>a.playState==="running");
+      if(!it.running||(ref&&Math.abs((ref.currentTime||0)/1000-lt)>.2)){setAll(it,lt,true);it.running=true}
+    }else if(it.running||it.lastLt!==lt){setAll(it,lt,false);it.running=false}
+    it.lastLt=lt;
+    if(it.dyn)applyDyn(it,lt);
+    if(it.bg&&it.bg.canvas)it.bg.canvas.seek(Math.round(lt*60));
   }
-  ctrl={setTime,async renderFrame(t){setTime(t);const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(ctrl,await fontCss(),c.getContext('2d'));return c},refresh(){setTime(audio.currentTime||0)},W,H,S,WR,HR,world,A,mounted,
+  function setTime(t,playing){
+    t=Math.max(0,t);let k=segs.findIndex(s=>t>=s.a&&t<s.b);if(k<0)k=t<segs[0].a?0:segs.length-1;const s=segs[k],z=zones(k),want=new Set();
+    let ci=s.ch.findIndex(c=>t>=c.a&&t<c.b);if(ci<0)ci=t<s.a?0:s.ch.length-1;
+    const fade=k>0&&t-s.a<.3,mark=(key,it,pre)=>{want.add(key);it.pre=!!pre;it.host.style.visibility=pre?"hidden":"visible";return it};
+    if(fade){const i=bgOf(k-1);mark("bg:"+i,useBg(i)).host.style.zIndex=1}
+    const bgi=mark("bg:"+bgOf(k),useBg(bgOf(k)));bgi.host.style.zIndex=2;bgi.host.style.opacity=fade?String(cl((t-s.a)/.3)):"1";
+    const ei=mark("el:"+k,useEl(k));ei.host.style.opacity=k===segs.length-1?"1":String(cl((s.b-t)/.25));
+    mark("sub:"+k+":"+ci,useSub(k,ci));
+    const br=plans[k].brands;if(!plans[k].mainLogo)br.slice(0,2).forEach((b,j)=>{const wc=s.ch.find(c=>b.at<c.o+c.words.length)||s.ch[0];if(t<wc.a)return;const lk="lg:"+k+":"+j;
+      const li=ensure(lk,()=>makeLogos([b],110,redraw),wc.a);if(!li.placed){const w=li.node.offsetWidth||110,h=li.node.offsetHeight||110;place(li,z.el.x+z.el.w-w-j*(w+12)-4,z.el.y-h*.35,1,4);li.placed=true}mark(lk,li)});
+    // предсборка следующих узлов: разбор стилей и раскладка происходят заранее, а не в нужный кадр
+    const nx=ci+1<s.ch.length?[k,ci+1]:(k+1<segs.length?[k+1,0]:null);if(nx&&!want.has("sub:"+nx[0]+":"+nx[1]))mark("sub:"+nx[0]+":"+nx[1],useSub(nx[0],nx[1]),true);
+    if(k+1<segs.length&&s.b-t<1.5){const ni=bgOf(k+1);if(!want.has("bg:"+ni))mark("bg:"+ni,useBg(ni),true).host.style.zIndex=2;if(!want.has("el:"+(k+1)))mark("el:"+(k+1),useEl(k+1),true)}
+    for(const [key,it] of [...mounted]){if(!want.has(key)){it.host.remove();mounted.delete(key)}}
+    for(const it of mounted.values())drive(it,it.pre?0:(it.local?Math.max(0,t-it.t0):t),!!playing);
+    ctrl.cur={t,k,ci,items:[...mounted.values()].filter(i=>!i.pre)};
+  }
+  ctrl={setTime,async renderFrame(t){setTime(t);const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(ctrl,await fontCss(),c.getContext('2d'));return c},refresh(){setTime(audio.currentTime||0,!audio.paused&&!audio.ended)},W,H,S,WR,HR,world,A,mounted,
     get segs(){return segs},setQ(q){Q=q;mounted.forEach(it=>it.host.remove());mounted.clear()},getQ:()=>Q,cur:null};
   const rebuild=()=>{const d=audio.duration;if(isFinite(d)&&d>0){segs=timeline(project,d,sp);ctrl.refresh()}};
   audio.addEventListener("loadedmetadata",rebuild);audio.addEventListener("durationchange",rebuild);
