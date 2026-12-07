@@ -893,3 +893,16 @@ nav.island.glass .nav-item i,nav.island.glass .nav-item svg,nav.island.glass .na
 .editor-preview.glass:after,.editor-preview.glass:hover:after{display:none!important;opacity:0!important;background:none!important}
 .editor-preview.glass:hover{transform:none!important}
 .video-canvas{max-width:100%;overflow:hidden}
+
+
+/* Imported Lottie icon collection */
+.library-icon-panel{margin-top:8px}
+.icon-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:13px}
+.animated-icon-card{min-height:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:13px 10px;border:1px solid rgba(255,255,255,.11);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.animated-icon-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.09)}
+.animated-icon-stage{width:76px;height:76px;display:grid;place-items:center;color:#fff}
+.animated-icon-stage svg{width:100%!important;height:100%!important;overflow:visible}
+.animated-icon-card b{font-size:11px;font-weight:700;text-align:center}
+.animated-icon-card>span{font-size:9px;color:rgba(255,255,255,.48);letter-spacing:.04em}
+@media(max-width:520px){.icon-library-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.animated-icon-card{min-height:122px;padding:9px 5px}.animated-icon-stage{width:64px;height:64px}}
+@media(prefers-reduced-motion:reduce){.animated-icon-card{transition:none}}
