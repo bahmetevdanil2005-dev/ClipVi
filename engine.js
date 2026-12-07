@@ -54,6 +54,7 @@ function findBrands(text){
   const re=n=>new RegExp("(?<![\\p{L}\\p{N}])"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[а-яё]{0,3}(?![\\p{L}\\p{N}])","u");
   const add=(name,idx)=>found.push({name,idx});
   lib.forEach(b=>{const n=b[0];if(n.length<2||COMMON.has(n))return;const lat=/^[\x00-\x7f]+$/.test(n);if(lat&&n.length<4&&n!==n.toUpperCase())return;const m=lat?re(n).exec(text):re(n.toLowerCase()).exec(L);if(m)add(n,m.index)});
+  (window.clipviUserLogoNames||[]).forEach(n=>{if(n.length<3)return;const m=re(n.toLowerCase()).exec(L);if(m)add(n,m.index)});
   Object.keys(ALIAS).forEach(k=>{const m=re(k).exec(L);if(m)add(ALIAS[k],m.index)});
   const out=[];found.sort((a,b)=>a.idx-b.idx||b.name.length-a.name.length).forEach(f=>{if(!out.some(o=>o.name===f.name||o.idx===f.idx))out.push(f)});
   return out.map(f=>({name:f.name,domain:"",at:text.slice(0,f.idx).split(/\s+/).length-1}));
@@ -84,11 +85,15 @@ function loadImg(key,urls,done){
   return null;
 }
 function icon(name,done){return loadImg("mdi:"+name,["https://api.iconify.design/mdi/"+encodeURIComponent(name)+".svg?color=%232563eb&width=256&height=256"],done)}
-function logo(name,domain,done){
-  const key=name.toLowerCase(),p=typeof popularBrands!=="undefined"?popularBrands.find(b=>b[0].toLowerCase()===key):null,slug=(p&&(p[3]||p[1]))||key.replace(/[^a-z0-9]/g,""),urls=[];
-  if(slug)urls.push("https://api.iconify.design/logos:"+slug+".svg","https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/"+slug+".svg");
-  if(domain)urls.push("https://www.google.com/s2/favicons?domain="+encodeURIComponent(domain)+"&sz=128");
-  return loadImg("b:"+key,urls,done);
+function logo(name,done){
+  const key="b:"+name.toLowerCase();if(key in imgs)return imgs[key];imgs[key]=null;
+  (async()=>{
+    let r=null;try{r=window.clipviLogoSources?await window.clipviLogoSources(name):null}catch(_){}
+    const list=r?(r.user?[r.user]:(r.urls||[])):[],W=typeof WORKER_URL!=="undefined"?WORKER_URL:"";
+    for(const u of list){try{const res=await fetch(r.user?u:W+"/logo?u="+encodeURIComponent(u));if(!res.ok)continue;const url=URL.createObjectURL(await res.blob()),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});imgs[key]=im;done&&done();return}catch(_){}}
+    imgs[key]=false;done&&done();
+  })();
+  return null;
 }
 // ---------- фоны библиотеки (1–14) ----------
 function makeBg(cv){
@@ -198,17 +203,17 @@ function drawEl(c,z,e,q,t,u,redraw){
     for(let i=0;i<3;i++){const p=eo(q*3-1-i*.5);c.globalAlpha=p;c.fillStyle=i?"rgba(100,116,139,.25)":ACC;rr(c,x0,y+bh*.36+i*bh*.2,iw*(i?.85-.15*i:.5),(i?14:20)*u,8*u);c.fill();c.fillStyle="rgba(100,116,139,.18)";rr(c,x0,y+bh*.36+i*bh*.2+26*u,iw*(.7-.1*i),12*u,6*u);c.fill();c.globalAlpha=1}
   }else if(e.type==="logo"){
     const bs=e.brands.length?e.brands.slice(0,3):[{name:e.title,domain:""}],n=bs.length,sz=Math.min(bh*.8,iw/n*.82);
-    bs.forEach((b,i)=>{const s=bk(q*1.4-i*.2),x=x0+iw/n*(i+.5),y=by+bh/2;c.save();c.translate(x,y);c.scale(s,s);c.fillStyle="#fff";c.shadowColor="rgba(30,64,175,.2)";c.shadowBlur=24*u;rr(c,-sz/2,-sz/2,sz,sz,sz*.22);c.fill();c.shadowBlur=0;
-      const im=logo(b.name,b.domain,redraw);if(im){const r=Math.min(sz*.62/im.width,sz*.62/im.height)||0;const d=im.width&&im.height?[im.width*r,im.height*r]:[sz*.62,sz*.62];c.drawImage(im,-d[0]/2,-d[1]/2,d[0],d[1])}
-      else{c.fillStyle=INK;c.font="900 "+fit(c,b.name,sz*.3,sz*.8,900)+"px "+F;c.fillText(b.name,0,0)}c.restore()});
+    bs.forEach((b,i)=>{const s=bk(q*1.4-i*.2),x=x0+iw/n*(i+.5),y=by+bh/2;c.save();c.translate(x,y);c.scale(s,s);tile(c,-sz/2,-sz/2,sz,b,redraw);c.restore()});
   }
 }
 // ---------- логотипы-плашки, иконка-бейдж и UI-элементы (по мотивам UI-библиотеки) ----------
 function tile(c,x,y,sz,b,rd){
-  c.save();c.fillStyle="#fff";c.shadowColor="rgba(30,64,175,.25)";c.shadowBlur=sz*.18;c.shadowOffsetY=sz*.06;rr(c,x,y,sz,sz,sz*.22);c.fill();c.shadowBlur=0;
-  const im=logo(b.name,b.domain,rd);
+  c.save();c.fillStyle="#fff";c.shadowColor="rgba(30,64,175,.25)";c.shadowBlur=sz*.18;c.shadowOffsetY=sz*.06;rr(c,x,y,sz,sz,sz*.22);c.fill();c.shadowColor="transparent";c.shadowBlur=0;c.shadowOffsetY=0;
+  const im=logo(b.name,rd);
   if(im){const w=im.width||100,h=im.height||100,r=Math.min(sz*.62/w,sz*.62/h);c.drawImage(im,x+sz/2-w*r/2,y+sz/2-h*r/2,w*r,h*r)}
-  else{c.fillStyle=INK;c.textAlign="center";c.textBaseline="middle";c.font="900 "+fit(c,b.name,sz*.28,sz*.82,900)+"px "+F;c.fillText(b.name,x+sz/2,y+sz/2)}
+  else if(im===false){ // заглушка: логотипа нет в библиотеке
+    c.fillStyle="#e0e7ff";c.beginPath();c.arc(x+sz/2,y+sz*.4,sz*.22,0,TAU);c.fill();c.fillStyle=ACC;c.textAlign="center";c.textBaseline="middle";c.font="900 "+sz*.26+"px "+F;c.fillText(b.name.charAt(0).toUpperCase(),x+sz/2,y+sz*.41);
+    c.fillStyle=MUTE;c.font="800 "+fit(c,b.name,sz*.13,sz*.84,800)+"px "+F;c.fillText(b.name,x+sz/2,y+sz*.78)}
   c.restore();
 }
 function overlayBrands(c,el,e,s,t,u,rd){
@@ -268,13 +273,15 @@ function accentWord(c,kind,w,x,cy,ww,sz,t,ap){
 }
 // ---------- движок ----------
 function create(cv,project,audio,repaint){
-  const c=cv.getContext("2d"),bg=makeBg(cv),dur0=20;
+  const c=cv.getContext("2d"),bg=makeBg(cv),dur0=project.seconds||20;
   let segs=timeline(project,audio.duration||dur0,null);
-  const els=[];project.script.segments.forEach((s,i)=>els.push(planEl(s,i,i?els[i-1].type:"")));const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
+  const els=[];project.script.segments.forEach((s,i)=>els.push(planEl(s,i,i?els[i-1].type:"")));els.forEach(x=>{x.brands.forEach(b=>logo(b.name,repaint));if(x.type==="icon")icon(x.icon,repaint)});const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
   const order=[0,1,2,3,4,5,6,7].map((x,i)=>({x,r:rn(i*13+project.title.length)})).sort((a,b)=>a.r-b.r).map(o=>o.x);
   const accSets=project.script.segments.map(s=>new Set((s.accents||[]).map(a=>strip(a).toLowerCase()).filter(Boolean)));
   const bgOf=k=>(base+k*5)%14;
-  (async()=>{if(project.hasVoice===false)return;try{const ab=await project.audioBlob.arrayBuffer(),ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000),buf=await ctx.decodeAudioData(ab);segs=timeline(project,buf.duration,analyse(buf));repaint&&repaint()}catch(e){console.warn("ClipVi: не удалось выровнять озвучку",e)}})();
+  let sp=null;const rebuild=()=>{const d=audio.duration;if(isFinite(d)&&d>0){segs=timeline(project,d,sp);repaint&&repaint()}};
+  audio.addEventListener("loadedmetadata",rebuild);audio.addEventListener("durationchange",rebuild);
+  (async()=>{if(project.hasVoice===false)return;try{const ab=await project.audioBlob.arrayBuffer(),ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000),buf=await ctx.decodeAudioData(ab);sp=analyse(buf);segs=timeline(project,buf.duration,sp);repaint&&repaint()}catch(e){console.warn("ClipVi: не удалось выровнять озвучку",e)}})();
   if(document.fonts)document.fonts.load("900 40px Montserrat").then(()=>repaint&&repaint());
   const vertical=cv.width<=cv.height*1.2;
   function lay(i,w,h){
@@ -289,7 +296,7 @@ function create(cv,project,audio,repaint){
     const lh=sz*1.12,y0=L.cy-(lines.length-1)*lh/2+((ci%3)-1)*cv.height*.012;
     const isAcc=w=>{const k=strip(w).toLowerCase(),o=words.find(x=>x===w);return accSets[s.i].has(k)||(!accSets[s.i].size&&(/\d/.test(w)||(strip(w).length>=2&&strip(w)===strip(w).toUpperCase()&&/[A-ZА-ЯЁ]/.test(strip(w)))))};
     c.save();c.translate(L.cx,L.cy);
-    const lastFade=ci===s.ch.length-1?cl((s.b-t)/.08):1;c.globalAlpha=cl(p*1.6)*lastFade;
+    const lastFade=(ci===s.ch.length-1&&s.i<segs.length-1)?cl((s.b-t)/.08):1;c.globalAlpha=cl(p*1.6)*lastFade;
     let sx=1,sy=1,ty=0,bl=0;
     if(a===0)ty=(1-e)*sz*.35;else if(a===1)sx=sy=.5+.5*bk(p);else if(a===2){bl=10*(1-e);sx=sy=1.1-.1*e}else if(a===3)sy=Math.max(.02,e);else if(a===4)ty=-(1-e)*sz*.5;else if(a===5)sx=Math.max(.02,e);else if(a===6){sx=sy=1.5-.5*e;bl=5*(1-e)}else{ty=-(1-e)*sz*.8;sy=1.5-.5*e}
     c.translate(0,ty);c.scale(sx,sy);c.translate(-L.cx,-L.cy);if(bl>.4&&"filter" in c)c.filter="blur("+bl.toFixed(1)+"px)";
@@ -309,8 +316,8 @@ function create(cv,project,audio,repaint){
     if(k>0&&since<.3){bg(c,bgOf(k-1),t,w,h);c.globalAlpha=eo(since/.3)}
     bg(c,bgOf(k),t,w,h);c.globalAlpha=1;
     const L=lay(k,w,h),e=els[k],q=cl((t-s.a-.2)/Math.max(.8,Math.min(3,(s.b-s.a)*.6)));
-    const ea=cl((t-s.a)/.35)*cl((s.b-t)/.25),u=Math.min(L.el.w/540,L.el.h/340);
-    if(ea>.01){const sc=.86+.14*bk((t-s.a)/.55);c.save();c.globalAlpha=ea;c.translate(L.el.x+L.el.w/2,L.el.y+L.el.h/2);c.scale(sc,sc);c.translate(-L.el.x-L.el.w/2,-L.el.y-L.el.h/2);drawEl(c,L.el,e,q,t,u,repaint);badge(c,L.el,e,u,repaint);c.restore();overlayBrands(c,L.el,e,s,t,u,repaint)}
+    const ea=cl((t-s.a)/.35)*(k===segs.length-1?1:cl((s.b-t)/.25)),u=Math.min(L.el.w/540,L.el.h/340);
+    if(ea>.01){const sc=.86+.14*bk((t-s.a)/.55);c.save();c.globalAlpha=ea;c.translate(L.el.x+L.el.w/2,L.el.y+L.el.h/2);c.scale(sc,sc);c.translate(-L.el.x-L.el.w/2,-L.el.y-L.el.h/2);drawEl(c,L.el,e,q,t,u,repaint);c.restore();overlayBrands(c,L.el,e,s,t,u,repaint)}
     let ci=s.ch.findIndex(x=>t>=x.a&&t<x.b);if(ci<0)ci=t<s.a?0:s.ch.length-1;
     subtitle(s,t,L.sub,ci,order[(gIndex[k]+ci)%8]+Math.floor((gIndex[k]+ci)/8)*8);
   }};
