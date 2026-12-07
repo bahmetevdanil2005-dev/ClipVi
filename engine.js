@@ -208,7 +208,7 @@ function create(cv,project,audio,repaint){
   const order=[0,1,2,3,4,5,6,7].map((x,i)=>({x,r:rn(i*13+project.title.length)})).sort((a,b)=>a.r-b.r).map(o=>o.x);
   const accSets=project.script.segments.map(s=>new Set((s.accents||[]).map(a=>strip(a).toLowerCase()).filter(Boolean)));
   const bgOf=k=>(base+k*5)%14;
-  (async()=>{try{const ab=await project.audioBlob.arrayBuffer(),ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000),buf=await ctx.decodeAudioData(ab);segs=timeline(project,buf.duration,analyse(buf));repaint&&repaint()}catch(e){console.warn("ClipVi: не удалось выровнять озвучку",e)}})();
+  (async()=>{if(project.hasVoice===false)return;try{const ab=await project.audioBlob.arrayBuffer(),ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000),buf=await ctx.decodeAudioData(ab);segs=timeline(project,buf.duration,analyse(buf));repaint&&repaint()}catch(e){console.warn("ClipVi: не удалось выровнять озвучку",e)}})();
   if(document.fonts)document.fonts.load("900 40px Montserrat").then(()=>repaint&&repaint());
   const vertical=cv.width<=cv.height*1.2;
   function lay(i,w,h){
