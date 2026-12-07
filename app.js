@@ -109,7 +109,7 @@ async function createVideoProject(){
   button.disabled=true;button.innerHTML="<span>Создаём сценарий…</span><span>◌</span>";
   try{
     const seconds=Number(document.getElementById("video-duration").value)||40;
-    const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,bgs:backgroundNames})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
+    const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,bgs:backgroundNames,icons:[...new Set(iconItems.map(x=>x.name))],brands:popularBrands.map(b=>b[0])})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
     const scriptData=await scriptResponse.json().catch(()=>({}));
     if(!scriptResponse.ok)throw new Error(scriptData.error||"Не удалось создать сценарий");
     if(!Array.isArray(scriptData.segments)||!scriptData.segments.length)throw new Error("Worker вернул пустой сценарий");
@@ -178,6 +178,40 @@ function openVideoEditor(project){
   side.append(scriptHead,assetSummary,segmentList,audio);layout.append(preview,side);view.append(heading,title,lead,layout);
   showView("editor");
   setupVideoCanvas(canvas,project,audio,play,exportButton,status);
+  buildPlayer(canvas,audio,play,preview);
+}
+
+function buildPlayer(canvas,audio,playButton,preview){
+  if(!document.getElementById("clipvi-player-style")){
+    const st=document.createElement("style");st.id="clipvi-player-style";
+    st.textContent=".cp-stage{position:relative;display:grid;place-items:center;border-radius:22px;overflow:hidden;background:#05070c;box-shadow:0 20px 60px rgba(0,0,0,.45)}.cp-stage canvas{display:block;max-width:100%;max-height:min(72vh,820px);width:auto;height:auto;cursor:pointer}.cp-stage:fullscreen{border-radius:0;background:#000}.cp-stage:fullscreen canvas{max-height:100vh;max-width:100vw}.cp-big{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:grid;place-items:center;cursor:pointer;transition:.25s}.cp-big svg{width:36px;height:36px;fill:#fff;margin-left:4px}.cp-big.hide{opacity:0;pointer-events:none;transform:scale(.85)}.cp-bar{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}.cp-bar button{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;cursor:pointer}.cp-bar button svg{width:20px;height:20px;fill:#fff}.cp-time{font:700 12px/1 Montserrat,sans-serif;color:rgba(255,255,255,.72);white-space:nowrap;font-variant-numeric:tabular-nums}.cp-seek{flex:1;min-width:60px;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;outline:0;cursor:pointer;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.2) var(--p,0%))}.cp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}.cp-seek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}";
+    document.head.appendChild(st);
+  }
+  const ic={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',vol:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',mute:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13 .6L14.6 11l-1.4-1.4-1.4 1.4L13.2 12.4l-1.4 1.4 1.4 1.4 1.4-1.4 1.4 1.4 1.4-1.4-1.4-1.4 1.4-1.4z"/></svg>',full:'<svg viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zM5 14h2v3h3v2H5zm12 0h2v5h-5v-2h3z"/></svg>'};
+  const stage=document.createElement("div");stage.className="cp-stage";canvas.replaceWith(stage);
+  const big=document.createElement("button");big.type="button";big.className="cp-big";big.setAttribute("aria-label","Воспроизвести");big.innerHTML=ic.play;stage.append(canvas,big);
+  const mk=(label,html)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",label);b.innerHTML=html;return b;};
+  const bar=document.createElement("div");bar.className="cp-bar";
+  const pb=mk("Воспроизвести / пауза",ic.play),time=document.createElement("span"),seek=document.createElement("input"),mute=mk("Звук",ic.vol),fs=mk("На весь экран",ic.full);
+  time.className="cp-time";seek.className="cp-seek";seek.type="range";seek.min=0;seek.max=1000;seek.value=0;seek.setAttribute("aria-label","Перемотка");
+  bar.append(pb,time,seek,mute,fs);stage.after(bar);
+  playButton.style.display="none";audio.controls=false;
+  const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+  const dur=()=>isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
+  let running=false,seeking=false;
+  function ui(){const d=dur(),t=audio.currentTime||0,playing=!audio.paused&&!audio.ended;time.textContent=fmt(t)+" / "+fmt(d);if(!seeking)seek.value=d?Math.round(t/d*1000):0;seek.style.setProperty("--p",(d?t/d*100:0)+"%");pb.innerHTML=playing?ic.pause:ic.play;big.classList.toggle("hide",playing);}
+  function tick(){canvas._clipviPaint(audio.currentTime||0);ui();if(!audio.paused&&!audio.ended)requestAnimationFrame(tick);else running=false;}
+  canvas._clipviKick=()=>{if(!running){running=true;requestAnimationFrame(tick);}};
+  const toggle=()=>playButton.click();
+  pb.addEventListener("click",toggle);big.addEventListener("click",toggle);canvas.addEventListener("click",toggle);
+  seek.addEventListener("input",()=>{seeking=true;audio.currentTime=seek.value/1000*dur();canvas._clipviPaint(audio.currentTime);ui();});
+  seek.addEventListener("change",()=>{seeking=false;});
+  ["play","pause","ended","loadedmetadata","durationchange"].forEach(ev=>audio.addEventListener(ev,()=>{canvas._clipviPaint(audio.currentTime||0);ui();}));
+  mute.addEventListener("click",()=>{audio.muted=!audio.muted;mute.innerHTML=audio.muted?ic.mute:ic.vol;});
+  fs.addEventListener("click",()=>{const f=stage.requestFullscreen||stage.webkitRequestFullscreen;if(f)f.call(stage);});
+  preview.tabIndex=0;
+  preview.addEventListener("keydown",ev=>{if(ev.target!==preview)return;if(ev.code==="Space"){ev.preventDefault();toggle();}else if(ev.code==="ArrowRight"||ev.code==="ArrowLeft"){audio.currentTime=Math.min(dur(),Math.max(0,(audio.currentTime||0)+(ev.code==="ArrowRight"?5:-5)));canvas._clipviPaint(audio.currentTime);ui();}});
+  ui();
 }
 function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   if(renderFrame)cancelAnimationFrame(renderFrame);
@@ -455,7 +489,8 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   }
   const engine=window.ClipViEngine.create(canvas,project,audio,()=>paint(audio.currentTime||0));
   function paint(time){engine.paint(time);}
-  function frame(){paint(audio.currentTime||0);if(!audio.paused&&!audio.ended)renderFrame=requestAnimationFrame(frame);}
+  canvas._clipviPaint=paint;
+  function frame(){if(canvas._clipviKick){canvas._clipviKick();return;}paint(audio.currentTime||0);if(!audio.paused&&!audio.ended)renderFrame=requestAnimationFrame(frame);}
   audio.addEventListener("loadedmetadata",()=>paint(0),{once:true});
   playButton.addEventListener("click",async()=>{if(audio.paused){try{await audio.play();playButton.textContent="Ⅱ Пауза";frame();}catch(e){status.textContent="Не удалось воспроизвести аудио";}}else{audio.pause();playButton.textContent="▶ Продолжить";}});
   audio.addEventListener("ended",()=>{playButton.textContent="▶ Повторить";paint(0);});
