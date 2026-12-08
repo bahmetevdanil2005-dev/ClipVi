@@ -182,12 +182,25 @@ function makeIcon(name,redraw){
   return it;
 }
 function logoTile(name,size,redraw){
-  const t=document.createElement("div");t.className="lg";t.style.cssText="width:"+size+"px;height:"+size+"px";const img=document.createElement("img");img.alt="";
+  const t=document.createElement("div");t.className="lg";t.style.cssText="width:"+size+"px;height:"+size+"px";
+  const brand=name.toLowerCase();
+  const colors={
+    "яндекс":["#ffdb4d","#171717"],"сбер":["#20a957","#fff"],"сбербанк":["#20a957","#fff"],
+    "т-банк":["#111827","#fff"],"тинькофф":["#111827","#fff"],"втб":["#00a3e0","#fff"],
+    "альфа-банк":["#ef3124","#fff"],"озон":["#005bff","#fff"],"wildberries":["#cb11ab","#fff"],
+    "вконтакте":["#0077ff","#fff"],"vk":["#0077ff","#fff"],"telegram":["#229ed9","#fff"],
+    "youtube":["#ff0033","#fff"],"google":["#fff","#4285f4"],"apple":["#171717","#fff"],
+    "microsoft":["#fff","#222"],"nvidia":["#76b900","#111"],"tiktok":["#111","#fff"],
+    "пятёрочка":["#e60028","#fff"],"магнит":["#e31e24","#fff"]
+  };
+  const pair=colors[brand]||["#202938","#fff"];
+  t.style.setProperty("--logo-bg",pair[0]);t.style.setProperty("--logo-fg",pair[1]);
+  const img=document.createElement("img");img.alt="";
   const stub=()=>{img.remove();t.innerHTML='<div class="dot">'+esc(name.charAt(0).toUpperCase())+'</div><div class="nm">'+esc(name)+'</div>'};
-  const apply=()=>{const u=IMG["b:"+name.toLowerCase()];if(u)img.src=u;else if(u===false)stub()};
+  const apply=()=>{const u=IMG["b:"+brand];if(u)img.src=u;else if(u===false)stub()};
   const u0=logoUrl(name,()=>{apply();redraw&&redraw()});t.appendChild(img);if(u0)img.src=u0;else if(u0===false)stub();return t;
 }
-const LOGO_CSS=".row{display:flex;gap:26px;align-items:center;justify-content:center}.lg{border-radius:22%;background:#fff;box-shadow:0 18px 50px rgba(30,64,175,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:cvpop .6s cubic-bezier(.34,1.56,.64,1) both}.lg img{width:62%;height:62%;object-fit:contain}.dot{width:42%;aspect-ratio:1;border-radius:50%;background:#e0e7ff;color:#2563eb;font:900 40px/1 Montserrat,sans-serif;display:grid;place-items:center}.nm{margin-top:8px;font:800 15px/1.1 Montserrat,sans-serif;color:#64748b;max-width:86%;text-align:center}"+POP;
+const LOGO_CSS=".row{display:flex;gap:26px;align-items:center;justify-content:center}.lg{box-sizing:border-box;border:0;border-radius:28%;background:var(--logo-bg,#202938);color:var(--logo-fg,#fff);box-shadow:0 18px 50px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:cvpop .6s cubic-bezier(.34,1.56,.64,1) both;overflow:hidden}.lg img{display:block;width:76%;height:76%;padding:0;background:transparent;object-fit:contain;border:0;border-radius:0}.dot{width:42%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.2);color:var(--logo-fg,#fff);font:900 40px/1 Montserrat,sans-serif;display:grid;place-items:center}.nm{margin-top:8px;font:800 15px/1.1 Montserrat,sans-serif;color:var(--logo-fg,#fff);max-width:86%;text-align:center}"+POP;
 function makeLogos(brands,size,redraw){const r=document.createElement("div");r.className="row";brands.forEach((b,i)=>{const t=logoTile(b.name,size,redraw);t.style.animationDelay=(i*.12)+"s";r.appendChild(t)});const it=makeItem(LOGO_CSS,r);it.local=true;return it}
 
 // ---------- детерминированные «JS»-части шаблонов (копия логики библиотеки) ----------
