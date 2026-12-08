@@ -278,7 +278,10 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     ];
     const category=categories.find(c=>c.keys.some(k=>text.includes(k)));
     const templates=infographicLibrary.templates;
-    const selected=(category&&templates.find(t=>category.names.includes(t.name)))||templates.find(t=>t.name===plan.infographic)||templates[1];
+    const requested=String(segment.infographic||"").trim();
+    const selected=(requested&&templates.find(t=>t.name===requested))||
+      (category&&templates.find(t=>category.names.includes(t.name)));
+    // Не подставляем случайный глобальный шаблон, если смысл реплики ему не соответствует.
     if(!selected)return null;
     const doc=document.implementation.createHTMLDocument("ClipVi infographic");
     const style=doc.createElement("style");style.textContent=infographicLibrary.css;doc.head.appendChild(style);
@@ -286,11 +289,12 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     stage.innerHTML=selected.html;
     const card=stage.querySelector(".c");if(card){card.style.width="88%";card.style.maxHeight="94%";}
     // Меняем только текстовые подписи внутри оригинального шаблона, сохраняя его структуру и стили.
-    const phrase=(segment.text||"").replace(/[.!?].*$/,"").trim();
+    const visual=segment.el||{};
+    const titleText=String(visual.title||"").trim();
     const labelNodes=[...stage.querySelectorAll("small")];
-    if(labelNodes.length&&phrase)labelNodes[0].textContent=phrase.slice(0,42);
-    const titleNode=stage.querySelector(".c b");
-    if(titleNode&&phrase&&titleNode.textContent.length<24)titleNode.textContent=phrase.slice(0,28);
+    const itemTexts=Array.isArray(visual.items)?visual.items:[];
+    if(titleText){const titleNode=stage.querySelector(".c b");if(titleNode)titleNode.textContent=titleText.slice(0,32);}
+    labelNodes.forEach((node,index)=>{if(itemTexts[index])node.textContent=String(itemTexts[index]).slice(0,28)});
     const css=[...doc.querySelectorAll("style")].map(x=>x.textContent).join("\n");
     const markup=stage.outerHTML;
     const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="640" height="400"><foreignObject x="0" y="0" width="640" height="400"><xhtml:div style="width:640px;height:400px;overflow:hidden;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)"><xhtml:style>'+css+'</xhtml:style>'+markup+'</xhtml:div></foreignObject></svg>';
@@ -318,8 +322,10 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     if(visualAssignments.has(segment.index))return visualAssignments.get(segment.index);
     const value=(segment.text||"").toLocaleLowerCase("ru-RU");
     const match=visualRules.find(rule=>rule.keys.some(key=>value.includes(key)));
+    const requested=String(segment.el?.icon||"").trim();
+    const requestedAllowed=requested&&(iconItems||[]).some(item=>item.name===requested);
     const previous=visualAssignments.get(segment.index-1)?.name;
-    let name=match?.icon||fallbackVisuals[segment.index%fallbackVisuals.length];
+    let name=requestedAllowed?requested:(match?.icon||"lightbulb");
     if(name===previous)name=fallbackVisuals[(fallbackVisuals.indexOf(name)+1)%fallbackVisuals.length];
     const item={name,image:null};visualAssignments.set(segment.index,item);
     if(!iconImages.has(name)){
