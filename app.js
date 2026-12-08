@@ -559,9 +559,9 @@ function showError(message,error){
    catch(copyError){const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();panel.querySelector(".clipvi-error-copy-status").textContent=ok?"Скопировано":"Не удалось скопировать — выделите текст ошибки вручную";}
   });
  }
- panel.dataset.error=details;panel.querySelector(".clipvi-error-details").textContent=details;panel.hidden=false;try{localStorage.setItem("clipvi-last-error",JSON.stringify({details,at:new Date().toISOString()}));}catch(storageError){}
+ panel.dataset.error=details;panel.querySelector(".clipvi-error-details").textContent=details;panel.hidden=false;
 }
-window.addEventListener("DOMContentLoaded",()=>{try{const saved=JSON.parse(localStorage.getItem("clipvi-last-error")||"null");if(saved?.details)showError("Последняя ошибка (сохранена): "+saved.at,new Error(saved.details));}catch(error){}});
+window.addEventListener("DOMContentLoaded",()=>{try{localStorage.removeItem("clipvi-last-error");}catch(storageError){}});
 function toast(message){
  const text=String(message??"");
  if(/ошиб|не удалось|недоступ|не уда[её]тся|не хватает места|запретил запись/i.test(text)){showError(text);return;}
