@@ -316,6 +316,7 @@ function create(cv,project,audio,repaint){
     if(k>0&&since<.3){bg(c,bgOf(k-1),t,w,h);c.globalAlpha=eo(since/.3)}
     bg(c,bgOf(k),t,w,h);c.globalAlpha=1;
     const L=lay(k,w,h),e=els[k],q=cl((t-s.a-.2)/Math.max(.8,Math.min(3,(s.b-s.a)*.6)));
+    if(e.type==="logo"){L.el={x:w*.12,y:h*.10,w:w*.76,h:h*.66};L.sub={cx:w/2,cy:h*.87,mw:w*.88};}
     const ea=cl((t-s.a)/.35)*(k===segs.length-1?1:cl((s.b-t)/.25)),u=Math.min(L.el.w/540,L.el.h/340);
     if(ea>.01){const sc=.86+.14*bk((t-s.a)/.55);c.save();c.globalAlpha=ea;c.translate(L.el.x+L.el.w/2,L.el.y+L.el.h/2);c.scale(sc,sc);c.translate(-L.el.x-L.el.w/2,-L.el.y-L.el.h/2);drawEl(c,L.el,e,q,t,u,repaint);c.restore();overlayBrands(c,L.el,e,s,t,u,repaint)}
     let ci=s.ch.findIndex(x=>t>=x.a&&t<x.b);if(ci<0)ci=t<s.a?0:s.ch.length-1;
