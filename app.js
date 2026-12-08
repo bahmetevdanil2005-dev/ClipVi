@@ -288,13 +288,30 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     const stage=doc.createElement("div");stage.className="stage";stage.style.cssText="width:640px;height:400px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;background:transparent;";
     stage.innerHTML=selected.html;
     const card=stage.querySelector(".c");if(card){card.style.width="88%";card.style.maxHeight="94%";}
-    // Меняем только текстовые подписи внутри оригинального шаблона, сохраняя его структуру и стили.
+    // Полностью переписываем видимый текст шаблона под текущую реплику.
+    // Это не даёт старым демо-надписям про сайты, заявки и разработку просачиваться в видео.
     const visual=segment.el||{};
-    const titleText=String(visual.title||"").trim();
-    const labelNodes=[...stage.querySelectorAll("small")];
     const itemTexts=Array.isArray(visual.items)?visual.items:[];
-    if(titleText){const titleNode=stage.querySelector(".c b");if(titleNode)titleNode.textContent=titleText.slice(0,32);}
-    labelNodes.forEach((node,index)=>{if(itemTexts[index])node.textContent=String(itemTexts[index]).slice(0,28)});
+    const walker=doc.createTreeWalker(stage,NodeFilter.SHOW_TEXT);
+    const textNodes=[];
+    while(walker.nextNode()){
+      const node=walker.currentNode,parent=node.parentElement;
+      if(!parent||parent.closest("svg,style,script"))continue;
+      if(!node.nodeValue.trim())continue;
+      textNodes.push(node);
+    }
+    textNodes.forEach((node,index)=>{
+      const replacement=itemTexts[index];
+      node.nodeValue=replacement==null?"":String(replacement).slice(0,36);
+      const parent=node.parentElement;
+      if(parent&&parent.hasAttribute("data-to")){
+        parent.removeAttribute("data-to");parent.removeAttribute("data-from");
+        parent.removeAttribute("data-pre");parent.removeAttribute("data-suf");
+        parent.classList.remove("n");
+      }
+    });
+    const titleNode=stage.querySelector(".c b");
+    if(titleNode&&visual.title)titleNode.textContent=String(visual.title).slice(0,32);
     const css=[...doc.querySelectorAll("style")].map(x=>x.textContent).join("\n");
     const markup=stage.outerHTML;
     const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="640" height="400"><foreignObject x="0" y="0" width="640" height="400"><xhtml:div style="width:640px;height:400px;overflow:hidden;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)"><xhtml:style>'+css+'</xhtml:style>'+markup+'</xhtml:div></foreignObject></svg>';
