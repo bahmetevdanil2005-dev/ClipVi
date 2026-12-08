@@ -63,6 +63,7 @@ function planEl(seg,i,prev){
   const s=seg.text,e=seg.el||{},low=s.toLowerCase(),num=s.match(/\d[\d\s.,]*\d|\d/),pct=/%|процент/i.test(s);
   const found=findBrands(s);(seg.brands||[]).forEach(b=>{if(b&&b.name&&!found.some(f=>f.name.toLowerCase()===b.name.toLowerCase()))found.push({name:b.name,domain:b.domain||"",at:0})});
   let type=TYPES.includes(e.type)?e.type:"";
+  if(found.length)type="logo";
   if(/^(stat|ring|bars|line)$/.test(type)&&!num&&!e.value)type="";
   if(type==="logo"&&!found.length&&!seg.ad)type="";
   if(!type){
