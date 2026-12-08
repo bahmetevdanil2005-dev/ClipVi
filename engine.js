@@ -209,12 +209,10 @@ function drawEl(c,z,e,q,t,u,redraw){
 }
 // ---------- логотипы-плашки, иконка-бейдж и UI-элементы (по мотивам UI-библиотеки) ----------
 function tile(c,x,y,sz,b,rd){
-  c.save();c.fillStyle="#fff";c.shadowColor="rgba(30,64,175,.25)";c.shadowBlur=sz*.18;c.shadowOffsetY=sz*.06;rr(c,x,y,sz,sz,sz*.22);c.fill();c.shadowColor="transparent";c.shadowBlur=0;c.shadowOffsetY=0;
+  c.save();
   const im=logo(b.name,rd);
-  if(im){const w=im.width||100,h=im.height||100,r=Math.min(sz*.62/w,sz*.62/h);c.drawImage(im,x+sz/2-w*r/2,y+sz/2-h*r/2,w*r,h*r)}
-  else if(im===false){ // заглушка: логотипа нет в библиотеке
-    c.fillStyle="#e0e7ff";c.beginPath();c.arc(x+sz/2,y+sz*.4,sz*.22,0,TAU);c.fill();c.fillStyle=ACC;c.textAlign="center";c.textBaseline="middle";c.font="900 "+sz*.26+"px "+F;c.fillText(b.name.charAt(0).toUpperCase(),x+sz/2,y+sz*.41);
-    c.fillStyle=MUTE;c.font="800 "+fit(c,b.name,sz*.13,sz*.84,800)+"px "+F;c.fillText(b.name,x+sz/2,y+sz*.78)}
+  if(im){const w=im.width||100,h=im.height||100,r=Math.min(sz*.92/w,sz*.92/h);c.drawImage(im,x+sz/2-w*r/2,y+sz/2-h*r/2,w*r,h*r)}
+  else if(im===false){c.fillStyle=MUTE;c.textAlign="center";c.textBaseline="middle";c.font="800 "+fit(c,b.name,sz*.2,sz*.94,800)+"px "+F;c.fillText(b.name,x+sz/2,y+sz/2)}
   c.restore();
 }
 function overlayBrands(c,el,e,s,t,u,rd){
