@@ -188,7 +188,7 @@ function logoTile(name,size,redraw){
   const apply=()=>{const u=IMG["b:"+name.toLowerCase()];if(u)img.src=u;else if(u===false)stub()};
   const u0=logoUrl(name,()=>{apply();redraw&&redraw()});t.appendChild(img);if(u0)img.src=u0;else if(u0===false)stub();return t;
 }
-const LOGO_CSS=".row{display:flex;gap:26px;align-items:center;justify-content:center}.lg{box-sizing:border-box;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:cvpop .6s cubic-bezier(.34,1.56,.64,1) both;overflow:visible}.lg img{display:block;width:92%;height:92%;padding:0;background:transparent;object-fit:contain;border:0;border-radius:0;box-shadow:none}.lg-fallback{font:800 18px/1.1 Montserrat,sans-serif;color:#fff;text-align:center}"+POP;
+const LOGO_CSS=".row{display:flex;gap:26px;align-items:center;justify-content:center}.lg{box-sizing:border-box;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:cvpop .6s cubic-bezier(.34,1.56,.64,1) both;overflow:visible}.lg img{display:block;width:92%;height:92%;padding:0;background:transparent;object-fit:contain;border:0;border-radius:14%;box-shadow:none}.lg-fallback{font:800 18px/1.1 Montserrat,sans-serif;color:#fff;text-align:center}"+POP;
 function makeLogos(brands,size,redraw){const r=document.createElement("div");r.className="row";brands.forEach((b,i)=>{const t=logoTile(b.name,size,redraw);t.style.animationDelay=(i*.12)+"s";r.appendChild(t)});const it=makeItem(LOGO_CSS,r);it.local=true;return it}
 
 // ---------- детерминированные «JS»-части шаблонов (копия логики библиотеки) ----------
