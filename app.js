@@ -438,7 +438,9 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     // Один визуальный объект на фразу. Он закреплён в своей зоне;
     // субтитр занимает только свободную часть кадра.
     const currentVisual=visualAssignments.get(active?.index)||visualForSegment(active);
-    const visualIsInfographic=Boolean(active&&active.index%2===1);
+    // Инфографика появляется только если для этой реплики действительно найден подходящий шаблон.
+    const libraryImage=makeLibraryInfographic(active);
+    const visualIsInfographic=Boolean(libraryImage);
     const visualSide=(active?.index||0)%2===0?"left":"right";
     const visualCenterX=visualSide==="left"?w*.245:w*.755;
     const textCenterX=visualSide==="left"?w*.70:w*.30;
@@ -483,7 +485,6 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     // Показываем исходный шаблон из библиотеки ClipVi без собственной перерисовки.
     if(visualIsInfographic){
       const infoAlpha=Math.max(0,Math.min(1,Math.min(local/.18,(1-local)/.16)));
-      const libraryImage=makeLibraryInfographic(active);
       if(libraryImage?.complete&&libraryImage.naturalWidth){
         const cardW=Math.min(w*.62,h*.48),cardH=cardW*.625;
         ctx.save();ctx.globalAlpha=infoAlpha;
