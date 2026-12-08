@@ -310,8 +310,6 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
         parent.classList.remove("n");
       }
     });
-    const titleNode=stage.querySelector(".c b");
-    if(titleNode&&visual.title)titleNode.textContent=String(visual.title).slice(0,32);
     const css=[...doc.querySelectorAll("style")].map(x=>x.textContent).join("\n");
     const markup=stage.outerHTML;
     const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="640" height="400"><foreignObject x="0" y="0" width="640" height="400"><xhtml:div style="width:640px;height:400px;overflow:hidden;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)"><xhtml:style>'+css+'</xhtml:style>'+markup+'</xhtml:div></foreignObject></svg>';
