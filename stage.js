@@ -82,7 +82,7 @@ function planEl(seg,i,used,A){
     if(!cands)cands=["i:Знаете ли вы","icon","u5","i:Уведомление","i:Пункты","u17"];
     cands=cands.filter(has);pickKey=cands.find(c=>!used.has(c))||cands[0]||"icon";
   }
-  if(brands.length&&!pickKey)pickKey="logo";
+  if(brands.length)pickKey="logo";
   used.add(pickKey);
   const kw=ICONKW.find(r=>r[0].test(low)),ws=s.replace(/[.!?…]+$/,"").split(/\s+/);
   return{key:pickKey,brands,mainLogo:pickKey==="logo",title:(e.title||(seg.accents&&seg.accents[0])||ws.slice(0,3).join(" ")).slice(0,28),num:num?num[0].replace(/\s/g,"").replace(",","."):"",icon:(typeof iconItems!=="undefined"&&e.icon&&iconItems.some(x=>x.name===e.icon))?e.icon:(kw?kw[1]:"star-pulsating-loop")};
