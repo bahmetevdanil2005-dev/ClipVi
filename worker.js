@@ -24,6 +24,7 @@ function getText(data) {
   const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
   return (parts || []).map(p => p.text || "").join("").trim();
 }
+const EL_TYPES = ["icon","ui_rings","ui_battery","ui_faceid","ui_toggle","ui_orb","ui_window","ui_chat","ui_voice","ui_reactions","ui_clock","ui_folder","stat","bars","ring","line","versus","checklist","steps","notify","search","ai","fact","logo"];
 function parseScript(data) {
   try {
     const raw = getText(data).replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, "");
@@ -32,17 +33,18 @@ function parseScript(data) {
     out.segments = out.segments.map(s => ({
       text: String(s.text || "").trim(),
       ad: Boolean(s.ad),
+      accents: Array.isArray(s.accents) ? s.accents.map(x => String(x).trim()).filter(Boolean).slice(0, 2) : [],
+      el: s.el && typeof s.el === "object" ? {
+        kind: ["infographic", "ui", "icon"].includes(s.el.kind) ? s.el.kind : "",
+        name: String(s.el.name || "").trim().slice(0, 60),
+        title: String(s.el.title || "").trim().slice(0, 40),
+        icon: String(s.el.icon || "").trim().slice(0, 40),
+        value: String(s.el.value || "").trim().slice(0, 16),
+        items: Array.isArray(s.el.items) ? s.el.items.map(x => String(x).trim().slice(0, 34)).filter(Boolean).slice(0, 4) : []
+      } : null,
       brands: Array.isArray(s.brands) ? s.brands.filter(x => x && x.name).map(x => ({
         name: String(x.name).trim(), domain: String(x.domain || "").trim()
-      })) : [],
-      el: s.el && typeof s.el === "object" ? {
-        type: String(s.el.type || "").trim(),
-        title: String(s.el.title || "").trim().slice(0, 48),
-        value: String(s.el.value || "").trim().slice(0, 24),
-        items: Array.isArray(s.el.items) ? s.el.items.map(x => String(x).trim().slice(0, 36)).slice(0, 16) : [],
-        icon: String(s.el.icon || "").trim()
-      } : {},
-      infographic: String(s.infographic || "").trim().slice(0, 64)
+      })) : []
     })).filter(s => s.text);
     return out.segments.length >= 3 ? out : null;
   } catch (_) { return null; }
@@ -109,29 +111,31 @@ const SYSTEM = [
 "Развивай мысль последовательно и объясняй незнакомые имена, термины и причинно-следственные связи простым языком.",
 "Не выдумывай факты, цитаты, мотивы, даты, статистику и последствия. Неуверенные сведения обозначай как неподтверждённые.",
 "Пиши естественными фразами по 8–22 слова, используй плавные переходы, избегай воды и повторов. Финал должен дать ясный вывод.",
-"Длительность: используй seconds из запроса. Ориентир — 1.9–2.1 русских слова в секунду: 60 секунд ≈ 115–125 слов, 30 секунд ≈ 55–65, 90 секунд ≈ 170–190.",
+"Длительность определяется ЧИСЛОМ СЛОВ: озвучка идёт с постоянной скоростью. В запросе указан target_words — суммарное число слов всех реплик должно быть в пределах ±5% от него. Считай слова, не недобирай и не перебирай.",
 "Реплики предназначены для озвучки: без эмодзи, хештегов, скобок и режиссёрских ремарок. Числа пиши словами.",
 "Выбери фон из переданного списка. Названные в реплике компании/сервисы добавляй в brands: name и domain. Не выдумывай бренды.",
-"Для КАЖДОЙ реплики отдельно спроектируй el: выбирай тип только из списка допустимых типов, исходя из главной мысли именно этой реплики. Не ставь график, кольцо, счётчик или сравнение, если в тексте нет конкретных чисел, измерений или явного сравнения.",
-"Допустимые типы el.type: stat, bars, ring, line, versus, checklist, steps, notify, search, ai, fact, icon, ui_rings, ui_battery, ui_faceid, ui_toggle, ui_orb, ui_window, ui_chat, ui_voice, ui_reactions, ui_clock, ui_folder. Если нет точного подходящего элемента — используй fact или icon.",
-"el.title — короткий смысловой заголовок 2–5 слов, не обрезок первой фразы. el.value — только реально названное в реплике число/значение, иначе пустая строка. el.items — массив коротких текстов для ВСЕХ текстовых надписей внутри выбранного шаблона, в порядке чтения сверху вниз и слева направо (до 16 элементов). Перепиши каждую надпись под текущую реплику: заголовки, подписи, кнопки, статусы, названия карточек и значения. Если конкретное значение/цифра не названы в сценарии, не выдумывай их: замени нейтральной подписью без числа. Не оставляй слова из исходной темы шаблона (например, сайт, заявка, макет, запуск), если реплика не о них. Не добавляй лишних сущностей. el.icon — короткое имя подходящей иконки из списка, иначе пустая строка.",
-"Выбирай infographic только из переданного списка инфографики и только когда конкретная структура подходит смыслу реплики. Если подходящего шаблона нет, верни пустую строку. Не вставляй текст всей реплики в подпись инфографики.",
-"Избегай одинаковых визуалов в соседних репликах. Не повторяй элемент ради заполнения экрана: простая иконка или чистая типографика лучше неуместной инфографики.",
-"Верни только JSON: title, background, segments. У каждой реплики поля text, ad, brands, el, infographic."
+"Реплика = одна законченная мысль (5–20 слов). Для КАЖДОЙ реплики выбери элемент кадра el СТРОГО ПО СМЫСЛУ из готовой библиотеки: он должен дополнять сказанное, а не украшать. kind: infographic (name — ТОЧНОЕ название из списка инфографики), ui (name — ТОЧНОЕ название из списка UI-элементов) или icon (name пустая, icon — одно имя из списка иконок). Ничего не придумывай: названия только из переданных списков, без изменений.",
+"Подбирай по смыслу: число или процент в реплике — счётчики, кольца, графики; сравнение — сравнивающие карточки; этапы — шаги и дорожные карты; безопасность — Face ID; включить/отключить/VPN — переключатель; ИИ — шар Siri или запрос к AI; сообщения — чаты Telegram; голос — голосовое; лайки — реакции; программа — окно Windows. Не повторяй один name подряд, чередуй infographic, ui и icon. title — до 3 слов (подпись элемента), value — число ТОЛЬКО если оно есть в реплике, иначе пустая строка; items — до 4 коротких пунктов из смысла реплики.",
+"Если в реплике названа компания или сервис из переданного списка брендов, добавь её в brands (name строго как в списке, domain — сайт).",
+"accents: 1–2 самых сильных слова реплики (число, имя, ключевой термин) — записывай ТОЧНО так, как они стоят в text.",
+"Верни только JSON: title, background, segments. У каждой реплики поля text, ad, brands, accents, el."
 ].join("\n");
 
 async function makeScript(b, env) {
   const prompt = String(b.prompt || "").trim();
   if (!prompt) throw new Error("Укажи тему видео");
   const seconds = Math.min(600, Math.max(10, Number(b.seconds) || 40));
+  const wps = Math.min(3.4, Math.max(1.6, Number(b.wps) || 2.4));
+  const target = Math.round(seconds * wps);
   const bgs = Array.isArray(b.bgs) ? b.bgs.filter(x => typeof x === "string").slice(0, 100) : [];
+  const icons = Array.isArray(b.icons) ? b.icons.filter(x => typeof x === "string").slice(0, 400) : [];
+  const brandList = Array.isArray(b.brands) ? b.brands.filter(x => typeof x === "string").slice(0, 400) : [];
+  const infographics = Array.isArray(b.infographics) ? b.infographics.filter(x => typeof x === "string").slice(0, 120) : [];
+  const uis = Array.isArray(b.uis) ? b.uis.filter(x => typeof x === "string").slice(0, 40) : [];
   const ad = b.ad && b.ad.name ? b.ad : null;
   const userText = "Тема: " + prompt + "\nТон: " + (b.tone || "дерзкий") +
-    "\nseconds: " + seconds + "\nСписок фонов: " + bgs.join(", ") +
-    "\nДоступные шаблоны инфографики: " + (Array.isArray(b.infographics) ? b.infographics.join(", ") : "") +
-    "\nДоступные UI-шаблоны библиотеки: " + (Array.isArray(b.uis) ? b.uis.join(", ") : "") +
-    "\nДоступные иконки: " + (Array.isArray(b.icons) ? b.icons.join(", ") : "") +
-    "\nСоставляй визуальное описание отдельно для каждой реплики, не по теме видео в целом." +
+    "\nseconds: " + seconds + "\ntarget_words: " + target + "\nСписок фонов: " + bgs.join(", ") +
+    "\nСписок инфографики: " + infographics.join("; ") + "\nСписок UI-элементов: " + uis.join("; ") + "\nСписок иконок: " + icons.join(", ") + "\nСписок брендов: " + brandList.join(", ") +
     (ad ? "\nРеклама: " + ad.name + "\nИдея: " + String(ad.idea || "").slice(0, 1200) +
       "\nСсылка: " + String(ad.link || "не указана") : "");
   const system = SYSTEM + (ad ? "\nРЕКЛАМА: размести её во второй половине, не в начале и не в финале. Сделай естественный переход. 2–4 реплики подряд с ad=true, остальные ad=false. Не выдумывай свойства, цены и обещания. После рекламы вернись к теме." : "");
@@ -145,22 +149,33 @@ async function makeScript(b, env) {
         brands: { type: "ARRAY", items: { type: "OBJECT", properties: {
           name: { type: "STRING" }, domain: { type: "STRING" }
         }, required: ["name", "domain"] } },
+        accents: { type: "ARRAY", items: { type: "STRING" } },
         el: { type: "OBJECT", properties: {
-          type: { type: "STRING" }, title: { type: "STRING" }, value: { type: "STRING" },
-          items: { type: "ARRAY", items: { type: "STRING" } }, icon: { type: "STRING" }
-        }, required: ["type", "title", "value", "items", "icon"] },
-        infographic: { type: "STRING" }
-      }, required: ["text", "ad", "brands"] } }
+          kind: { type: "STRING" }, name: { type: "STRING" }, title: { type: "STRING" }, value: { type: "STRING" }, icon: { type: "STRING" },
+          items: { type: "ARRAY", items: { type: "STRING" } }
+        }, required: ["kind", "name", "title", "value", "icon", "items"] }
+      }, required: ["text", "ad", "brands", "accents", "el"] } }
     },
     required: ["title", "background", "segments"]
   };
-  const data = await callGemini(modelList(env.SCRIPT_MODEL, SCRIPT_MODELS), {
-    systemInstruction: { parts: [{ text: system }] },
-    contents: [{ role: "user", parts: [{ text: userText }] }],
+  const ask = (contents, budget) => callGemini(modelList(env.SCRIPT_MODEL, SCRIPT_MODELS), {
+    systemInstruction: { parts: [{ text: system }] }, contents,
     generationConfig: { temperature: 0.9, maxOutputTokens: 8192, responseMimeType: "application/json", responseSchema: schema }
-  }, env, parseScript, { timeout: 25000, budget: 70000, retries: 1 });
-  const result = parseScript(data);
+  }, env, parseScript, { timeout: 25000, budget, retries: 1 });
+  const count = r => r.segments.reduce((a, s) => a + s.text.split(/\s+/).filter(Boolean).length, 0);
+  const first = [{ role: "user", parts: [{ text: userText }] }];
+  let data = await ask(first, 70000), result = parseScript(data), n = count(result);
+  if (n < target * 0.92 || n > target * 1.1) { // длительность должна заполнять заказанное время
+    try {
+      const fix = (n < target ? "Добавь содержания без выдумок: детали, причины, примеры, последствия, новые реплики." : "Сократи, убрав лишнее.") +
+        " Сейчас " + n + " слов, нужно " + target + " (±5%). Верни полный сценарий в том же JSON-формате.";
+      const data2 = await ask(first.concat([{ role: "model", parts: [{ text: JSON.stringify({ title: result.title, background: result.background, segments: result.segments }) }] }, { role: "user", parts: [{ text: fix }] }]), 45000);
+      const r2 = parseScript(data2);
+      if (r2 && Math.abs(count(r2) - target) < Math.abs(n - target)) { data = data2; result = r2; n = count(r2); }
+    } catch (_) {}
+  }
   result.model = data._model;
+  result.words = n; result.targetWords = target;
   return result;
 }
 
@@ -182,13 +197,26 @@ async function makeTts(b, env) {
   return { pcm: getAudio(data), format: "pcm_s16le", sampleRate: 24000, channels: 1, model: data._model };
 }
 
+const LOGO_HOSTS = ["trace-logos.ru","api.iconify.design","thesvg.org","cdn.simpleicons.org","cdn.jsdelivr.net","www.google.com","logos-download.com","www.company.rt.ru"];
+async function proxyLogo(request, env) {
+  let t; try { t = new URL(new URL(request.url).searchParams.get("u") || ""); } catch (_) { return reply({ error: "Некорректный адрес" }, 400, env); }
+  if (t.protocol !== "https:" || !LOGO_HOSTS.includes(t.hostname) || (t.hostname === "www.google.com" && !t.pathname.startsWith("/s2/favicons"))) return reply({ error: "Хост не разрешён" }, 403, env);
+  let r; try { r = await fetch(t.toString(), { headers: { "User-Agent": "Mozilla/5.0 ClipVi" }, cf: { cacheTtl: 86400, cacheEverything: true }, signal: AbortSignal.timeout(8000) }); } catch (_) { return reply({ error: "Источник недоступен" }, 502, env); }
+  if (!r.ok) return reply({ error: "Источник вернул " + r.status }, 404, env);
+  const buf = await r.arrayBuffer(); if (buf.byteLength > 2000000) return reply({ error: "Файл слишком большой" }, 413, env);
+  const head = new TextDecoder().decode(buf.slice(0, 120)).trim().toLowerCase(), u8 = new Uint8Array(buf.slice(0, 4));
+  let type = r.headers.get("content-type") || "";
+  if (head.startsWith("<svg") || head.startsWith("<?xml")) type = "image/svg+xml"; else if (u8[0] === 0x89 && u8[1] === 0x50) type = "image/png"; else if (u8[0] === 0xff && u8[1] === 0xd8) type = "image/jpeg"; else if (!type.startsWith("image/")) return reply({ error: "Не изображение" }, 404, env);
+  return new Response(buf, { status: 200, headers: { "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*", "Content-Type": type, "Cache-Control": "public, max-age=86400" } });
+}
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(env) });
     const path = new URL(request.url).pathname;
     if (path === "/health" && request.method === "GET") {
-      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts"] }, 200, env);
+      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo"] }, 200, env);
     }
+    if (path === "/logo" && request.method === "GET") return proxyLogo(request, env);
     if (path !== "/script" && path !== "/tts") return reply({ error: "Маршрут не найден" }, 404, env);
     if (request.method !== "POST") return reply({ error: "Нужен POST" }, 405, env);
     if (!env.GEMINI_API_KEY) return reply({ error: "В Cloudflare не задан Secret GEMINI_API_KEY" }, 500, env);
