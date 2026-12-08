@@ -214,10 +214,10 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const accSets=project.script.segments.map(s=>new Set((s.accents||[]).map(a=>strip(a).toLowerCase()).filter(Boolean)));
   const bgOf=k=>(base+k*5)%14,vertical=W<=H*1.2,square=W===H;
   let Q=Math.min(S,1.5),built=0;const mounted=new Map();
-  function zones(k){const top=k%2===0;if(!vertical){const L=top;return{el:{x:(L?.04:.52)*WR,y:.14*HR,w:.44*WR,h:.72*HR},sub:{cx:(L?.74:.26)*WR,cy:.5*HR,mw:.44*WR}}}
+  function zones(k){const top=k%2===0;if(plans[k].key==="logo")return{el:{x:.08*WR,y:.10*HR,w:.84*WR,h:.66*HR},sub:{cx:.5*WR,cy:.87*HR,mw:.88*WR}};if(!vertical){const L=top;return{el:{x:(L?.04:.52)*WR,y:.14*HR,w:.44*WR,h:.72*HR},sub:{cx:(L?.74:.26)*WR,cy:.5*HR,mw:.44*WR}}}
     const eh=square?.46:.39,ey=top?(square?.03:.06):(square?.51:.55);return{el:{x:.04*WR,y:ey*HR,w:.92*WR,h:eh*HR},sub:{cx:.5*WR,cy:(top?(square?.76:.77):(square?.24:.23))*HR,mw:.92*WR}}}
   function buildEl(k){const p=plans[k],key=p.key;let it;
-    if(key==="logo"&&p.brands.length)it=makeLogos(p.brands.slice(0,3),150,redraw);
+    if(key==="logo"&&p.brands.length){const brands=p.brands.slice(0,3),size=Math.min(260,WR/(brands.length*1.35),HR*.28);it=makeLogos(brands,size,redraw);}
     else if(key[0]==="u")it=makeUi(+key.slice(1)-1,A);
     else if(key.slice(0,2)==="i:"&&A.info){const tpl=A.info.templates.find(t=>t.name===key.slice(2));it=tpl?makeInfo(tpl,A,p):makeIcon(p.icon,redraw)}
     else it=makeIcon(p.icon,redraw);
