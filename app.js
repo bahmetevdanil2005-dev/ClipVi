@@ -244,12 +244,13 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     subtitleLibraryCss=chunks.filter(rule=>/(^|[\s,{])(:root|\.subtitle-demo|\.subtitle-line|\.subtitle-word|\.anim-|\.accent-card|\.kw-|\.accent-rays)|@keyframes/.test(rule)).join("\n");
   }
   readSubtitleLibraryCss();
-  function makeLibraryWordImage(word,preset,accent){
-    const key=[word,preset,accent].join("|");
+  function makeLibraryWordImage(word,preset,accent,wordColor,outlineColor){
+    const key=[word,preset,accent,wordColor,outlineColor].join("|");
     if(libraryWordImages.has(key))return libraryWordImages.get(key);
     const safeWord=String(word).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
     const activeCss=subtitleLibraryCss.replace(/:hover/g,".active");
-    const markup='<div xmlns="http://www.w3.org/1999/xhtml" style="width:620px;height:180px;display:grid;place-items:center;background:transparent;overflow:visible"><div class="subtitle-demo anim-'+preset+'" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:visible"><article class="accent-card kw-'+accent+' active" style="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center"><span class="kw-text subtitle-word" style="font-family:Montserrat,sans-serif;font-size:88px;font-weight:900;white-space:nowrap">'+safeWord+'</span></article></div></div>';
+    const vars='--cv-word-color:'+wordColor+';--cv-word-outline:'+outlineColor+';';
+    const markup='<div xmlns="http://www.w3.org/1999/xhtml" style="width:620px;height:180px;display:grid;place-items:center;background:transparent;overflow:visible"><div class="subtitle-demo anim-'+preset+'" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:visible"><article class="accent-card kw-'+accent+' active" style="'+vars+'width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center"><span class="kw-text subtitle-word" style="font-family:Montserrat,sans-serif;font-size:88px;font-weight:900;white-space:nowrap">'+safeWord+'</span></article></div></div>';
     const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="620" height="180"><foreignObject width="620" height="180"><xhtml:div><xhtml:style>'+activeCss+'</xhtml:style>'+markup+'</xhtml:div></foreignObject></svg>';
     const img=new Image();img.onerror=()=>{libraryWordImages.delete(key);};
     img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
@@ -458,7 +459,11 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     const style=plan.accent||"Градиентный текст";
     ctx.shadowColor="transparent";ctx.shadowBlur=0;
     const libraryAccent=isKeyword?((active?.index||0)%11)+1:0;
-    const libraryWord=isKeyword?makeLibraryWordImage(word,preset,libraryAccent):null;
+    const sample=ctx.getImageData(Math.max(0,Math.min(w-1,Math.round(textCenterX))),Math.max(0,Math.min(h-1,Math.round(h*.5))),1,1).data;
+    const bgLuminance=(.2126*sample[0]+.7152*sample[1]+.0722*sample[2])/255;
+    const wordColor=bgLuminance>.52?"#173b78":"#f4f8ff";
+    const outlineColor=bgLuminance>.52?"#ffffff":"#10213d";
+    const libraryWord=isKeyword?makeLibraryWordImage(word,preset,libraryAccent,wordColor,outlineColor):null;
     if(libraryWord?.complete&&libraryWord.naturalWidth){
       const wordWidth=Math.min(textMaxWidth,Math.max(fittedWord*.7,ctx.measureText(word).width*1.22));
       const wordHeight=fittedWord*1.65;
