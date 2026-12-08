@@ -34,7 +34,15 @@ function parseScript(data) {
       ad: Boolean(s.ad),
       brands: Array.isArray(s.brands) ? s.brands.filter(x => x && x.name).map(x => ({
         name: String(x.name).trim(), domain: String(x.domain || "").trim()
-      })) : []
+      })) : [],
+      el: s.el && typeof s.el === "object" ? {
+        type: String(s.el.type || "").trim(),
+        title: String(s.el.title || "").trim().slice(0, 48),
+        value: String(s.el.value || "").trim().slice(0, 24),
+        items: Array.isArray(s.el.items) ? s.el.items.map(x => String(x).trim().slice(0, 36)).filter(Boolean).slice(0, 4) : [],
+        icon: String(s.el.icon || "").trim()
+      } : {},
+      infographic: String(s.infographic || "").trim().slice(0, 64)
     })).filter(s => s.text);
     return out.segments.length >= 3 ? out : null;
   } catch (_) { return null; }
@@ -104,7 +112,12 @@ const SYSTEM = [
 "Длительность: используй seconds из запроса. Ориентир — 1.9–2.1 русских слова в секунду: 60 секунд ≈ 115–125 слов, 30 секунд ≈ 55–65, 90 секунд ≈ 170–190.",
 "Реплики предназначены для озвучки: без эмодзи, хештегов, скобок и режиссёрских ремарок. Числа пиши словами.",
 "Выбери фон из переданного списка. Названные в реплике компании/сервисы добавляй в brands: name и domain. Не выдумывай бренды.",
-"Верни только JSON: title, background, segments. У каждой реплики поля text, ad, brands."
+"Для КАЖДОЙ реплики отдельно спроектируй el: выбирай тип только из списка допустимых типов, исходя из главной мысли именно этой реплики. Не ставь график, кольцо, счётчик или сравнение, если в тексте нет конкретных чисел, измерений или явного сравнения.",
+"Допустимые типы el.type: stat, bars, ring, line, versus, checklist, steps, notify, search, ai, fact, icon, ui_rings, ui_battery, ui_faceid, ui_toggle, ui_orb, ui_window, ui_chat, ui_voice, ui_reactions, ui_clock, ui_folder. Если нет точного подходящего элемента — используй fact или icon.",
+"el.title — короткий смысловой заголовок 2–5 слов, не обрезок первой фразы. el.value — только реально названное в реплике число/значение, иначе пустая строка. el.items — 2–4 короткие подписи, только если они прямо следуют из текста; не выдумывай данные. el.icon — короткое имя подходящей иконки из списка, иначе пустая строка.",
+"Выбирай infographic только из переданного списка инфографики и только когда конкретная структура подходит смыслу реплики. Если подходящего шаблона нет, верни пустую строку. Не вставляй текст всей реплики в подпись инфографики.",
+"Избегай одинаковых визуалов в соседних репликах. Не повторяй элемент ради заполнения экрана: простая иконка или чистая типографика лучше неуместной инфографики.",
+"Верни только JSON: title, background, segments. У каждой реплики поля text, ad, brands, el, infographic."
 ].join("\n");
 
 async function makeScript(b, env) {
@@ -115,6 +128,10 @@ async function makeScript(b, env) {
   const ad = b.ad && b.ad.name ? b.ad : null;
   const userText = "Тема: " + prompt + "\nТон: " + (b.tone || "дерзкий") +
     "\nseconds: " + seconds + "\nСписок фонов: " + bgs.join(", ") +
+    "\nДоступные шаблоны инфографики: " + (Array.isArray(b.infographics) ? b.infographics.join(", ") : "") +
+    "\nДоступные UI-шаблоны библиотеки: " + (Array.isArray(b.uis) ? b.uis.join(", ") : "") +
+    "\nДоступные иконки: " + (Array.isArray(b.icons) ? b.icons.join(", ") : "") +
+    "\nСоставляй визуальное описание отдельно для каждой реплики, не по теме видео в целом." +
     (ad ? "\nРеклама: " + ad.name + "\nИдея: " + String(ad.idea || "").slice(0, 1200) +
       "\nСсылка: " + String(ad.link || "не указана") : "");
   const system = SYSTEM + (ad ? "\nРЕКЛАМА: размести её во второй половине, не в начале и не в финале. Сделай естественный переход. 2–4 реплики подряд с ad=true, остальные ad=false. Не выдумывай свойства, цены и обещания. После рекламы вернись к теме." : "");
@@ -127,7 +144,12 @@ async function makeScript(b, env) {
         text: { type: "STRING" }, ad: { type: "BOOLEAN" },
         brands: { type: "ARRAY", items: { type: "OBJECT", properties: {
           name: { type: "STRING" }, domain: { type: "STRING" }
-        }, required: ["name", "domain"] } }
+        }, required: ["name", "domain"] } },
+        el: { type: "OBJECT", properties: {
+          type: { type: "STRING" }, title: { type: "STRING" }, value: { type: "STRING" },
+          items: { type: "ARRAY", items: { type: "STRING" } }, icon: { type: "STRING" }
+        }, required: ["type", "title", "value", "items", "icon"] },
+        infographic: { type: "STRING" }
       }, required: ["text", "ad", "brands"] } }
     },
     required: ["title", "background", "segments"]
