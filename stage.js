@@ -278,7 +278,11 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
     }
   }
 
-  const fit=()=>{world.style.t  const topic=project.script.title||project.title||"",used=new Set(),plans=project.script.segments.map((s,i)=>planEl(s,i,used,A,topic));
+  const fit=()=>{world.style.transform="scale("+(view.clientWidth/WR)+")"};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(view);
+  const A=await loadAssets();try{await Promise.race([Promise.all([500,600,700,800,900].map(w=>document.fonts.load(w+' 40px Montserrat','Аб Ab 12'))),sleep(2500)])}catch(_){}
+  const redraw=()=>ctrl&&ctrl.refresh();
+  let segs=timeline(project,audio.duration>0&&isFinite(audio.duration)?audio.duration:project.seconds||20,null),sp=null;
+  const topic=project.script.title||project.title||"",used=new Set(),plans=project.script.segments.map((s,i)=>planEl(s,i,used,A,topic));
   const mediaWords=s=>String(s||"").toLocaleLowerCase("ru-RU").match(/[\\p{L}\\p{N}]{3,}/gu)||[];
   const mediaLoad=project.script.segments.map(()=>0);
   mediaRuntime.forEach((m,mi)=>{
@@ -291,7 +295,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
     const minLoad=Math.min(...mediaLoad);
     if(score===0||mediaLoad[best]>minLoad)best=mediaLoad.indexOf(minLoad);
     m.segmentIndex=best;mediaLoad[best]++;
-  });itle||"",used=new Set(),plans=project.script.segments.map((s,i)=>planEl(s,i,used,A,topic));const mediaWords=s=>String(s||"").toLocaleLowerCase("ru-RU").match(/[\p{L}\p{N}]{3,}/gu)||[];mediaRuntime.forEach(m=>{const keys=mediaWords(m.caption);let best=0,score=0;project.script.segments.forEach((seg,i)=>{const ws=mediaWords(seg.text),n=keys.filter(k=>ws.some(w=>w.includes(k)||k.includes(w))).length;if(n>score){score=n;best=i}});m.segmentIndex=best});
+  });
   plans.forEach(p=>p.brands.forEach(b=>logoUrl(b.name,redraw)));
   const rnd=mulberry(project.title.length*131+7),order=[1,2,3,4,5,6,7,8].map(x=>({x,r:rnd()})).sort((a,b)=>a.r-b.r).map(o=>o.x);
   const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
