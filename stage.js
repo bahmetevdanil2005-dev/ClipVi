@@ -331,7 +331,8 @@ function drive(it,lt,playing){
       if(rest<2.4){const ni=bgOf(k+1);keep("bg:"+ni,()=>{const x=useBg(ni);x.host.style.zIndex=2;return x})}}
     for(const [key,it] of [...mounted]){if(!want.has(key)){it.host.remove();mounted.delete(key)}}
     for(const it of mounted.values())drive(it,it.pre?(it.local?t-it.t0:t):(it.local?Math.max(0,t-it.t0):t),!!playing);
-    paintUserMedia(t,k);\n    ctrl.cur={t,k,ci,items:[...mounted.values()].filter(i=>!i.pre)};
+    paintUserMedia(t,k);
+    ctrl.cur={t,k,ci,items:[...mounted.values()].filter(i=>!i.pre)};
   }
   ctrl={setTime,debugSvgs(t){setTime(t);return ctrl.cur.items.map(it=>{it.fonts=!it.bg;return [it.key,snap(it,ctrl,'')]})},async renderFrame(t){setTime(t);const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(ctrl,await fontCss(),c.getContext('2d'));return c},refresh(){setTime(audio.currentTime||0,!audio.paused&&!audio.ended)},W,H,S,WR,HR,world,A,mounted,mediaCanvas,
     get segs(){return segs},setQ(q){Q=q;mounted.forEach(it=>it.host.remove());mounted.clear()},getQ:()=>Q,cur:null};
