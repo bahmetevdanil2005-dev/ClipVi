@@ -271,6 +271,15 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
     else if(key.slice(0,2)==="i:"&&A.info){const tpl=A.info.templates.find(t=>t.name===key.slice(2));it=tpl?makeInfo(tpl,A,p):makeIcon(p.icon,redraw)}
     else it=makeIcon(p.icon,redraw);
     return it}
+  function makePhoto(k){
+    const data=project.script.segments[k]&&project.script.segments[k].photo&&project.script.segments[k].photo.dataUrl;
+    if(!data)return null;
+    const node=document.createElement("div");node.style.cssText="position:relative;width:"+WR+"px;height:"+HR+"px;overflow:hidden";
+    const img=document.createElement("img");img.src=data;img.alt="";img.draggable=false;img.style.cssText="display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.72) saturate(.88);";
+    const shade=document.createElement("div");shade.style.cssText="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,10,20,.12),rgba(5,10,20,.32))";
+    node.append(img,shade);
+    const it=makeItem(":host{width:"+WR+"px;height:"+HR+"px;overflow:hidden}",node);it.photo=true;return it;
+  }
   function fitIn(it,z,cap){const w=it.node.offsetWidth||it.host.offsetWidth||250,h=it.node.offsetHeight||it.host.offsetHeight||250,s=Math.min(z.w/w,z.h/h,cap||1.2);place(it,z.x+(z.w-w*s)/2,z.y+(z.h-h*s)/2,s,3)}
   function ensure(key,factory,t0){let it=mounted.get(key);if(!it){built++;it=factory();it.t0=t0;it.key=key;it.host.style.visibility="hidden";world.appendChild(it.host);mounted.set(key,it)}return it}
   const useBg=i=>ensure("bg:"+i,()=>{const b=makeBg(i,WR,HR,Q,A),x=makeItem(b.css,b.node);x.bg=b;return x},0);
