@@ -255,11 +255,13 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   let ctrl=null;view._clipviPaint=(t,p)=>{ctrl&&ctrl.setTime(t,p)};
   view.style.cssText="position:relative;overflow:hidden;background:#fff;margin:auto;aspect-ratio:"+W+"/"+H+";width:min(100%,calc(min(72vh,820px)*"+W+"/"+H+"))";
   const world=document.createElement("div");world.className="cv-world";world.style.cssText="pointer-events:none;position:absolute;left:0;top:0;transform-origin:0 0;width:"+WR+"px;height:"+HR+"px;overflow:hidden";view.appendChild(world);
+  const mediaCanvas=document.createElement("canvas");mediaCanvas.width=W;mediaCanvas.height=H;mediaCanvas.style.cssText="position:absolute;inset:0;width:"+WR+"px;height:"+HR+"px;pointer-events:none;z-index:4";world.appendChild(mediaCanvas);const mediaCtx=mediaCanvas.getContext("2d"),mediaRuntime=(project.userMedia||[]).map(m=>{const url=URL.createObjectURL(m.blob),el=m.type&&m.type.startsWith("video/")?document.createElement("video"):new Image();el.src=url;if(el.tagName==="VIDEO"){el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.play().catch(()=>{})}return{...m,url,el,ready:false}});mediaRuntime.forEach(m=>m.el.addEventListener(m.el.tagName==="VIDEO"?"loadeddata":"load",()=>{m.ready=true;ctrl&&ctrl.refresh()},{once:true}));function paintUserMedia(t,k){mediaCtx.clearRect(0,0,W,H);mediaRuntime.filter(m=>m.segmentIndex===k&&m.ready).forEach(m=>{const el=m.el;if(el.tagName==="VIDEO"&&el.readyState>=2){const target=Math.max(0,t-(ctrl?.segs?.[k]?.a||0));if(Math.abs(el.currentTime-target)>.2)try{el.currentTime=Math.min(target,Math.max(0,(el.duration||target)-.04))}catch(_){}}const iw=el.videoWidth||el.naturalWidth||W,ih=el.videoHeight||el.naturalHeight||H;if(m.mode==="background"){const sc=Math.max(W/iw,H/ih),w=iw*sc,h=ih*sc;mediaCtx.globalAlpha=.82;mediaCtx.drawImage(el,(W-w)/2,(H-h)/2,w,h);mediaCtx.globalAlpha=1}else{const sc=Math.min(W*.72/iw,H*.42/ih),w=iw*sc,h=ih*sc,x=(W-w)/2,y=(H-h)/2;mediaCtx.fillStyle="#fff";mediaCtx.beginPath();mediaCtx.roundRect(x-12,y-12,w+24,h+24,24);mediaCtx.fill();mediaCtx.drawImage(el,x,y,w,h)}});}
+
   const fit=()=>{world.style.transform="scale("+(view.clientWidth/WR)+")"};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(view);
   const A=await loadAssets();try{await Promise.race([Promise.all([500,600,700,800,900].map(w=>document.fonts.load(w+' 40px Montserrat','Аб Ab 12'))),sleep(2500)])}catch(_){}
   const redraw=()=>ctrl&&ctrl.refresh();
   let segs=timeline(project,audio.duration>0&&isFinite(audio.duration)?audio.duration:project.seconds||20,null),sp=null;
-  const topic=project.script.title||project.title||"",used=new Set(),plans=project.script.segments.map((s,i)=>planEl(s,i,used,A,topic));
+  const topic=project.script.title||project.title||"",used=new Set(),plans=project.script.segments.map((s,i)=>planEl(s,i,used,A,topic));const mediaWords=s=>String(s||"").toLocaleLowerCase("ru-RU").match(/[\p{L}\p{N}]{3,}/gu)||[];mediaRuntime.forEach(m=>{const keys=mediaWords(m.caption);let best=0,score=0;project.script.segments.forEach((seg,i)=>{const ws=mediaWords(seg.text),n=keys.filter(k=>ws.some(w=>w.includes(k)||k.includes(w))).length;if(n>score){score=n;best=i}});m.segmentIndex=best});
   plans.forEach(p=>p.brands.forEach(b=>logoUrl(b.name,redraw)));
   const rnd=mulberry(project.title.length*131+7),order=[1,2,3,4,5,6,7,8].map(x=>({x,r:rnd()})).sort((a,b)=>a.r-b.r).map(o=>o.x);
   const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
@@ -329,9 +331,9 @@ function drive(it,lt,playing){
       if(rest<2.4){const ni=bgOf(k+1);keep("bg:"+ni,()=>{const x=useBg(ni);x.host.style.zIndex=2;return x})}}
     for(const [key,it] of [...mounted]){if(!want.has(key)){it.host.remove();mounted.delete(key)}}
     for(const it of mounted.values())drive(it,it.pre?(it.local?t-it.t0:t):(it.local?Math.max(0,t-it.t0):t),!!playing);
-    ctrl.cur={t,k,ci,items:[...mounted.values()].filter(i=>!i.pre)};
+    paintUserMedia(t,k);\n    ctrl.cur={t,k,ci,items:[...mounted.values()].filter(i=>!i.pre)};
   }
-  ctrl={setTime,debugSvgs(t){setTime(t);return ctrl.cur.items.map(it=>{it.fonts=!it.bg;return [it.key,snap(it,ctrl,'')]})},async renderFrame(t){setTime(t);const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(ctrl,await fontCss(),c.getContext('2d'));return c},refresh(){setTime(audio.currentTime||0,!audio.paused&&!audio.ended)},W,H,S,WR,HR,world,A,mounted,
+  ctrl={setTime,debugSvgs(t){setTime(t);return ctrl.cur.items.map(it=>{it.fonts=!it.bg;return [it.key,snap(it,ctrl,'')]})},async renderFrame(t){setTime(t);const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(ctrl,await fontCss(),c.getContext('2d'));return c},refresh(){setTime(audio.currentTime||0,!audio.paused&&!audio.ended)},W,H,S,WR,HR,world,A,mounted,mediaCanvas,
     get segs(){return segs},setQ(q){Q=q;mounted.forEach(it=>it.host.remove());mounted.clear()},getQ:()=>Q,cur:null};
   const rebuild=()=>{const d=audio.duration;if(isFinite(d)&&d>0){segs=timeline(project,d,sp);ctrl.refresh()}};
   audio.addEventListener("loadedmetadata",rebuild);audio.addEventListener("durationchange",rebuild);
@@ -389,7 +391,7 @@ const stable=new WeakMap();
 async function renderFrame(ctrl,fonts,g,items){
   const {W,H}=ctrl;items=items||ctrl.cur.items.slice().sort((a,b)=>(+a.host.style.zIndex)-(+b.host.style.zIndex));
   const imgs=await Promise.all(items.map(it=>{it.fonts=!it.bg;const svg=snap(it,ctrl,fonts),c=stable.get(it);if(c&&c.svg===svg)return c.img;const p=raster(svg);stable.set(it,{svg,img:p});return p}));
-  g.fillStyle="#fff";g.fillRect(0,0,W,H);imgs.forEach(im=>g.drawImage(im,0,0));
+  g.fillStyle="#fff";g.fillRect(0,0,W,H);imgs.forEach(im=>g.drawImage(im,0,0));if(ctrl.mediaCanvas)g.drawImage(ctrl.mediaCanvas,0,0,W,H);
 }
 async function exportVideo(ctrl,project,audio,btn,status){
   if(!window.VideoEncoder||typeof Mp4Muxer==="undefined"){status.textContent="Экспорт mp4 не поддерживается этим браузером: нужен Chrome, Edge или Safari 16.4+";return}
