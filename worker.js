@@ -212,14 +212,54 @@ async function proxyLogo(request, env) {
   if (head.startsWith("<svg") || head.startsWith("<?xml")) type = "image/svg+xml"; else if (u8[0] === 0x89 && u8[1] === 0x50) type = "image/png"; else if (u8[0] === 0xff && u8[1] === 0xd8) type = "image/jpeg"; else if (!type.startsWith("image/")) return reply({ error: "Не изображение" }, 404, env);
   return new Response(buf, { status: 200, headers: { "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*", "Content-Type": type, "Cache-Control": "public, max-age=86400" } });
 }
+
+async function newsProxy(request, env) {
+  let target; try { target = new URL(new URL(request.url).searchParams.get("url") || ""); } catch (_) { return reply({ error: "Нужен корректный параметр url" }, 400, env); }
+  if (target.protocol !== "https:" || !target.hostname || target.username || target.password ||
+      /^(localhost|.*\.localhost|.*\.local|127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/i.test(target.hostname) ||
+      target.hostname === new URL(request.url).hostname) return reply({ error: "Адрес источника не разрешён" }, 403, env);
+  try {
+    const upstream = await fetch(target.toString(), { headers: { "User-Agent": "Mozilla/5.0 (compatible; ClipViNewsRadar/1.0)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html, */*" }, redirect: "follow", signal: AbortSignal.timeout(14000) });
+    if (!upstream.ok) return reply({ error: "Источник вернул HTTP " + upstream.status }, 502, env);
+    const finalUrl = new URL(upstream.url || target.toString());
+    if (finalUrl.protocol !== "https:" || /^(localhost|.*\.localhost|.*\.local|127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/i.test(finalUrl.hostname)) return reply({ error: "Недопустимый адрес перенаправления" }, 403, env);
+    const text = await upstream.text();
+    if (text.length > 2500000) return reply({ error: "Ответ источника слишком большой" }, 413, env);
+    return new Response(text, { status: 200, headers: { "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*", "Content-Type": upstream.headers.get("content-type") || "text/plain; charset=utf-8", "Cache-Control": "public, max-age=180" } });
+  } catch (e) { return reply({ error: "Источник недоступен: " + String(e.message || e).slice(0, 120) }, 502, env); }
+}
+async function newsAI(request, env) {
+  if (env.APP_TOKEN && request.headers.get("x-app-token") !== env.APP_TOKEN) return reply({ error: "Неверный токен доступа Worker" }, 401, env);
+  let body; try { body = await request.json(); } catch (_) { return reply({ error: "Некорректный JSON" }, 400, env); }
+  const system = String(body.system || "").slice(0, 18000), user = String(body.user || "").slice(0, 30000), max = Math.min(8192, Math.max(256, Number(body.max) || 5000));
+  if (!user) return reply({ error: "Пустой запрос для ИИ" }, 400, env);
+  try {
+    if (env.ANTHROPIC_API_KEY) {
+      const model = env.CLAUDE_MODEL || "claude-sonnet-5-5";
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ model, max_tokens: max, system, messages: [{ role: "user", content: user }] }), signal: AbortSignal.timeout(110000) });
+      const d = await r.json().catch(() => ({})); if (!r.ok) return reply({ error: d.error && d.error.message || "Claude HTTP " + r.status }, 502, env);
+      return reply({ text: (d.content || []).map(x => x.text || "").join(""), model }, 200, env);
+    }
+    if (env.GEMINI_API_KEY) {
+      const model = env.GEMINI_MODEL || "gemini-3.8-flash";
+      const r = await fetch(API + model + ":generateContent", { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: max, responseMimeType: "application/json" } }), signal: AbortSignal.timeout(110000) });
+      const d = await r.json().catch(() => ({})); if (!r.ok) return reply({ error: d.error && d.error.message || "Gemini HTTP " + r.status }, 502, env);
+      return reply({ text: getText(d), model }, 200, env);
+    }
+    return reply({ error: "В Worker не задан Secret ANTHROPIC_API_KEY или GEMINI_API_KEY" }, 503, env);
+  } catch (e) { return reply({ error: "Ошибка ИИ: " + String(e.message || e).slice(0, 180) }, 502, env); }
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(env) });
     const path = new URL(request.url).pathname;
     if (path === "/health" && request.method === "GET") {
-      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo"] }, 200, env);
+      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo", "/ai", "/?url="], newsAI: Boolean(env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY) }, 200, env);
     }
     if (path === "/logo" && request.method === "GET") return proxyLogo(request, env);
+    if (path === "/ai" && request.method === "POST") return newsAI(request, env);
+    if ((path === "/" || path === "/proxy") && request.method === "GET" && new URL(request.url).searchParams.has("url")) return newsProxy(request, env);
     if (path !== "/script" && path !== "/tts") return reply({ error: "Маршрут не найден" }, 404, env);
     if (request.method !== "POST") return reply({ error: "Нужен POST" }, 405, env);
     if (!env.GEMINI_API_KEY) return reply({ error: "В Cloudflare не задан Secret GEMINI_API_KEY" }, 500, env);
