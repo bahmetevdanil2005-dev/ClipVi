@@ -1101,4 +1101,4 @@ renderIconCatalog();
 
 
 
-window.addEventListener("message",event=>{if(event.origin!==window.location.origin||event.data?.type!=="clipvi-infographic-height")return;const frame=document.querySelector(".infographic-reference-frame");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(500,event.data.height)+"px";});
+window.addEventListener("message",event=>{if(event.origin!==window.location.origin)return;if(event.data?.type==="clipvi-news-height"){const frame=document.querySelector(".ideas-embed iframe");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(700,event.data.height)+"px";return;}if(event.data?.type!=="clipvi-infographic-height")return;const frame=document.querySelector(".infographic-reference-frame");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(500,event.data.height)+"px";});
