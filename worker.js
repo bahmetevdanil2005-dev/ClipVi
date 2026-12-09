@@ -291,9 +291,20 @@ async function searchPhotos(b, env) {
   const results = await Promise.all(segments.map(async (seg,i) => {
     const q=String(queries[i]||seg.text||"").slice(0,180);
     let errors=[], candidates=[];
-    try { candidates=await openverse(q); } catch(e) { errors.push(String(e.message||e).slice(0,120)); }
+    // Wikimedia is the primary source: Openverse may temporarily rate-limit shared Worker IPs.
+    try { candidates=await commons(q); } catch(e) { errors.push(String(e.message||e).slice(0,120)); }
     if (!candidates.length) {
-      try { candidates=await commons(q); } catch(e) { errors.push(String(e.message||e).slice(0,120)); }
+      // Retry Openverse briefly on rate limits, honoring Retry-After when supplied.
+      for (let attempt=0; attempt<2 && !candidates.length; attempt++) {
+        try {
+          candidates=await openverse(q);
+        } catch(e) {
+          const message=String(e.message||e);
+          errors.push(message.slice(0,120));
+          if (!/HTTP 429/.test(message) || attempt===1) break;
+          await new Promise(resolve=>setTimeout(resolve,1500));
+        }
+      }
     }
     const seen=new Set();
     candidates=candidates.filter(x=>{
@@ -304,7 +315,7 @@ async function searchPhotos(b, env) {
       if(format==="horizontal"&&vertical&&x.height/x.width>1.25)return false;
       return true;
     }).slice(0,12);
-    return {index:i,query:q,candidates,error:!candidates.length?(errors.length?errors.join("; "):"Источники не нашли подходящих фотографий"):null};
+    return {index:i,query:q,candidates,error:!candidates.length?(errors.length?errors.join("; "):"Оба источника не нашли подходящих фотографий"):null};
   }));
   return { provider:"Openverse + Wikimedia Commons", format, results };
 }
