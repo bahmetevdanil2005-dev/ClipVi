@@ -318,7 +318,9 @@ function drive(it,lt,playing){
     const fade=k>0&&t-s.a<.3,mark=(key,it,pre)=>{want.add(key);it.pre=!!pre;it.host.style.visibility=pre?"hidden":"visible";return it};
     if(fade){const i=bgOf(k-1);mark("bg:"+i,useBg(i)).host.style.zIndex=1}
     const bgi=mark("bg:"+bgOf(k),useBg(bgOf(k)));bgi.host.style.zIndex=2;bgi.host.style.opacity=fade?String(cl((t-s.a)/.3)):"1";
-    const P=plans[k],photoData=project.script.segments[k]&&project.script.segments[k].photo,photoKey="photo:"+k;\n    if(photoData&&photoData.dataUrl){const pi=ensure(photoKey,()=>makePhoto(k),s.a);if(pi){mark(photoKey,pi);pi.host.style.zIndex=2.5;pi.host.style.opacity=String(.72*(fade?cl((t-s.a)/.3):1));}}\n    const ei=useEl(k),lastSeg=k===segs.length-1,exitF=lastSeg?1:cl((s.b-t)/.25);
+    const P=plans[k],photoData=project.script.segments[k]&&project.script.segments[k].photo,photoKey="photo:"+k;
+    if(photoData&&photoData.dataUrl){const pi=ensure(photoKey,()=>makePhoto(k),s.a);if(pi){mark(photoKey,pi);pi.host.style.zIndex=2.5;pi.host.style.opacity=String(.72*(fade?cl((t-s.a)/.3):1));}}
+    const ei=useEl(k),lastSeg=k===segs.length-1,exitF=lastSeg?1:cl((s.b-t)/.25);
     let logoT=null;if(P.brands.length){const wc=s.ch.find(c=>P.brands[0].at<c.o+c.words.length)||s.ch[0];logoT=wc.a}
     const logoOn=logoT!==null&&t>=logoT;
     if(ei){mark("el:"+k,ei);ei.host.style.opacity=String(exitF*(logoOn?1-cl((t-logoT)/.25):1))}
