@@ -213,7 +213,8 @@ function place(it,x,y,s,z){it.box={x,y,s};it.host.style.transform="translate("+x
 const POP="@keyframes cvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}";
 const UNIQ="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center";
 function makeSub(words,spec,A,accSet){
-  const demo=document.createElement("div");demo.className="subtitle-demo anim-"+spec.preset;\n  const subAccent=ACTIVE_THEME_PALETTE[0]||"#5577ee";
+  const demo=document.createElement("div");demo.className="subtitle-demo anim-"+spec.preset;
+  const subAccent=ACTIVE_THEME_PALETTE[0]||"#5577ee";
   demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap;color:#fff;-webkit-text-stroke:1.2px rgba(0,0,0,.68);text-shadow:0 2px 8px rgba(0,0,0,.8)";
   const acc=[];
   words.forEach((w,i)=>{const up=w.toLocaleUpperCase("ru-RU"),k=strip(w).toLowerCase(),isA=accSet.size?accSet.has(k):(/\d/.test(w)||(strip(w).length>=2&&strip(w)===strip(w).toUpperCase()&&/[A-ZА-ЯЁ]/.test(strip(w))));
@@ -256,7 +257,8 @@ function liveAnims(it){try{const a=it.host.getAnimations({subtree:true});if(a.le
 
 // ---------- сцена ----------
 async function mount(view,project,audio,playBtn,exportBtn,status){
-  const accent=(project.theme&&project.theme.accent)||localStorage.getItem("clipvi-video-accent")||"#5577ee";\n  ACTIVE_THEME_PALETTE=(project.theme&&project.theme.palette&&project.theme.palette.length?project.theme.palette:JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")).slice(0,6);if(!ACTIVE_THEME_PALETTE.length)ACTIVE_THEME_PALETTE=[accent];
+  const accent=(project.theme&&project.theme.accent)||localStorage.getItem("clipvi-video-accent")||"#5577ee";
+  ACTIVE_THEME_PALETTE=(project.theme&&project.theme.palette&&project.theme.palette.length?project.theme.palette:JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")).slice(0,6);if(!ACTIVE_THEME_PALETTE.length)ACTIVE_THEME_PALETTE=[accent];
   const rgb=accent.match(/[0-9a-f]{2}/gi)||["55","77","ee"],[rr,gg,bb]=rgb.map(v=>parseInt(v,16)/255),mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb),delta=mx-mn;let hue=0;if(delta){if(mx===rr)hue=((gg-bb)/delta)%6;else if(mx===gg)hue=(bb-rr)/delta+2;else hue=(rr-gg)/delta+4;hue=(hue*60+360)%360}ACTIVE_THEME_FILTER="";
   const fmt=project.format,[W,H]=fmt==="horizontal"?[1920,1080]:fmt==="square"?[1080,1080]:[1080,1920],S=Math.min(W,H)/REF,WR=W/S,HR=H/S;
   let ctrl=null;view._clipviPaint=(t,p)=>{ctrl&&ctrl.setTime(t,p)};
