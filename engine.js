@@ -210,7 +210,7 @@ function drawEl(c,z,e,q,t,u,redraw){
 function tile(c,x,y,sz,b,rd){
   c.save();
   const im=logo(b.name,rd);
-  if(im){const w=im.width||100,h=im.height||100,r=Math.min(sz*.62/w,sz*.62/h);c.drawImage(im,x+sz/2-w*r/2,y+sz/2-h*r/2,w*r,h*r)}
+  if(im){const w=im.width||100,h=im.height||100,r=Math.min(sz*.62/w,sz*.62/h),dw=w*r,dh=h*r,dx=x+sz/2-dw/2,dy=y+sz/2-dh/2;rr(c,dx,dy,dw,dh,Math.min(dw,dh)*.14);c.clip();c.drawImage(im,dx,dy,dw,dh)}
   else if(im===false){ // заглушка: логотипа нет в библиотеке
     c.fillStyle="#e0e7ff";c.beginPath();c.arc(x+sz/2,y+sz*.4,sz*.22,0,TAU);c.fill();c.fillStyle=ACC;c.textAlign="center";c.textBaseline="middle";c.font="900 "+sz*.26+"px "+F;c.fillText(b.name.charAt(0).toUpperCase(),x+sz/2,y+sz*.41);
     c.fillStyle=MUTE;c.font="800 "+fit(c,b.name,sz*.13,sz*.84,800)+"px "+F;c.fillText(b.name,x+sz/2,y+sz*.78)}
