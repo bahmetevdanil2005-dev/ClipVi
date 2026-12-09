@@ -257,15 +257,14 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const world=document.createElement("div");world.className="cv-world";world.style.cssText="pointer-events:none;position:absolute;left:0;top:0;transform-origin:0 0;width:"+WR+"px;height:"+HR+"px;overflow:hidden";view.appendChild(world);
   const mediaCanvas=document.createElement("canvas");mediaCanvas.width=W;mediaCanvas.height=H;mediaCanvas.style.cssText="position:absolute;inset:0;width:"+WR+"px;height:"+HR+"px;pointer-events:none;z-index:2.5";world.appendChild(mediaCanvas);const mediaCtx=mediaCanvas.getContext("2d"),mediaRuntime=(project.userMedia||[]).map(m=>{const url=URL.createObjectURL(m.blob),el=m.type&&m.type.startsWith("video/")?document.createElement("video"):new Image(),item={...m,url,el,ready:false,error:null};const ready=()=>{if(item.ready)return;item.ready=true;ctrl&&ctrl.refresh()};const failed=()=>{item.error=true;console.warn("ClipVi: не удалось загрузить пользовательский файл",m.name||m.id)};el.addEventListener(el.tagName==="VIDEO"?"loadeddata":"load",ready,{once:true});el.addEventListener("error",failed,{once:true});if(el.tagName==="VIDEO"){el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.src=url;el.load();el.play().catch(()=>{})}else{el.decoding="async";el.src=url;if(el.complete&&el.naturalWidth>0)ready()}return item});function paintUserMedia(t,k){
     mediaCtx.clearRect(0,0,W,H);
-    const group=mediaRuntime.filter(m=>m.segmentIndex===k&&m.ready&&!m.error);
+    const group=mediaRuntime.filter(m=>m.ready&&!m.error);
     if(!group.length)return;
-    const seg=ctrl?.segs?.[k],segStart=seg?.a||0,segEnd=seg?.b||project.seconds||20;
-    const progress=cl((t-segStart)/Math.max(.001,segEnd-segStart),0,.999999);
-    const active=group[Math.min(group.length-1,Math.floor(progress*group.length))];
-    const el=active.el;
+    const total=Math.max(.1,project.seconds||ctrl?.segs?.[ctrl.segs.length-1]?.b||20);
+    const progress=cl(t/total,0,.999999),slot=progress*group.length,index=Math.min(group.length-1,Math.floor(slot));
+    const active=group[index],el=active.el,localProgress=slot-index;
     if(el.tagName==="VIDEO"&&el.readyState>=2){
-      const target=Math.max(0,t-segStart+(Math.floor(progress*group.length)/group.length)*(segEnd-segStart));
-      if(Math.abs(el.currentTime-target)>.2)try{el.currentTime=Math.min(target,Math.max(0,(el.duration||target)-.04))}catch(_){}
+      const target=localProgress*Math.max(0,(el.duration||0)-.05);
+      if(Math.abs(el.currentTime-target)>.2)try{el.currentTime=target}catch(_){}
     }
     const iw=el.videoWidth||el.naturalWidth,ih=el.videoHeight||el.naturalHeight;
     if(!iw||!ih)return;
