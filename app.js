@@ -44,9 +44,13 @@ function cvHexToHue(hex){
   return h;
 }
 function cvHexRgb(hex){return (hex.match(/[0-9a-f]{2}/gi)||["55","77","ee"]).map(v=>parseInt(v,16))}
+function cvHslHex(h,s,l){
+ const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,Math.min(9-k,1)))};
+ return "#"+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join("");
+}
 function cvPaletteFromColor(hex){
- const [r,g,b]=cvHexRgb(hex),h=cvHexToHue(hex);
- return [hex,"hsl("+h+" 72% 36%)","hsl("+h+" 82% 68%)","hsl("+((h+28)%360)+" 68% 54%)","hsl("+((h+180)%360)+" 58% 58%)"];
+ const h=cvHexToHue(hex);
+ return [hex,cvHslHex(h,.72,.34),cvHslHex(h,.82,.68),cvHslHex((h+28)%360,.68,.54),cvHslHex((h+180)%360,.58,.58)];
 }
 function cvApplyTheme(hex,palette){
  const color=/^#[0-9a-f]{6}$/i.test(hex)?hex:"#5577ee";
