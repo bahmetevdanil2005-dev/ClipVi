@@ -122,7 +122,7 @@ function planEl(seg,i,used,A,topic){
   const iN=A.info?A.info.templates.map(t=>t.name):[],uN=A.ui.names;
   const slotsIn=Array.isArray(e.slots)?e.slots.map(v=>(v&&isCopy(v,s))?"":v):[];
   let key=null,vals=null;const nm=String(e.name||"").split(" — ")[0].trim();
-  if(e.kind==="none")key="none";else if(e.kind==="icon")key="icon";
+  if(e.kind==="none")key=null;else if(e.kind==="icon")key="icon";
   else if(nm){const ui=uN.findIndex(n=>n===nm||n.replace(/^\d+\.\s*/,"")===nm);
     if(ui>=0){key="u"+(ui+1);if(slotsIn.length)vals=slotsIn}
     else if(iN.includes(nm)&&!EXCLUDE.has(nm)){const tpl=A.info.templates.find(t=>t.name===nm);
@@ -133,7 +133,7 @@ function planEl(seg,i,used,A,topic){
     let cands=null;const r=RULES.find(r=>r[0].test(low));if(r)cands=r[1];
     else if(num&&pct)cands=["i:Кольцо прогресса","i:Круговая доля"];else if(num&&/рост|увелич|вырос|подорож|упал/.test(low))cands=["i:Рост %","i:Линия тренда"];else if(num)cands=["i:Счётчик"];
     cands=(cands||[]).filter(has);
-    key=cands.length?(cands.find(c=>!used.has(c))||cands[0]):"none";
+    key=cands.length?(cands.find(c=>!used.has(c))||cands[0]):(ICONKW.some(r=>r[0].test(low))?"icon":"none");
   }
   used.add(key);
   const kw=ICONKW.find(r=>r[0].test(low)),ws=s.replace(/[.!?…]+$/,"").split(/\s+/);
