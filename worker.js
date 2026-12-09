@@ -135,13 +135,16 @@ async function makeScript(b, env) {
   const brandList = Array.isArray(b.brands) ? b.brands.filter(x => typeof x === "string").slice(0, 400) : [];
   const infographics = Array.isArray(b.infographics) ? b.infographics.filter(x => typeof x === "string").slice(0, 120) : [];
   const uis = Array.isArray(b.uis) ? b.uis.filter(x => typeof x === "string").slice(0, 40) : [];
-  const assets = Array.isArray(b.assets) ? b.assets.filter(x => x && typeof x.caption === "string").slice(0, 20) : [];\n  const ad = b.ad && b.ad.name ? b.ad : null;
+  const assets = Array.isArray(b.assets) ? b.assets.filter(x => x && typeof x.caption === "string").slice(0, 20) : [];
+  const ad = b.ad && b.ad.name ? b.ad : null;
   const userText = "Тема: " + prompt + "\nТон: " + (b.tone || "дерзкий") +
     "\nseconds: " + seconds + "\ntarget_words: " + target + "\nСписок фонов: " + bgs.join(", ") +
     "\nСписок инфографики: " + infographics.join("; ") + "\nСписок UI-элементов: " + uis.join("; ") + "\nСписок иконок: " + icons.join(", ") + "\nСписок брендов: " + brandList.join(", ") +
     (ad ? "\nРеклама: " + ad.name + "\nИдея: " + String(ad.idea || "").slice(0, 1200) +
       "\nСсылка: " + String(ad.link || "не указана") : "");
-  const assetBrief = assets.map((x, i) => (i + 1) + ". " + String(x.caption).slice(0, 300) + " [" + (x.mode === "background" ? "фон" : "карточка") + ", " + String(x.type || "медиа").slice(0, 40) + "]").join("\\n");\n  const userTextWithAssets = userText + (assetBrief ? "\\nПользовательские материалы: сопоставь каждый материал с подходящими репликами сценария. Не выдумывай содержание файла; ориентируйся на подпись.\\n" + assetBrief : "");\n  const system = SYSTEM + (ad ? "\nРЕКЛАМА: размести её во второй половине, не в начале и не в финале. Сделай естественный переход. 2–4 реплики подряд с ad=true, остальные ad=false. Не выдумывай свойства, цены и обещания. После рекламы вернись к теме." : "");
+  const assetBrief = assets.map((x, i) => (i + 1) + ". " + String(x.caption).slice(0, 300) + " [" + (x.mode === "background" ? "фон" : "карточка") + ", " + String(x.type || "медиа").slice(0, 40) + "]").join("\\n");
+  const userTextWithAssets = userText + (assetBrief ? "\\nПользовательские материалы: сопоставь каждый материал с подходящими репликами сценария. Не выдумывай содержание файла; ориентируйся на подпись.\\n" + assetBrief : "");
+  const system = SYSTEM + (ad ? "\nРЕКЛАМА: размести её во второй половине, не в начале и не в финале. Сделай естественный переход. 2–4 реплики подряд с ad=true, остальные ad=false. Не выдумывай свойства, цены и обещания. После рекламы вернись к теме." : "");
   const schema = {
     type: "OBJECT",
     properties: {
