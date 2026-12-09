@@ -197,10 +197,11 @@ function makeBg(index,WR,HR,Q,A){
 }
 
 // ---------- узлы сцены ----------
+let ACTIVE_THEME_FILTER="";
 const SHEETS=new Map();
 function sheet(css){let h=SHEETS.get(css);if(h===undefined){try{h=new CSSStyleSheet();h.replaceSync(css)}catch(_){h=null}SHEETS.set(css,h)}return h}
 function makeItem(css,node){
-  const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform";
+  const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform"+(ACTIVE_THEME_FILTER?";filter:"+ACTIVE_THEME_FILTER:"");
   const sr=host.attachShadow({mode:"open"}),sh=sheet(css+"\n:host{display:block;contain:layout style}");
   if(sh&&"adoptedStyleSheets" in sr){sr.adoptedStyleSheets=[sh];sr.append(node)}else{const st=document.createElement("style");st.textContent=css+"\n:host{display:block}";sr.append(st,node)}
   return{host,sr,css,node,box:{x:0,y:0,s:1},meta:null,refresh:true};
@@ -252,6 +253,8 @@ function liveAnims(it){try{const a=it.host.getAnimations({subtree:true});if(a.le
 
 // ---------- сцена ----------
 async function mount(view,project,audio,playBtn,exportBtn,status){
+  const accent=(project.theme&&project.theme.accent)||localStorage.getItem("clipvi-video-accent")||"#5577ee";
+  const rgb=accent.match(/[0-9a-f]{2}/gi)||["55","77","ee"],[rr,gg,bb]=rgb.map(v=>parseInt(v,16)/255),mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb),delta=mx-mn;let hue=0;if(delta){if(mx===rr)hue=((gg-bb)/delta)%6;else if(mx===gg)hue=(bb-rr)/delta+2;else hue=(rr-gg)/delta+4;hue=(hue*60+360)%360}ACTIVE_THEME_FILTER="sepia(.42) saturate(1.55) hue-rotate("+Math.round(hue-210)+"deg)";
   const fmt=project.format,[W,H]=fmt==="horizontal"?[1920,1080]:fmt==="square"?[1080,1080]:[1080,1920],S=Math.min(W,H)/REF,WR=W/S,HR=H/S;
   let ctrl=null;view._clipviPaint=(t,p)=>{ctrl&&ctrl.setTime(t,p)};
   view.style.cssText="position:relative;overflow:hidden;background:#fff;margin:auto;aspect-ratio:"+W+"/"+H+";width:min(100%,calc(min(72vh,820px)*"+W+"/"+H+"))";
