@@ -100,6 +100,21 @@ function buildLibraryAssetPlan(topic,segments){
  const infographics=["До / После","Счётчик","Кольцо прогресса","Столбцы роста","Линия тренда","VS сравнение","Чек-лист","Шаги","Отзыв","Рейтинг","Горизонтальные полосы","Рост %","Плашка с именем","Уведомление","Цена со скидкой","Таймер","Знаете ли вы","Круговая доля","Воронка","Лайки","Таймер подробный","Дорожная карта","Пункты","Обозначения","Платёжная карта","Операции","Статус этапов","Спидометр","Поиск в браузере","Запрос к AI","Терминал","Мессенджер","Плеер","Карусель по дуге","Колода","Колесо выбора","Встречные ленты","Шторка","Колесо тарифов","Одометр","Слот-ролики","Колесо даты","Круговая шторка","Диагональная шторка","Жалюзи","Сплит","Барабан","Колесо этапов","Колесо месяцев","Ленты отзывов","Вертикальные ленты","Слот-цифры","Слот-слова","Колесо времени","Колесо услуг","Колесо иконок","Колода отзывов","Колода карт","Колода уведомлений"];
  return {background:backgroundNames.includes(hit.b)?hit.b:"Плавный градиент",icon:icon.name,iconCategory:icon.category,accent:accentNames.includes(hit.a)?hit.a:"Градиентный текст",infographic:infographics.includes(hit.f)?hit.f:"Знаете ли вы"};
 }
+async function searchProjectPhotos(segments,format){
+  const response=await fetch(WORKER_URL+"/photos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({segments:segments.map(s=>({text:s.text})),format})});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Не удалось подобрать фотографии");
+  return data.results||[];
+}
+async function photoToDataUrl(url){
+  const response=await fetch(WORKER_URL+"/image?url="+encodeURIComponent(url));if(!response.ok)throw new Error("Фото недоступно");
+  const blob=await response.blob(),img=new Image(),objectUrl=URL.createObjectURL(blob);
+  try{img.src=objectUrl;await img.decode();const max=1500,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL("image/jpeg",.84)}finally{URL.revokeObjectURL(objectUrl)}
+}
+async function applyProjectPhoto(project,index,candidate){
+  const dataUrl=await photoToDataUrl(candidate.url);
+  project.script.segments[index].photo={dataUrl,title:candidate.title||"",creator:candidate.creator||"",license:candidate.license||"",licenseVersion:candidate.license_version||"",licenseUrl:candidate.license_url||"",attribution:candidate.attribution||"",source:candidate.source||"Openverse",landing:candidate.landing||"",url:candidate.url};
+  await saveProjectRecord(project);activeVideoProject=project;openVideoEditor(project);
+}
 async function createVideoProject(){
   const title=document.getElementById("video-title").value.trim();
   const prompt=document.getElementById("video-topic").value.trim();
@@ -114,6 +129,12 @@ async function createVideoProject(){
     const scriptData=await scriptResponse.json().catch(()=>({}));
     if(!scriptResponse.ok)throw new Error(scriptData.error||"Не удалось создать сценарий");
     if(!Array.isArray(scriptData.segments)||!scriptData.segments.length)throw new Error("Worker вернул пустой сценарий");
+    button.innerHTML="<span>Подбираем фотографии…</span><span>◌</span>";
+    try{
+      const photoResults=await searchProjectPhotos(scriptData.segments,selectedFormat);
+      await Promise.all(photoResults.map(async result=>{const candidate=(result.candidates||[])[0];if(!candidate)return;try{const dataUrl=await photoToDataUrl(candidate.url);scriptData.segments[result.index].photo={dataUrl,title:candidate.title||"",creator:candidate.creator||"",license:candidate.license||"",licenseVersion:candidate.license_version||"",licenseUrl:candidate.license_url||"",attribution:candidate.attribution||"",source:candidate.source||"Openverse",landing:candidate.landing||"",url:candidate.url};}catch(_){}}));
+    }catch(error){console.warn("ClipVi: автоматический подбор фото недоступен",error);}
+
     const narration=scriptData.segments.map(s=>s.text).join(" ");
     const libraryPlan=buildLibraryAssetPlan(prompt,scriptData.segments);
     const silentSeconds=Math.max(8,seconds);
@@ -146,6 +167,8 @@ async function makeVoice(project,button){
   }catch(error){button.disabled=false;button.textContent=label;toast(String(error.message||error).slice(0,180));}
 }
 function openVideoEditor(project){
+  if(!document.getElementById("clipvi-photo-editor-style")){const st=document.createElement("style");st.id="clipvi-photo-editor-style";st.textContent=".editor-photo-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px}.editor-photo-label{font-size:11px;opacity:.65}.editor-photo-replace{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;border-radius:10px;padding:7px 10px;cursor:pointer;font:inherit;font-size:12px}.editor-photo-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.editor-photo-choice{display:flex;flex-direction:column;gap:5px;text-align:left;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);color:inherit;border-radius:10px;padding:6px;min-width:0;cursor:pointer}.editor-photo-choice img{width:100%;height:90px;object-fit:cover;border-radius:6px}.editor-photo-choice span{font-size:10px;line-height:1.35;opacity:.75}";document.head.appendChild(st);}
+
   let view=document.getElementById("view-editor");
   if(!view){
     view=document.createElement("section");view.className="view editor-view";view.id="view-editor";
