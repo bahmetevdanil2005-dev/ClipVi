@@ -314,7 +314,8 @@ export default {
       return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo", "/image", "/photos", "/ai", "/?url="], newsAI: Boolean(env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY) }, 200, env);
     }
     if (path === "/logo" && request.method === "GET") return proxyLogo(request, env);
-    if (path === "/image" && request.method === "GET") return imageProxy(request, env);\n    if (path === "/photos" && request.method === "POST") { let body; try { body = await request.json(); } catch (_) { return reply({ error: "Некорректный JSON" }, 400, env); } try { return reply(await searchPhotos(body, env), 200, env); } catch (e) { return reply({ error: String(e.message || e).slice(0, 300) }, 502, env); } }
+    if (path === "/image" && request.method === "GET") return imageProxy(request, env);
+    if (path === "/photos" && request.method === "POST") { let body; try { body = await request.json(); } catch (_) { return reply({ error: "Некорректный JSON" }, 400, env); } try { return reply(await searchPhotos(body, env), 200, env); } catch (e) { return reply({ error: String(e.message || e).slice(0, 300) }, 502, env); } }
     if (path === "/ai" && request.method === "POST") return newsAI(request, env);
     if ((path === "/" || path === "/proxy") && request.method === "GET" && new URL(request.url).searchParams.has("url")) return newsProxy(request, env);
     if (path !== "/script" && path !== "/tts") return reply({ error: "Маршрут не найден" }, 404, env);
