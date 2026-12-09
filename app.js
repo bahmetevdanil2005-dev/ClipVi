@@ -90,7 +90,16 @@ function cvInitTheme(){
  file?.addEventListener("change",()=>{
   const image=file.files&&file.files[0];if(!image)return;
   const url=URL.createObjectURL(image),img=new Image();
-  img.onload=()=>{try{const colors=cvExtractPalette(img);cvApplyTheme(colors[0],colors);const note=document.getElementById("cv-theme-note");if(note)note.textContent="Из фото извлечено "+colors.length+" разных цветов. Палитра добавлена в Библиотеку.";}catch(e){const note=document.getElementById("cv-theme-note");if(note)note.textContent="Не удалось извлечь палитру. Попробуйте другое фото.";}URL.revokeObjectURL(url);file.value="";};
+  img.onload=()=>{try{
+   const colors=cvExtractPalette(img),canvas=document.createElement("canvas"),max=1600,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+   canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   localStorage.setItem("clipvi-video-background-image",canvas.toDataURL("image/jpeg",.82));
+   cvApplyTheme(colors[0],colors);
+   const note=document.getElementById("cv-theme-note");if(note)note.textContent="Фото сохранено как фон видео. Палитра извлечена из изображения и добавлена в Библиотеку.";
+  }catch(e){const note=document.getElementById("cv-theme-note");if(note)note.textContent="Не удалось обработать фото. Попробуйте изображение меньшего размера.";}
+  URL.revokeObjectURL(url);file.value="";
+  };
   img.onerror=()=>{URL.revokeObjectURL(url);file.value="";};img.src=url;
  });
 }
@@ -212,7 +221,7 @@ async function createVideoProject(){
   button.disabled=true;button.innerHTML="<span>Создаём сценарий…</span><span>◌</span>";
   try{
     const seconds=Number(document.getElementById("video-duration").value)||40;
-    const theme={accent:localStorage.getItem("clipvi-video-accent")||"#5577ee",palette:JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")};
+    const theme={accent:localStorage.getItem("clipvi-video-accent")||"#5577ee",palette:JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]"),backgroundImage:localStorage.getItem("clipvi-video-background-image")||""};
     const lib=await ClipViStage.names().catch(()=>({info:[],ui:[]}));
     const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,assets:clipviUserMedia.map(m=>({caption:m.caption,mode:m.mode,type:m.file.type})),infographics:lib.info,uis:lib.ui,wps:Number(localStorage.getItem("clipvi-wps"))||0,bgs:backgroundNames,icons:[...new Set(iconItems.map(x=>x.name))],brands:popularBrands.map(b=>b[0])})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
     const scriptData=await scriptResponse.json().catch(()=>({}));
