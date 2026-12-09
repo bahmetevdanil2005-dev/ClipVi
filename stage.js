@@ -203,8 +203,10 @@ const SHEETS=new Map();
 function sheet(css){let h=SHEETS.get(css);if(h===undefined){try{h=new CSSStyleSheet();h.replaceSync(css)}catch(_){h=null}SHEETS.set(css,h)}return h}
 function makeItem(css,node){
   const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform";
-  const accent=ACTIVE_THEME_PALETTE[0]||"#5577ee";
-  css=String(css||"").replace(/#2563eb/gi,accent).replace(/rgba\(37,\s*99,\s*235,/gi,"rgba("+parseInt(accent.slice(1,3),16)+","+parseInt(accent.slice(3,5),16)+","+parseInt(accent.slice(5,7),16)+",");
+  let colorIndex=0;
+  css=String(css||"").replace(/#2563eb/gi,()=>ACTIVE_THEME_PALETTE[(colorIndex++)%ACTIVE_THEME_PALETTE.length]||"#5577ee");
+  css=css.replace(/rgba\(37,\s*99,\s*235,/gi,()=>{const c=ACTIVE_THEME_PALETTE[(colorIndex++)%ACTIVE_THEME_PALETTE.length]||"#5577ee";return "rgba("+parseInt(c.slice(1,3),16)+","+parseInt(c.slice(3,5),16)+","+parseInt(c.slice(5,7),16)+","});
+  node.querySelectorAll&&node.querySelectorAll("*").forEach(el=>{for(const attr of ["fill","stroke","color","stop-color"]){const v=el.getAttribute(attr);if(v&&/^(#2563eb|rgb\(37,\s*99,\s*235\))$/i.test(v))el.setAttribute(attr,ACTIVE_THEME_PALETTE[(colorIndex++)%ACTIVE_THEME_PALETTE.length]||"#5577ee");}});
   const sr=host.attachShadow({mode:"open"}),sh=sheet(css+"\n:host{display:block;contain:layout style}");
   if(sh&&"adoptedStyleSheets" in sr){sr.adoptedStyleSheets=[sh];sr.append(node)}else{const st=document.createElement("style");st.textContent=css+"\n:host{display:block}";sr.append(st,node)}
   return{host,sr,css,node,box:{x:0,y:0,s:1},meta:null,refresh:true};
