@@ -236,7 +236,7 @@ async function searchPhotos(b, env) {
   let queries = [];
   if (env.GEMINI_API_KEY) {
     try {
-      const prompt = "For each numbered Russian video scene, write one concise, specific English image-search query for a realistic editorial photograph. Identify concrete people, places, objects or events. Avoid abstract concepts, illustrations, logos, text, collages and generic stock-photo wording. Keep scene order. Return JSON {queries:[...]}. Scenes:\\n" + segments.map((s,i)=>(i+1)+". "+String(s.text||"").slice(0,500)).join("\\n");
+      const prompt = "For each numbered Russian video scene, write one concise, specific English image-search query for a realistic editorial photograph. Identify concrete people, places, objects or events. Avoid abstract concepts, illustrations, logos, text, collages and generic stock-photo wording. Keep scene order. Return JSON {queries:[...]}. Scenes:\n" + segments.map((s,i)=>(i+1)+". "+String(s.text||"").slice(0,500)).join("\n");
       const data = await callGemini(modelList(env.SCRIPT_MODEL, SCRIPT_MODELS), {
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: { temperature: 0.25, maxOutputTokens: 3000, responseMimeType: "application/json", responseSchema: schema }
@@ -277,7 +277,7 @@ async function searchPhotos(b, env) {
     const params = new URLSearchParams({
       action:"query", format:"json", origin:"*", generator:"search", gsrnamespace:"6",
       gsrsearch:terms, gsrlimit:"50",
-      prop:"imageinfo", iiprop:"url|size|extmetadata", iiurlwidth:"1000"
+      prop:"imageinfo", iiprop:"url|size|mime|extmetadata", iiurlwidth:"1000"
     });
     const res = await fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
       headers: { "Accept":"application/json", "User-Agent":"ClipVi/1.2 (photo search; contact: support@clipvi.app)" },
@@ -286,13 +286,18 @@ async function searchPhotos(b, env) {
     if (!res.ok) throw new Error("Wikimedia Commons HTTP " + res.status);
     const data = await res.json();
     const pages=Object.values(data.query && data.query.pages || {});
-    return pages.filter(p => {
+    const wanted=String(q||"").toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2);
+    return pages.map(p=>{
       const ii=p.imageinfo&&p.imageinfo[0], meta=ii&&ii.extmetadata||{};
       const lic=String(meta.LicenseShortName&&meta.LicenseShortName.value||"").toLowerCase();
       const mime=String(ii&&ii.mime||"").toLowerCase(), title=String(p.title||"").toLowerCase();
-      return ii && ii.url && String(ii.url).startsWith("https://") && mime.startsWith("image/") && !/\.(pdf|djvu|svg|tif|tiff)$/i.test(title) && ii.width>=700 && ii.height>=500 &&
-        (lic.includes("cc0") || lic.includes("public domain") || lic.includes("cc by") || lic.includes("cc-by"));
-    }).map(p=>clean(p,"Wikimedia Commons"));
+      const words=title.replace(/^file:/,"").split(/[^a-z0-9]+/).filter(x=>x.length>2);
+      const score=wanted.filter(x=>words.includes(x)).length;
+      return {p,score,lic,mime,title,ii};
+    }).filter(x=>{
+      return x.ii && x.ii.url && String(x.ii.url).startsWith("https://") && x.mime.startsWith("image/") && !/\.(pdf|djvu|svg|tif|tiff)$/i.test(x.title) && x.ii.width>=700 && x.ii.height>=500 &&
+        (x.lic.includes("cc0") || x.lic.includes("public domain") || x.lic.includes("cc by") || x.lic.includes("cc-by")) && x.score>=1;
+    }).sort((a,b)=>b.score-a.score).slice(0,20).map(x=>clean(x.p,"Wikimedia Commons"));
   }
   const results = await Promise.all(segments.map(async (seg,i) => {
     const q=String(queries[i]||seg.text||"").slice(0,180);
