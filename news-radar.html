@@ -10,7 +10,7 @@
 :root{--m:rgba(255,255,255,.55);--ln:rgba(255,255,255,.12);--e:cubic-bezier(.22,1,.36,1);color-scheme:dark}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:#000}
-body{min-height:100vh;background:#000;color:#fff;font:15px/1.4 "SF Pro Display",-apple-system,"Inter","Segoe UI",system-ui,sans-serif;overflow-x:hidden;padding:0 16px 130px;letter-spacing:-.01em}
+body{min-height:100vh;background:#000;color:#fff;font:15px/1.4 "SF Pro Display",-apple-system,"Inter","Segoe UI",system-ui,sans-serif;overflow-x:hidden;padding:0 16px 24px;letter-spacing:-.01em}
 button,input,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#000}
 .bg i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 65%);filter:blur(50px);animation:fl 20s ease-in-out infinite alternate}
@@ -299,7 +299,7 @@ textarea.in{min-height:96px;resize:vertical;font:13px/1.5 ui-monospace,Menlo,Con
 .orig{color:var(--m);font-size:12px;margin-top:6px;opacity:.75;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translate(-50%,20px);z-index:60;padding:11px 18px;border-radius:99px;background:rgba(20,20,20,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--ln);font-size:13.5px;opacity:0;transition:.4s var(--e);max-width:calc(100vw - 32px);text-align:center;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:599px){.tf{grid-template-columns:1fr}.nim{width:72px;height:72px}.row3 .btn{margin-left:0}.nc{padding:14px}.tg2{margin-left:0}}
-.mode-pick{width:100%;display:grid;justify-items:center;gap:6px;color:inherit}.mode-video{width:100%;padding:8px 10px;font-size:12px;background:rgba(255,255,255,.13)}.mb2.on .mode-video{background:#111;color:#fff;border-color:#333}.mb2 .mode-pick small{color:var(--m)}.mb2.on .mode-pick small{color:rgba(0,0,0,.6)}</style>
+.mode-pick{width:100%;display:grid;justify-items:center;gap:6px;color:inherit}.mode-video{width:100%;padding:8px 10px;font-size:12px;background:rgba(255,255,255,.13)}.mb2.on .mode-video{background:#111;color:#fff;border-color:#333}.mb2 .mode-pick small{color:var(--m)}.mb2.on .mode-pick small{color:rgba(0,0,0,.6)}\n.news-tabs{display:flex;gap:8px;margin:0 0 12px;padding:0 0 2px}\n.news-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 17px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--ln);color:var(--m);font-weight:550;transition:.3s var(--e)}\n.news-tabs button.on{background:#fff;color:#000;border-color:#fff}\n.news-tabs button .i{width:16px;height:16px}\n</style>
 </head>
 <body>
 <div class="bg"><i></i><i></i><i></i></div>
@@ -308,9 +308,10 @@ textarea.in{min-height:96px;resize:vertical;font:13px/1.5 ui-monospace,Menlo,Con
     <div class="logo" id="logo"></div>
     <button class="ib" data-a="tab" data-v="set" id="gear" aria-label="Настройки"></button>
   </header>
+  <nav class="news-tabs" id="topnav" aria-label="Разделы новостей"></nav>
   <main id="app"></main>
 </div>
-<nav class="island glass" id="isl"></nav>
+
 
 <script>
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
@@ -573,9 +574,8 @@ ${S.ai.p=='worker'?`<div class="fl"><small>Токен доступа (если �
 <div class="glass p" style="margin-bottom:14px"><h3>${ic('bulb')}Шаблоны идей</h3><p class="hint">Одна строка = один шаблон, части разделяются знаком |. Подставляются: {T} тема, {H} герой, {O} предмет. Меняется только новость, шаблон ваш.</p>${Object.keys(DEF).map(k=>`<div class="fl"><small>${TLAB[k]}: ${TFMT[k]}</small><textarea class="in" data-tk="${k}" rows="5">${esc((S.tpl[k]&&S.tpl[k].length?S.tpl[k]:DEF[k]).join('\n'))}</textarea><button class="btn" data-a="trs" data-k="${k}" style="padding:8px 14px;font-size:12.5px;justify-self:start">Сбросить к стандартным</button></div>`).join('')}</div>
 <div class="glass p"><div class="set"><div><b>Резервная копия</b><br><small class="mut">Закладки, настройки и шаблоны</small></div><div style="display:flex;gap:8px"><button class="btn" data-a="exp">${ic('dl')}Экспорт</button><label class="btn" style="cursor:pointer">${ic('ul')}Импорт<input id="imp" type="file" accept=".json" hidden></label></div></div><div class="set"><div><b>Очистить всё</b><br><small class="mut">Настройки, закладки и кэш новостей</small></div><button class="btn" data-a="reset">${ic('trash')}Очистить</button></div></div>`;
 function render(an=true){const a=$('#app');a.className=an?'':'still';a.innerHTML=V[tab]();a.style.animation='none';a.offsetHeight;a.style.animation='';
-$$('#app .glass,#app .st').forEach((e,i)=>{if(!e.style.getPropertyValue('--i'))e.style.setProperty('--i',Math.min(i,10))});$$('#isl button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==tab));paintStatus()}function reportHeight(){const h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);parent.postMessage({type:"clipvi-news-height",height:h},location.origin)}new ResizeObserver(reportHeight).observe(document.body);window.addEventListener("load",reportHeight);window.addEventListener("resize",reportHeight);
-const nav=[['feed','news','Лента'],['hot','flame','Горячее'],0,['studio','bulb','Студия'],['saved','bm','Закладки']];
-$('#isl').innerHTML=nav.map(n=>n?`<button data-a="tab" data-v="${n[0]}" aria-label="${n[2]}">${ic(n[1])}<span>${n[2]}</span></button>`:`<button class="plus" id="rfb" data-a="ref" aria-label="Обновить">${ic('refresh')}</button>`).join('');
+$$('#app .glass,#app .st').forEach((e,i)=>{if(!e.style.getPropertyValue('--i'))e.style.setProperty('--i',Math.min(i,10))});$('#topnav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==tab));paintStatus()}function reportHeight(){const h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);parent.postMessage({type:"clipvi-news-height",height:h},location.origin)}new ResizeObserver(reportHeight).observe(document.body);window.addEventListener("load",reportHeight);window.addEventListener("resize",reportHeight);
+$('#topnav').innerHTML=[['feed','news','Новости'],['saved','bm','Сохранённые']].map(n=>`<button data-a="tab" data-v="${n[0]}" class="${n[0]===tab?'on':''}">${ic(n[1])}${n[2]}</button>`).join('');
 $('#logo').innerHTML=ic('flame')+'Новостной радар';$('#gear').innerHTML=ic('gear');
 function modal(title,body,ok,fn){const m=document.createElement('div');m.className='mo';m.innerHTML=`<div class="glass md"><div class="mh"><b>${title}</b><button type="button" class="ib" data-x>${ic('x')}</button></div><form>${body}${ok?`<button class="btn w big">${ok}</button>`:''}</form></div>`;
 document.body.append(m);requestAnimationFrame(()=>m.classList.add('on'));const close=()=>{m.classList.remove('on');setTimeout(()=>m.remove(),350)};m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))close()};
