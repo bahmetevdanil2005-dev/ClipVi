@@ -228,6 +228,47 @@ async function imageProxy(request, env) {
   } catch (e) { return reply({ error: "Не удалось загрузить фото" }, 502, env); }
 }
 
+async function searchPhotos(b, env) {
+  const segments = Array.isArray(b.segments) ? b.segments.slice(0, 40) : [];
+  if (!segments.length) throw new Error("Нет сцен для поиска фотографий");
+  const format = ["vertical", "horizontal", "square"].includes(b.format) ? b.format : "vertical";
+  const ratio = format === "vertical" ? "tall" : format === "horizontal" ? "wide" : "square";
+  const schema = { type: "OBJECT", properties: { queries: { type: "ARRAY", items: { type: "STRING" } } }, required: ["queries"] };
+  let queries = [];
+  if (env.GEMINI_API_KEY) {
+    try {
+      const prompt = "For each numbered Russian video scene, write one concise, specific English image-search query for a realistic editorial photograph. Identify concrete people, places, objects or events when present. Avoid abstract concepts, illustrations, logos, text, collages and generic stock-photo wording. Keep scene order. Return JSON {queries:[...]}. Scenes:\\n" + segments.map((s,i)=>(i+1)+". "+String(s.text||"").slice(0,500)).join("\\n");
+      const data = await callGemini(modelList(env.SCRIPT_MODEL, SCRIPT_MODELS), {
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.25, maxOutputTokens: 3000, responseMimeType: "application/json", responseSchema: schema }
+      }, env, d => { try { const x=JSON.parse(getText(d)); return Array.isArray(x.queries) && x.queries.length===segments.length; } catch (_) { return false; } }, { timeout: 18000, budget: 35000, retries: 1 });
+      queries = JSON.parse(getText(data)).queries;
+    } catch (_) {}
+  }
+  const results = await Promise.all(segments.map(async (seg, i) => {
+    const q = String(queries[i] || seg.text || "").slice(0, 180);
+    const params = new URLSearchParams({ q, page_size: "20", category: "photograph", size: "large", aspect_ratio: ratio, license_type: "commercial", filter_dead: "true" });
+    try {
+      const res = await fetch("https://api.openverse.org/v1/images/?" + params.toString(), { headers: { "Accept": "application/json", "User-Agent": "ClipVi/1.0" }, signal: AbortSignal.timeout(12000) });
+      if (!res.ok) throw new Error("Openverse HTTP " + res.status);
+      const data = await res.json();
+      const seen = new Set();
+      const items = (data.results || []).filter(x => {
+        const key = x.url || "";
+        if (!key || seen.has(key) || !/^https:\\/\\//i.test(key) || (x.width||0)<1000 || (x.height||0)<700) return false;
+        seen.add(key); return true;
+      }).slice(0, 12).map(x => ({
+        id: x.id, url: x.url, thumbnail: x.thumbnail, title: String(x.title||"").slice(0,180),
+        creator: String(x.creator||"").slice(0,120), license: x.license, license_version: x.license_version,
+        license_url: x.license_url, attribution: x.attribution, source: x.source,
+        width: x.width, height: x.height, landing: x.foreign_landing_url
+      }));
+      return { index: i, query: q, candidates: items };
+    } catch (_) { return { index: i, query: q, candidates: [] }; }
+  }));
+  return { provider: "Openverse", format, results };
+}
+
 async function newsProxy(request, env) {
   let target; try { target = new URL(new URL(request.url).searchParams.get("url") || ""); } catch (_) { return reply({ error: "Нужен корректный параметр url" }, 400, env); }
   if (target.protocol !== "https:" || !target.hostname || target.username || target.password ||
@@ -270,10 +311,10 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(env) });
     const path = new URL(request.url).pathname;
     if (path === "/health" && request.method === "GET") {
-      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo", "/image", "/ai", "/?url="], newsAI: Boolean(env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY) }, 200, env);
+      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo", "/image", "/photos", "/ai", "/?url="], newsAI: Boolean(env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY) }, 200, env);
     }
     if (path === "/logo" && request.method === "GET") return proxyLogo(request, env);
-    if (path === "/image" && request.method === "GET") return imageProxy(request, env);
+    if (path === "/image" && request.method === "GET") return imageProxy(request, env);\n    if (path === "/photos" && request.method === "POST") { let body; try { body = await request.json(); } catch (_) { return reply({ error: "Некорректный JSON" }, 400, env); } try { return reply(await searchPhotos(body, env), 200, env); } catch (e) { return reply({ error: String(e.message || e).slice(0, 300) }, 502, env); } }
     if (path === "/ai" && request.method === "POST") return newsAI(request, env);
     if ((path === "/" || path === "/proxy") && request.method === "GET" && new URL(request.url).searchParams.has("url")) return newsProxy(request, env);
     if (path !== "/script" && path !== "/tts") return reply({ error: "Маршрут не найден" }, 404, env);
