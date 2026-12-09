@@ -265,7 +265,7 @@ async function searchPhotos(b, env) {
       headers: { "Accept": "application/json", "User-Agent": "ClipVi/1.1" },
       signal: AbortSignal.timeout(18000)
     });
-    if (!res.ok) throw new Error("Openverse HTTP " + res.status);
+    if (!res.ok) throw new Error("Openverse HTTP " + res.status + (res.status===429 ? "; Retry-After " + (res.headers.get("Retry-After") || "2") : ""));
     const data = await res.json();
     return (data.results || []).filter(x => String(x.url || "").startsWith("https://") && (x.width||0)>=700 && (x.height||0)>=500)
       .map(x => clean(x,"Openverse"));
@@ -302,7 +302,7 @@ async function searchPhotos(b, env) {
           const message=String(e.message||e);
           errors.push(message.slice(0,120));
           if (!/HTTP 429/.test(message) || attempt===1) break;
-          await new Promise(resolve=>setTimeout(resolve,1500));
+          const wait=Number((message.match(/Retry-After ([0-9.]+)/)||[])[1]||2);\n          await new Promise(resolve=>setTimeout(resolve,Math.min(8000,Math.max(1000,wait*1000))));
         }
       }
     }
