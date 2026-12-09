@@ -55,7 +55,49 @@ bindChoices("format-choices",value=>{
   document.getElementById("preview-stage").style.aspectRatio=ratio.replace(":"," / ");
 });
 bindChoices("quality-choices",value=>{selectedQuality=value;});
-document.getElementById("start-project").addEventListener("click",createVideoProject);const clipviUserMedia=[];function setupUserMediaPicker(){const panel=document.querySelector(".create-panel"),duration=document.getElementById("video-duration");if(!panel||document.getElementById("clipvi-user-media"))return;const box=document.createElement("section");box.id="clipvi-user-media";box.className="clipvi-user-media";box.innerHTML='<div class="clipvi-user-media-head"><div><span class="step-label">ДОПОЛНИТЕЛЬНО</span><h3>Свои материалы</h3></div><span class="clipvi-user-media-count">0 файлов</span></div><p>Добавьте фото, видео или GIF и укажите, где их использовать.</p><input type="file" id="clipvi-user-media-input" accept="image/*,video/*,.gif" multiple hidden><button type="button" class="clipvi-user-media-add" id="clipvi-user-media-add">＋ Добавить фото, видео или GIF</button><div class="clipvi-user-media-list" id="clipvi-user-media-list"></div>';const st=document.createElement("style");st.textContent='.clipvi-user-media{margin:22px 0;padding:18px;border:1px solid #ffffff20;border-radius:18px;background:#ffffff08}.clipvi-user-media-head{display:flex;justify-content:space-between}.clipvi-user-media h3{margin:5px 0;font-size:17px}.clipvi-user-media p{font-size:13px;opacity:.65}.clipvi-user-media-add{width:100%;padding:13px;border:1px dashed #ffffff55;border-radius:12px;background:#ffffff0b;color:inherit;font:600 13px Montserrat}.clipvi-user-media-item{display:grid;grid-template-columns:64px 1fr;gap:12px;margin-top:12px;padding:12px;border-radius:13px;background:#ffffff0d}.clipvi-user-media-item img,.clipvi-user-media-item video{width:64px;height:64px;object-fit:cover;border-radius:9px}.clipvi-user-media-item textarea,.clipvi-user-media-item select{width:100%;margin-top:7px;padding:9px;border-radius:8px;background:#151515;color:#fff;border:1px solid #ffffff24;font:12px Montserrat}.clipvi-user-media-item button{margin-top:6px;color:#ff8888;background:none;border:0}';document.head.appendChild(st);panel.insertBefore(box,duration.closest("label")||duration);const input=box.querySelector("input"),list=box.querySelector("#clipvi-user-media-list");const render=()=>{list.innerHTML="";box.querySelector(".clipvi-user-media-count").textContent=clipviUserMedia.length+" файлов";clipviUserMedia.forEach((m,i)=>{const item=document.createElement("div");item.className="clipvi-user-media-item";const th=document.createElement(m.file.type.startsWith("video/")?"video":"img");th.src=m.url;if(th.tagName==="VIDEO"){th.muted=true;th.loop=true;th.autoplay=true;th.playsInline=true}const f=document.createElement("div"),c=document.createElement("textarea");c.rows=2;c.placeholder="Подпись для ИИ";c.value=m.caption;c.addEventListener("input",()=>m.caption=c.value);const mode=document.createElement("select");mode.innerHTML='<option value="card">Показывать карточкой</option><option value="background">Использовать как фон</option>';mode.value=m.mode;mode.addEventListener("change",()=>m.mode=mode.value);const del=document.createElement("button");del.textContent="Удалить";del.addEventListener("click",()=>{URL.revokeObjectURL(m.url);clipviUserMedia.splice(i,1);render()});f.append(c,mode,del);item.append(th,f);list.appendChild(item)})};box.querySelector("button").addEventListener("click",()=>input.click());input.addEventListener("change",()=>{[...input.files].forEach(file=>{if((file.type.startsWith("image/")||file.type.startsWith("video/"))&&file.size<=150*1024*1024)clipviUserMedia.push({id:"m"+Date.now()+Math.random(),file,blob:file,caption:"",mode:"card",url:URL.createObjectURL(file)})});input.value="";render()})}setupUserMediaPicker();
+document.getElementById("start-project").addEventListener("click",createVideoProject);const clipviUserMedia=[];
+function setupUserMediaPicker(){
+  const panel=document.querySelector(".create-panel"),duration=document.getElementById("video-duration");
+  if(!panel||document.getElementById("clipvi-user-media"))return;
+  const box=document.createElement("section");
+  box.id="clipvi-user-media";box.className="clipvi-user-media";
+  box.innerHTML='<div class="clipvi-user-media-head"><div><span class="step-label">ДОПОЛНИТЕЛЬНО</span><h3>Свои материалы</h3></div><span class="clipvi-user-media-count">0 файлов</span></div><p>Добавьте фото, видео или GIF и укажите, где их использовать.</p><input type="file" id="clipvi-user-media-input" accept="image/*,video/*,.gif" multiple hidden><button type="button" class="clipvi-user-media-add" id="clipvi-user-media-add">＋ Добавить фото, видео или GIF</button><div class="clipvi-user-media-paste-hint">Или просто скопируйте фото и нажмите <kbd>Ctrl</kbd> + <kbd>V</kbd></div><div class="clipvi-user-media-list" id="clipvi-user-media-list"></div>';
+  const st=document.createElement("style");
+  st.textContent='.clipvi-user-media{margin:22px 0;padding:18px;border:1px solid #ffffff20;border-radius:18px;background:#ffffff08}.clipvi-user-media-head{display:flex;justify-content:space-between}.clipvi-user-media h3{margin:5px 0;font-size:17px}.clipvi-user-media p{font-size:13px;opacity:.65}.clipvi-user-media-add{width:100%;padding:13px;border:1px dashed #ffffff55;border-radius:12px;background:#ffffff0b;color:inherit;font:600 13px Montserrat}.clipvi-user-media-paste-hint{text-align:center;margin-top:10px;font-size:12px;opacity:.55}.clipvi-user-media-paste-hint kbd{padding:3px 6px;border:1px solid #ffffff30;border-radius:5px;font:inherit}.clipvi-user-media-item{display:grid;grid-template-columns:64px 1fr;gap:12px;margin-top:12px;padding:12px;border-radius:13px;background:#ffffff0d}.clipvi-user-media-item img,.clipvi-user-media-item video{width:64px;height:64px;object-fit:cover;border-radius:9px}.clipvi-user-media-item textarea,.clipvi-user-media-item select{width:100%;margin-top:7px;padding:9px;border-radius:8px;background:#151515;color:#fff;border:1px solid #ffffff24;font:12px Montserrat}.clipvi-user-media-item button{margin-top:6px;color:#ff8888;background:none;border:0}';
+  document.head.appendChild(st);panel.insertBefore(box,duration.closest("label")||duration);
+  const input=box.querySelector("input"),list=box.querySelector("#clipvi-user-media-list");
+  const addFiles=files=>{
+    [...files].forEach(file=>{
+      if((file.type.startsWith("image/")||file.type.startsWith("video/"))&&file.size<=150*1024*1024){
+        clipviUserMedia.push({id:"m"+Date.now()+Math.random(),file,blob:file,caption:"",mode:"card",url:URL.createObjectURL(file)});
+      }
+    });
+    render();
+  };
+  const render=()=>{
+    list.innerHTML="";
+    box.querySelector(".clipvi-user-media-count").textContent=clipviUserMedia.length+" файлов";
+    clipviUserMedia.forEach((m,i)=>{
+      const item=document.createElement("div");item.className="clipvi-user-media-item";
+      const th=document.createElement(m.file.type.startsWith("video/")?"video":"img");th.src=m.url;
+      if(th.tagName==="VIDEO"){th.muted=true;th.loop=true;th.autoplay=true;th.playsInline=true}
+      const f=document.createElement("div"),c=document.createElement("textarea");c.rows=2;c.placeholder="Подпись для ИИ";c.value=m.caption;c.addEventListener("input",()=>m.caption=c.value);
+      const mode=document.createElement("select");mode.innerHTML='<option value="card">Показывать карточкой</option><option value="background">Использовать как фон</option>';mode.value=m.mode;mode.addEventListener("change",()=>m.mode=mode.value);
+      const del=document.createElement("button");del.textContent="Удалить";del.addEventListener("click",()=>{URL.revokeObjectURL(m.url);clipviUserMedia.splice(i,1);render()});
+      f.append(c,mode,del);item.append(th,f);list.appendChild(item);
+    });
+  };
+  box.querySelector("button").addEventListener("click",()=>input.click());
+  input.addEventListener("change",()=>{addFiles(input.files);input.value=""});
+  document.addEventListener("paste",event=>{
+    if(!panel.getClientRects().length)return;
+    const target=event.target;
+    if(target&&((target.isContentEditable)||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))return;
+    const pasted=[...(event.clipboardData?.items||[])].filter(item=>item.kind==="file").map(item=>item.getAsFile()).filter(Boolean);
+    if(pasted.length){event.preventDefault();addFiles(pasted);}
+  });
+}
+setupUserMediaPicker();
 const WORKER_URL="https://video-radar-api.bahmetevdanil2005.workers.dev";
 let activeVideoProject=null;
 let renderFrame=0;
