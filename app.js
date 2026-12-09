@@ -167,7 +167,7 @@ async function makeVoice(project,button){
   }catch(error){button.disabled=false;button.textContent=label;toast(String(error.message||error).slice(0,180));}
 }
 function openVideoEditor(project){
-  if(!document.getElementById("clipvi-photo-editor-style")){const st=document.createElement("style");st.id="clipvi-photo-editor-style";st.textContent=".editor-photo-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px}.editor-photo-label{font-size:11px;opacity:.65}.editor-photo-replace{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;border-radius:10px;padding:7px 10px;cursor:pointer;font:inherit;font-size:12px}.editor-photo-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.editor-photo-choice{display:flex;flex-direction:column;gap:5px;text-align:left;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);color:inherit;border-radius:10px;padding:6px;min-width:0;cursor:pointer}.editor-photo-choice img{width:100%;height:90px;object-fit:cover;border-radius:6px}.editor-photo-choice span{font-size:10px;line-height:1.35;opacity:.75}";document.head.appendChild(st);}
+  if(!document.getElementById("clipvi-photo-editor-style")){const st=document.createElement("style");st.id="clipvi-photo-editor-style";st.textContent=".editor-segment{align-items:flex-start}.editor-segment-body{flex:1;min-width:0}.editor-photo-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px}.editor-photo-preview img{display:block;width:100%;max-width:180px;height:90px;object-fit:cover;border-radius:8px;margin-top:6px}.editor-photo-label{font-size:11px;opacity:.65}.editor-photo-replace{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;border-radius:10px;padding:7px 10px;cursor:pointer;font:inherit;font-size:12px}.editor-photo-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.editor-photo-choice{display:flex;flex-direction:column;gap:5px;text-align:left;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);color:inherit;border-radius:10px;padding:6px;min-width:0;cursor:pointer}.editor-photo-choice img{width:100%;height:90px;object-fit:cover;border-radius:6px}.editor-photo-choice span{font-size:10px;line-height:1.35;opacity:.75}";document.head.appendChild(st);}
 
   let view=document.getElementById("view-editor");
   if(!view){
@@ -196,7 +196,32 @@ function openVideoEditor(project){
     const item=document.createElement("article");item.className="editor-segment";
     const number=document.createElement("span");number.textContent=String(index+1).padStart(2,"0");
     const copy=document.createElement("p");copy.textContent=segment.text;
-    item.append(number,copy);segmentList.appendChild(item);
+    const body=document.createElement("div");body.className="editor-segment-body";body.appendChild(copy);
+    const tools=document.createElement("div");tools.className="editor-photo-tools";
+    const preview=document.createElement("div");preview.className="editor-photo-preview";
+    const photoLabel=document.createElement("span");photoLabel.className="editor-photo-label";
+    photoLabel.textContent=segment.photo?"Фото выбрано":"Фото пока не выбрано";
+    if(segment.photo&&segment.photo.dataUrl){const thumb=document.createElement("img");thumb.src=segment.photo.dataUrl;thumb.alt="Фото сцены";preview.appendChild(thumb);}
+    const replacePhoto=document.createElement("button");replacePhoto.type="button";replacePhoto.className="editor-photo-replace";replacePhoto.textContent="Подобрать фото";
+    const choices=document.createElement("div");choices.className="editor-photo-choices";
+    replacePhoto.addEventListener("click",async()=>{
+      replacePhoto.disabled=true;replacePhoto.textContent="Ищем фотографии…";choices.replaceChildren();
+      try{
+        const results=await searchProjectPhotos([segment],project.format),candidates=results[0]?.candidates||[];
+        if(!candidates.length){choices.textContent="Фото не найдены. Проверьте публикацию Worker и доступность Openverse.";return;}
+        candidates.slice(0,8).forEach(candidate=>{
+          const pick=document.createElement("button");pick.type="button";pick.className="editor-photo-choice";
+          const img=document.createElement("img");img.loading="lazy";img.src=candidate.thumbnail||candidate.url;img.alt=candidate.title||"Вариант фотографии";
+          const meta=document.createElement("span");meta.textContent=(candidate.title||"Фотография")+" · "+(candidate.creator||"Автор неизвестен")+" · "+(candidate.license||"лицензия не указана");
+          pick.append(img,meta);
+          pick.addEventListener("click",async()=>{pick.disabled=true;meta.textContent="Сохраняем…";try{await applyProjectPhoto(project,index,candidate);}catch(error){meta.textContent="Не удалось загрузить: "+(error.message||error);pick.disabled=false;}});
+          choices.appendChild(pick);
+        });
+      }catch(error){choices.textContent="Ошибка поиска: "+(error.message||error);}
+      finally{replacePhoto.disabled=false;replacePhoto.textContent="Подобрать фото";}
+    });
+    tools.append(photoLabel,replacePhoto,preview,choices);
+    body.appendChild(tools);item.append(number,body);segmentList.appendChild(item);
   });
   const audio=document.createElement("audio");audio.src=project.audioUrl;audio.preload="auto";audio.className="editor-audio";audio.controls=true;
   const plan=project.libraryPlan||{background:"Плавный градиент",icon:"lightbulb",accent:"Градиентный текст",infographic:"Знаете ли вы"};
