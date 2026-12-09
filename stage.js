@@ -132,11 +132,12 @@ function planEl(seg,i,used,A,topic){
     const has=c=>c[0]==="u"?uN[+c.slice(1)-1]!=null:c[0]==="i"?(iN.includes(c.slice(2))&&GENERIC.includes(c.slice(2))&&(!NEEDNUM.has(c.slice(2))||!!num)):true;
     let cands=null;const r=RULES.find(r=>r[0].test(low));if(r)cands=r[1];
     else if(num&&pct)cands=["i:Кольцо прогресса","i:Круговая доля"];else if(num&&/рост|увелич|вырос|подорож|упал/.test(low))cands=["i:Рост %","i:Линия тренда"];else if(num)cands=["i:Счётчик"];
-    cands=(cands||[]).filter(has);if(!cands.length)cands=["i:Знаете ли вы","icon","u5","u17","u1","u4"].filter(has);
-    key=cands.find(c=>!used.has(c))||cands[0]||"icon";
+    cands=(cands||[]).filter(has);
+    key=cands.length?(cands.find(c=>!used.has(c))||cands[0]):"none";
   }
   used.add(key);
   const kw=ICONKW.find(r=>r[0].test(low)),ws=s.replace(/[.!?…]+$/,"").split(/\s+/);
+  if(key==="icon"&&!e.icon&&!kw)key="none";
   return{key,vals,topic:String(topic||"").slice(0,90),brands,mainLogo:key==="logo",phrase:s.replace(/[.!?…]+$/,""),pct,title:((e.title&&!isCopy(e.title,s)?e.title:"")||((seg.accents&&seg.accents[0]&&/\p{L}{3,}/u.test(seg.accents[0]))?seg.accents[0]:"")||String(topic||ws.slice(0,2).join(" "))).slice(0,28),num:num?num[0].replace(/\s/g,"").replace(",","."):"",icon:(typeof iconItems!=="undefined"&&e.icon&&iconItems.some(x=>x.name===e.icon))?e.icon:(kw?kw[1]:"star-pulsating-loop")};
 }
 // ---------- картинки: иконки и логотипы как data-URL (внутри SVG внешние ссылки не грузятся) ----------
