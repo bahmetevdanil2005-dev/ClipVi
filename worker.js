@@ -275,7 +275,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(env) });
     const path = new URL(request.url).pathname;
     if (path === "/health" && request.method === "GET") {
-      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo", "/photo", "/img"] }, 200, env);
+      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo", "/photo", "/img"], photo: true, pexels: Boolean(env.PEXELS_API_KEY) }, 200, env);
     }
     if (path === "/logo" && request.method === "GET") return proxyLogo(request, env);
     if (path === "/photo" && request.method === "GET") return findPhoto(request, env);
