@@ -198,11 +198,12 @@ function makeBg(index,WR,HR,Q,A){
 
 // ---------- узлы сцены ----------
 let ACTIVE_THEME_FILTER="";
+let ACTIVE_THEME_PALETTE=["#5577ee"];
 const SHEETS=new Map();
 function sheet(css){let h=SHEETS.get(css);if(h===undefined){try{h=new CSSStyleSheet();h.replaceSync(css)}catch(_){h=null}SHEETS.set(css,h)}return h}
 function makeItem(css,node){
-  const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform"+(ACTIVE_THEME_FILTER?";filter:"+ACTIVE_THEME_FILTER:"");
-  const sr=host.attachShadow({mode:"open"}),sh=sheet(css+"\n:host{display:block;contain:layout style}");
+  const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform";
+  const accent=ACTIVE_THEME_PALETTE[0]||"#5577ee";\n  css=String(css||"").replace(/#2563eb/gi,accent).replace(/rgba\\(37,\\s*99,\\s*235,/gi,"rgba("+parseInt(accent.slice(1,3),16)+","+parseInt(accent.slice(3,5),16)+","+parseInt(accent.slice(5,7),16)+",");\n  const sr=host.attachShadow({mode:"open"}),sh=sheet(css+"\\n:host{display:block;contain:layout style}");
   if(sh&&"adoptedStyleSheets" in sr){sr.adoptedStyleSheets=[sh];sr.append(node)}else{const st=document.createElement("style");st.textContent=css+"\n:host{display:block}";sr.append(st,node)}
   return{host,sr,css,node,box:{x:0,y:0,s:1},meta:null,refresh:true};
 }
@@ -210,13 +211,13 @@ function place(it,x,y,s,z){it.box={x,y,s};it.host.style.transform="translate("+x
 const POP="@keyframes cvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}";
 const UNIQ="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center";
 function makeSub(words,spec,A,accSet){
-  const demo=document.createElement("div");demo.className="subtitle-demo anim-"+spec.preset;
-  demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap;color:#0b1220";
+  const demo=document.createElement("div");demo.className="subtitle-demo anim-"+spec.preset;\n  const subAccent=ACTIVE_THEME_PALETTE[0]||"#5577ee";
+  demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap;color:#fff;-webkit-text-stroke:1.2px rgba(0,0,0,.68);text-shadow:0 2px 8px rgba(0,0,0,.8)";
   const acc=[];
   words.forEach((w,i)=>{const up=w.toLocaleUpperCase("ru-RU"),k=strip(w).toLowerCase(),isA=accSet.size?accSet.has(k):(/\d/.test(w)||(strip(w).length>=2&&strip(w)===strip(w).toUpperCase()&&/[A-ZА-ЯЁ]/.test(strip(w))));
-    if(isA&&spec.accent){const card=document.createElement("article");card.className="accent-card kw-"+spec.accent;card.style.cssText=UNIQ;const sp=document.createElement("span");sp.className="kw-text subtitle-word";sp.style.cssText="font-family:Montserrat,sans-serif;font-weight:900;white-space:nowrap";sp.textContent=up;card.appendChild(sp);
+    if(isA&&spec.accent){const card=document.createElement("article");card.className="accent-card kw-"+spec.accent;card.style.cssText=UNIQ;const sp=document.createElement("span");sp.className="kw-text subtitle-word";sp.style.cssText="font-family:Montserrat,sans-serif;font-weight:900;white-space:nowrap;color:"+subAccent+";-webkit-text-stroke:1.1px rgba(0,0,0,.85);text-shadow:0 2px 9px rgba(0,0,0,.9)";sp.textContent=up;card.appendChild(sp);
       if(spec.accent>=9&&typeof createAccentRays==="function"){createAccentRays(card,spec.accent);card.querySelectorAll("line,stop").forEach(x=>{["stroke","stop-color"].forEach(a=>{if(x.hasAttribute(a))x.setAttribute(a,"#2563eb")});const f=x.getAttribute("filter");if(f)x.setAttribute("filter",f.replace(/#fff/g,"#2563eb").replace(/rgba\(255,255,255,/g,"rgba(37,99,235,"))})}demo.appendChild(card);acc.push(card)}
-    else{const sp=document.createElement("span");sp.className="subtitle-word";sp.textContent=up;if(!isA&&spec.accent&&false)0;demo.appendChild(sp)}
+    else{const sp=document.createElement("span");sp.className="subtitle-word";sp.textContent=up;sp.style.cssText="color:#fff;-webkit-text-stroke:1.2px rgba(0,0,0,.7);text-shadow:0 2px 8px rgba(0,0,0,.85)";if(!isA&&spec.accent&&false)0;demo.appendChild(sp)}
     const last=demo.lastChild;if(last&&last.style&&i>0)last.style.animationDelay=(i*.08)+"s"});
   const it=makeItem(A.subCss+"\n"+"",demo);it.acc=acc;it.local=true;return it;
 }
@@ -253,8 +254,8 @@ function liveAnims(it){try{const a=it.host.getAnimations({subtree:true});if(a.le
 
 // ---------- сцена ----------
 async function mount(view,project,audio,playBtn,exportBtn,status){
-  const accent=(project.theme&&project.theme.accent)||localStorage.getItem("clipvi-video-accent")||"#5577ee";
-  const rgb=accent.match(/[0-9a-f]{2}/gi)||["55","77","ee"],[rr,gg,bb]=rgb.map(v=>parseInt(v,16)/255),mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb),delta=mx-mn;let hue=0;if(delta){if(mx===rr)hue=((gg-bb)/delta)%6;else if(mx===gg)hue=(bb-rr)/delta+2;else hue=(rr-gg)/delta+4;hue=(hue*60+360)%360}ACTIVE_THEME_FILTER="sepia(.42) saturate(1.55) hue-rotate("+Math.round(hue-210)+"deg)";
+  const accent=(project.theme&&project.theme.accent)||localStorage.getItem("clipvi-video-accent")||"#5577ee";\n  ACTIVE_THEME_PALETTE=(project.theme&&project.theme.palette&&project.theme.palette.length?project.theme.palette:JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")).slice(0,6);if(!ACTIVE_THEME_PALETTE.length)ACTIVE_THEME_PALETTE=[accent];
+  const rgb=accent.match(/[0-9a-f]{2}/gi)||["55","77","ee"],[rr,gg,bb]=rgb.map(v=>parseInt(v,16)/255),mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb),delta=mx-mn;let hue=0;if(delta){if(mx===rr)hue=((gg-bb)/delta)%6;else if(mx===gg)hue=(bb-rr)/delta+2;else hue=(rr-gg)/delta+4;hue=(hue*60+360)%360}ACTIVE_THEME_FILTER="";
   const fmt=project.format,[W,H]=fmt==="horizontal"?[1920,1080]:fmt==="square"?[1080,1080]:[1080,1920],S=Math.min(W,H)/REF,WR=W/S,HR=H/S;
   let ctrl=null;view._clipviPaint=(t,p)=>{ctrl&&ctrl.setTime(t,p)};
   view.style.cssText="position:relative;overflow:hidden;background:#fff;margin:auto;aspect-ratio:"+W+"/"+H+";width:min(100%,calc(min(72vh,820px)*"+W+"/"+H+"))";
