@@ -208,7 +208,7 @@ function openVideoEditor(project){
       replacePhoto.disabled=true;replacePhoto.textContent="Ищем фотографии…";choices.replaceChildren();
       try{
         const results=await searchProjectPhotos([segment],project.format),candidates=results[0]?.candidates||[];
-        if(!candidates.length){choices.textContent="Фото не найдены. Проверьте публикацию Worker и доступность Openverse.";return;}
+        if(!candidates.length){const detail=results[0]?.error||"Оба источника не вернули подходящих изображений.";choices.textContent="Не удалось найти фото: "+detail;return;}
         candidates.slice(0,8).forEach(candidate=>{
           const pick=document.createElement("button");pick.type="button";pick.className="editor-photo-choice";
           const img=document.createElement("img");img.loading="lazy";img.src=candidate.thumbnail||candidate.url;img.alt=candidate.title||"Вариант фотографии";
