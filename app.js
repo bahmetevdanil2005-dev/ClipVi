@@ -35,6 +35,49 @@ createButton.addEventListener("click",()=>{
   window.setTimeout(()=>createButton.classList.remove("pulse"),600);
 });
 
+
+// ---------- единая цветовая палитра видео ----------
+function cvHexToHue(hex){
+  const n=parseInt(String(hex||"#5577ee").replace("#",""),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;
+  if(d){if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h=Math.round(h*60);if(h<0)h+=360}
+  return h;
+}
+function cvApplyTheme(hex){
+  const color=/^#[0-9a-f]{6}$/i.test(hex)?hex:"#5577ee";
+  localStorage.setItem("clipvi-video-accent",color);
+  document.documentElement.style.setProperty("--cv-accent",color);
+  const dot=document.getElementById("cv-theme-dot"),input=document.getElementById("cv-theme-color"),preview=document.getElementById("cv-theme-preview");
+  if(dot)dot.style.background=color;if(input&&input.value.toLowerCase()!==color.toLowerCase())input.value=color;
+  if(preview){preview.style.setProperty("--cv-accent",color);preview.style.setProperty("--cv-accent-hue",cvHexToHue(color)+"deg")}
+  const note=document.getElementById("cv-theme-note");if(note)note.textContent="Акцентный цвет: "+color.toUpperCase()+" · применяется к новым видео.";
+}
+function cvInitTheme(){
+  const saved=localStorage.getItem("clipvi-video-accent")||"#5577ee";
+  cvApplyTheme(saved);
+  const color=document.getElementById("cv-theme-color"),file=document.getElementById("cv-theme-image");
+  color?.addEventListener("input",()=>cvApplyTheme(color.value));
+  file?.addEventListener("change",()=>{
+    const image=file.files&&file.files[0];if(!image)return;
+    const url=URL.createObjectURL(image),img=new Image();
+    img.onload=()=>{
+      try{
+        const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+        canvas.width=64;canvas.height=64;ctx.drawImage(img,0,0,64,64);
+        const data=ctx.getImageData(0,0,64,64).data,bins=new Map();
+        for(let i=0;i<data.length;i+=4){if(data[i+3]<180)continue;const r=data[i],g=data[i+1],b=data[i+2],max=Math.max(r,g,b),min=Math.min(r,g,b);if(max<38||max-min<22)continue;const key=[r>>3,g>>3,b>>3].join(","),v=bins.get(key)||{n:0,r:0,g:0,b:0};v.n++;v.r+=r;v.g+=g;v.b+=b;bins.set(key,v)}
+        const best=[...bins.values()].sort((a,b)=>b.n-a.n)[0];
+        if(!best)throw new Error("На изображении не найден выраженный цвет");
+        const hex="#"+[best.r/best.n,best.g/best.n,best.b/best.n].map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+        cvApplyTheme(hex);const note=document.getElementById("cv-theme-note");if(note)note.textContent="Цвет извлечён из изображения: "+hex.toUpperCase();
+      }catch(e){const note=document.getElementById("cv-theme-note");if(note)note.textContent="Не удалось прочитать изображение. Выберите цвет вручную."}
+      URL.revokeObjectURL(url);file.value="";
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);file.value="";};img.src=url;
+  });
+}
+cvInitTheme();
+
 let selectedFormat="vertical";
 let selectedQuality="1080p";
 function bindChoices(groupId,onSelect){
@@ -151,6 +194,7 @@ async function createVideoProject(){
   button.disabled=true;button.innerHTML="<span>Создаём сценарий…</span><span>◌</span>";
   try{
     const seconds=Number(document.getElementById("video-duration").value)||40;
+    const theme={accent:localStorage.getItem("clipvi-video-accent")||"#5577ee"};
     const lib=await ClipViStage.names().catch(()=>({info:[],ui:[]}));
     const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,assets:clipviUserMedia.map(m=>({caption:m.caption,mode:m.mode,type:m.file.type})),infographics:lib.info,uis:lib.ui,wps:Number(localStorage.getItem("clipvi-wps"))||0,bgs:backgroundNames,icons:[...new Set(iconItems.map(x=>x.name))],brands:popularBrands.map(b=>b[0])})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
     const scriptData=await scriptResponse.json().catch(()=>({}));
@@ -161,7 +205,7 @@ async function createVideoProject(){
     const silentSeconds=Math.max(8,seconds);
     const audioBlob=pcmToWav(btoa("\0".repeat(24000*2*silentSeconds)),24000);
     const userMedia=clipviUserMedia.map(m=>({id:m.id,blob:m.blob,caption:m.caption,mode:m.mode,type:m.file.type,name:m.file.name}));
-    activeVideoProject={id:"project-"+Date.now(),hasVoice:false,seconds,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,userMedia,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
+    activeVideoProject={id:"project-"+Date.now(),hasVoice:false,seconds,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,theme,userMedia,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
     await saveProjectRecord(activeVideoProject);
     localStorage.setItem("clipvi-current-project",JSON.stringify({id:activeVideoProject.id,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,createdAt:activeVideoProject.createdAt}));
     await renderSavedProjects();
