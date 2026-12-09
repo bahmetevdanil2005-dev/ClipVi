@@ -121,9 +121,8 @@ function planEl(seg,i,used,A,topic){
   const brands=findBrands(s);(seg.brands||[]).forEach(b=>{if(b&&b.name&&!brands.some(x=>x.name.toLowerCase()===b.name.toLowerCase()))brands.push({name:b.name,at:0})});
   const iN=A.info?A.info.templates.map(t=>t.name):[],uN=A.ui.names;
   const slotsIn=Array.isArray(e.slots)?e.slots.map(v=>(v&&isCopy(v,s))?"":v):[];
-  let key=null,vals=null,photo=null;const nm=String(e.name||"").split(" — ")[0].trim();
-  if(e.kind==="photo"&&(e.wiki||e.query)){key="photo";photo={wiki:e.wiki||"",query:e.query||""}}
-  else if(e.kind==="none")key="none";else if(e.kind==="icon")key="icon";
+  let key=null,vals=null;const nm=String(e.name||"").split(" — ")[0].trim();
+  if(e.kind==="none")key="none";else if(e.kind==="icon")key="icon";
   else if(nm){const ui=uN.findIndex(n=>n===nm||n.replace(/^\d+\.\s*/,"")===nm);
     if(ui>=0){key="u"+(ui+1);if(slotsIn.length)vals=slotsIn}
     else if(iN.includes(nm)&&!EXCLUDE.has(nm)){const tpl=A.info.templates.find(t=>t.name===nm);
@@ -138,7 +137,7 @@ function planEl(seg,i,used,A,topic){
   }
   used.add(key);
   const kw=ICONKW.find(r=>r[0].test(low)),ws=s.replace(/[.!?…]+$/,"").split(/\s+/);
-  return{key,vals,photo,topic:String(topic||"").slice(0,90),brands,mainLogo:key==="logo",phrase:s.replace(/[.!?…]+$/,""),pct,title:((e.title&&!isCopy(e.title,s)?e.title:"")||((seg.accents&&seg.accents[0]&&/\p{L}{3,}/u.test(seg.accents[0]))?seg.accents[0]:"")||String(topic||ws.slice(0,2).join(" "))).slice(0,28),num:num?num[0].replace(/\s/g,"").replace(",","."):"",icon:(typeof iconItems!=="undefined"&&e.icon&&iconItems.some(x=>x.name===e.icon))?e.icon:(kw?kw[1]:"star-pulsating-loop")};
+  return{key,vals,topic:String(topic||"").slice(0,90),brands,mainLogo:key==="logo",phrase:s.replace(/[.!?…]+$/,""),pct,title:((e.title&&!isCopy(e.title,s)?e.title:"")||((seg.accents&&seg.accents[0]&&/\p{L}{3,}/u.test(seg.accents[0]))?seg.accents[0]:"")||String(topic||ws.slice(0,2).join(" "))).slice(0,28),num:num?num[0].replace(/\s/g,"").replace(",","."):"",icon:(typeof iconItems!=="undefined"&&e.icon&&iconItems.some(x=>x.name===e.icon))?e.icon:(kw?kw[1]:"star-pulsating-loop")};
 }
 // ---------- картинки: иконки и логотипы как data-URL (внутри SVG внешние ссылки не грузятся) ----------
 const IMG={};
@@ -207,11 +206,6 @@ function makeItem(css,node){
 }
 function place(it,x,y,s,z){it.box={x,y,s};it.host.style.transform="translate("+x+"px,"+y+"px) scale("+s+")";it.host.style.zIndex=z}
 const POP="@keyframes cvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}";
-function makePhoto(p,z){
-  const d=document.createElement("div");d.className="ph";d.style.cssText="width:"+Math.round(z.w)+"px;height:"+Math.round(z.h)+"px";d.innerHTML='<img alt=""><span class="cr"></span>';d.firstChild.src=p.photoData;d.lastChild.textContent="Фото: "+String(p.credit||"Wikimedia Commons").slice(0,48);
-  const it=makeItem(".ph{position:relative;overflow:hidden;border-radius:26px;box-shadow:0 18px 50px rgba(30,64,175,.28);animation:cvpop .6s cubic-bezier(.34,1.56,.64,1) both}.ph img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;animation:cvkb 7s ease-out both}.cr{position:absolute;left:10px;bottom:7px;font:700 9px/1 Montserrat,sans-serif;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.6)}@keyframes cvkb{from{transform:scale(1.02)}to{transform:scale(1.16)}}"+POP,d);
-  it.local=true;return it;
-}
 const UNIQ="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center";
 function makeSub(words,spec,A,accSet){
   const demo=document.createElement("div");demo.className="subtitle-demo anim-"+spec.preset;
@@ -267,25 +261,6 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   let segs=timeline(project,audio.duration>0&&isFinite(audio.duration)?audio.duration:project.seconds||20,null),sp=null;
   const topic=project.script.title||project.title||"",used=new Set(),plans=project.script.segments.map((s,i)=>planEl(s,i,used,A,topic));
   plans.forEach(p=>p.brands.forEach(b=>logoUrl(b.name,redraw)));
-  { // фото: выбор Gemini + запасной автопоиск имён и названий в тексте; при неудаче показывается причина
-    const PN=/(?:[A-Z][A-Za-z0-9.+-]{2,}|[А-ЯЁ][а-яё]{2,})(?:\s+(?:[A-Z][A-Za-z0-9.+-]{2,}|[А-ЯЁ][а-яё]{2,})){0,2}/g,STOP=new Set(["Это","Как","Что","Все","Всё","Вот","Если","Когда","Потом","Затем","Сначала","Теперь","Здесь","Там","Так","Или","Но","Для","При","Про"]);
-    const autoT=txt=>{let best="";txt.replace(PN,(m,off)=>{if(off<2||STOP.has(m.split(" ")[0]))return;if(m.length>best.length)best=m});return best};
-    const total=plans.length,cap=Math.max(1,Math.round(total*.35)),orig={};let have=plans.filter(p=>p.key==="photo").length;
-    plans.forEach((p,k)=>{if(have>=cap||p.key==="photo"||p.key==="none"||p.brands.length)return;if(plans[k-1]&&plans[k-1].key==="photo")return;const t=autoT(project.script.segments[k].text);
-      if(t){orig[k]=p;plans[k]={...p,key:"photo",photo:{wiki:t,query:""},vals:null};have++}});
-    if(have){
-      const old=status.textContent,Wk=typeof WORKER_URL!=="undefined"?WORKER_URL:"",fails=[];status.textContent="Подбираю фотографии…";
-      await Promise.all(plans.map(async(p,k)=>{if(p.key!=="photo")return;let ok=false,why="";
-        try{const r=await fetch(Wk+"/photo?"+new URLSearchParams({wiki:p.photo.wiki,q:p.photo.query}),{signal:AbortSignal.timeout(9000)});
-          if(!r.ok){why=r.status===404?"воркер не нашёл фото (если так всегда — обновите воркер)":"воркер ответил "+r.status}
-          else{const j=await r.json();if(!j||!j.url)why="пустой ответ";else{const ir=await fetch(Wk+"/img?u="+encodeURIComponent(j.url),{signal:AbortSignal.timeout(15000)});
-            if(!ir.ok)why="картинка не загрузилась ("+ir.status+")";else{const d=await toDataUrl(await ir.blob());if(d){p.photoData=d;p.credit=j.credit;ok=true}else why="картинка не прочиталась"}}}}
-        catch(e){why="нет связи с воркером"}
-        if(!ok){fails.push("«"+(p.photo.wiki||p.photo.query)+"»: "+why);used.delete("photo");const sg=project.script.segments[k];
-          plans[k]=orig[k]||planEl({...sg,el:{...(sg.el||{}),kind:"",name:"",slots:[]}},k,used,A,topic)}}));
-      status.textContent=fails.length?"Фото не загрузились: "+fails[0]+(fails.length>1?" и ещё "+(fails.length-1):""):old;
-      if(fails.length)console.warn("ClipVi: фото",fails);
-    }}
   const rnd=mulberry(project.title.length*131+7),order=[1,2,3,4,5,6,7,8].map(x=>({x,r:rnd()})).sort((a,b)=>a.r-b.r).map(o=>o.x);
   const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
   const accSets=project.script.segments.map(s=>new Set((s.accents||[]).map(a=>strip(a).toLowerCase()).filter(Boolean)));
@@ -296,7 +271,6 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const zonesOf=k=>{const r=zones(k);if(plans[k]&&plans[k].key==="none")r.sub={cx:.5*WR,cy:.5*HR,mw:(vertical?.92:.8)*WR};return r};
   function buildEl(k){const p=plans[k],key=p.key;let it;
     if(key==="none"||key==="logo")return null;
-    if(key==="photo")return makePhoto(p,zones(k).el);
     if(key[0]==="u")it=makeUi(+key.slice(1)-1,A,p);
     else if(key.slice(0,2)==="i:"&&A.info){const tpl=A.info.templates.find(t=>t.name===key.slice(2));it=tpl?makeInfo(tpl,A,p):makeIcon(p.icon,redraw)}
     else it=makeIcon(p.icon,redraw);
