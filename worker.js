@@ -306,6 +306,7 @@ async function searchPhotos(b, env) {
           errors.push(message.slice(0,120));
           if (!/HTTP 429/.test(message) || attempt===1) break;
           const wait=Number((message.match(/Retry-After ([0-9.]+)/)||[])[1]||2);
+          if (wait>30) break;
           await new Promise(resolve=>setTimeout(resolve,Math.min(8000,Math.max(1000,wait*1000))));
         }
       }
