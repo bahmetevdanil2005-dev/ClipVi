@@ -239,7 +239,7 @@ function logoTile(name,size,redraw){
   const apply=()=>{const u=IMG["b:"+name.toLowerCase()];if(u)img.src=u;else if(u===false)stub()};
   const u0=logoUrl(name,()=>{apply();redraw&&redraw()});t.appendChild(img);if(u0)img.src=u0;else if(u0===false)stub();return t;
 }
-const LOGO_CSS=".row{display:flex;gap:26px;align-items:center;justify-content:center}.lg{border-radius:22%;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:cvpop .6s cubic-bezier(.34,1.56,.64,1) both}.lg img{width:62%;height:62%;object-fit:contain;border-radius:14%}.dot{width:42%;aspect-ratio:1;border-radius:50%;background:#e0e7ff;color:#2563eb;font:900 40px/1 Montserrat,sans-serif;display:grid;place-items:center}.nm{margin-top:8px;font:800 15px/1.1 Montserrat,sans-serif;color:#64748b;max-width:86%;text-align:center}"+POP;
+const LOGO_CSS=".row{display:flex;gap:26px;align-items:center;justify-content:center}.lg{border-radius:22%;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:cvpop .6s cubic-bezier(.34,1.56,.64,1) both}.lg img{width:88%;height:88%;object-fit:contain;border-radius:14%}.dot{width:42%;aspect-ratio:1;border-radius:50%;background:#e0e7ff;color:#2563eb;font:900 40px/1 Montserrat,sans-serif;display:grid;place-items:center}.nm{margin-top:8px;font:800 15px/1.1 Montserrat,sans-serif;color:#64748b;max-width:86%;text-align:center}"+POP;
 function makeLogos(brands,size,redraw){const r=document.createElement("div");r.className="row";brands.forEach((b,i)=>{const t=logoTile(b.name,size,redraw);t.style.animationDelay=(i*.12)+"s";r.appendChild(t)});const it=makeItem(LOGO_CSS,r);it.local=true;return it}
 
 // ---------- детерминированные «JS»-части шаблонов (копия логики библиотеки) ----------
@@ -357,7 +357,7 @@ function drive(it,lt,playing){
     const logoOn=logoT!==null&&t>=logoT;
     if(ei){mark("el:"+k,ei);ei.host.style.opacity=String(exitF*(logoOn?1-cl((t-logoT)/.25):1))}
     mark("sub:"+k+":"+ci,useSub(k,ci));
-    if(logoOn){const lk="lg:"+k,n=Math.min(3,P.brands.length),lz=z.el,base=Math.min(200,lz.h*(vertical&&!square?.31:.46),lz.w*.62),li=ensure(lk,()=>makeLogos(P.brands.slice(0,3),Math.round(n===1?base:n===2?base*.8:base*.62),redraw),logoT);
+    if(logoOn){const lk="lg:"+k,n=Math.min(3,P.brands.length),lz=z.el,base=Math.min(280,lz.h*(vertical&&!square?.48:.62),lz.w*.82),li=ensure(lk,()=>makeLogos(P.brands.slice(0,3),Math.round(n===1?base:n===2?base*.9:base*.78),redraw),logoT);
       if(!li.placed){const w=li.node.offsetWidth||base,h=li.node.offsetHeight||base;place(li,lz.x+(lz.w-w)/2,lz.y+(lz.h-h)/2,Math.min(1,lz.w*.9/w,lz.h*.9/h),4);li.placed=true}
       mark(lk,li);li.host.style.opacity=String(exitF)}
     // предсборка следующих узлов: разбор стилей и раскладка происходят заранее, а не в нужный кадр
