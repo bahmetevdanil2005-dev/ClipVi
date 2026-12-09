@@ -1101,4 +1101,23 @@ renderIconCatalog();
 
 
 
-window.addEventListener("message",event=>{if(event.origin!==window.location.origin)return;if(event.data?.type==="clipvi-news-height"){const frame=document.querySelector(".ideas-embed iframe");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(700,event.data.height)+"px";return;}if(event.data?.type!=="clipvi-infographic-height")return;const frame=document.querySelector(".infographic-reference-frame");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(500,event.data.height)+"px";});
+window.addEventListener("message",event=>{
+ if(event.origin!==window.location.origin)return;
+ if(event.data?.type==="clipvi-create-video"){
+  const frame=document.querySelector(".ideas-embed iframe");
+  if(!frame||event.source!==frame.contentWindow)return;
+  const titleInput=document.getElementById("video-title");
+  const promptInput=document.getElementById("video-topic");
+  const title=String(event.data.title||"").trim();
+  const prompt=String(event.data.prompt||"").trim();
+  if(!title||!prompt)return;
+  titleInput.value=title.slice(0,80);
+  promptInput.value=prompt;
+  showView("create");
+  titleInput.dispatchEvent(new Event("input",{bubbles:true}));
+  promptInput.dispatchEvent(new Event("input",{bubbles:true}));
+  requestAnimationFrame(()=>{promptInput.focus();promptInput.setSelectionRange(promptInput.value.length,promptInput.value.length);});
+  return;
+ }
+ if(event.data?.type==="clipvi-news-height"){const frame=document.querySelector(".ideas-embed iframe");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(700,event.data.height)+"px";return;}if(event.data?.type!=="clipvi-infographic-height")return;const frame=document.querySelector(".infographic-reference-frame");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(500,event.data.height)+"px";
+});
