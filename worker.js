@@ -287,7 +287,8 @@ async function searchPhotos(b, env) {
     return pages.filter(p => {
       const ii=p.imageinfo&&p.imageinfo[0], meta=ii&&ii.extmetadata||{};
       const lic=String(meta.LicenseShortName&&meta.LicenseShortName.value||"").toLowerCase();
-      return ii && ii.url && String(ii.url).startsWith("https://") && ii.width>=700 && ii.height>=500 &&
+      const mime=String(ii&&ii.mime||"").toLowerCase(), title=String(p.title||"").toLowerCase();
+      return ii && ii.url && String(ii.url).startsWith("https://") && mime.startsWith("image/") && !/\.(pdf|djvu|svg|tif|tiff)$/i.test(title) && ii.width>=700 && ii.height>=500 &&
         (lic.includes("cc0") || lic.includes("public domain") || lic.includes("cc by") || lic.includes("cc-by"));
     }).map(p=>clean(p,"Wikimedia Commons"));
   }
