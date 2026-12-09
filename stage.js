@@ -267,13 +267,25 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   let segs=timeline(project,audio.duration>0&&isFinite(audio.duration)?audio.duration:project.seconds||20,null),sp=null;
   const topic=project.script.title||project.title||"",used=new Set(),plans=project.script.segments.map((s,i)=>planEl(s,i,used,A,topic));
   plans.forEach(p=>p.brands.forEach(b=>logoUrl(b.name,redraw)));
-  if(plans.some(p=>p.key==="photo")){ // фотографии подбираются заранее; если не нашлись — обычный элемент
-    const old=status.textContent;status.textContent="Подбираю фотографии…";const Wk=typeof WORKER_URL!=="undefined"?WORKER_URL:"";
-    await Promise.all(plans.map(async(p,k)=>{if(p.key!=="photo")return;let ok=false;
-      try{const r=await fetch(Wk+"/photo?"+new URLSearchParams({wiki:p.photo.wiki,q:p.photo.query}),{signal:AbortSignal.timeout(9000)});
-        if(r.ok){const j=await r.json();if(j&&j.url){const ir=await fetch(Wk+"/img?u="+encodeURIComponent(j.url),{signal:AbortSignal.timeout(15000)});if(ir.ok){const d=await toDataUrl(await ir.blob());if(d){p.photoData=d;p.credit=j.credit;ok=true}}}}}catch(_){}
-      if(!ok){used.delete("photo");const sg=project.script.segments[k];plans[k]=planEl({...sg,el:{...(sg.el||{}),kind:"",name:"",slots:[]}},k,used,A,topic)}}));
-    status.textContent=old}
+  { // фото: выбор Gemini + запасной автопоиск имён и названий в тексте; при неудаче показывается причина
+    const PN=/(?:[A-Z][A-Za-z0-9.+-]{2,}|[А-ЯЁ][а-яё]{2,})(?:\s+(?:[A-Z][A-Za-z0-9.+-]{2,}|[А-ЯЁ][а-яё]{2,})){0,2}/g,STOP=new Set(["Это","Как","Что","Все","Всё","Вот","Если","Когда","Потом","Затем","Сначала","Теперь","Здесь","Там","Так","Или","Но","Для","При","Про"]);
+    const autoT=txt=>{let best="";txt.replace(PN,(m,off)=>{if(off<2||STOP.has(m.split(" ")[0]))return;if(m.length>best.length)best=m});return best};
+    const total=plans.length,cap=Math.max(1,Math.round(total*.35)),orig={};let have=plans.filter(p=>p.key==="photo").length;
+    plans.forEach((p,k)=>{if(have>=cap||p.key==="photo"||p.key==="none"||p.brands.length)return;if(plans[k-1]&&plans[k-1].key==="photo")return;const t=autoT(project.script.segments[k].text);
+      if(t){orig[k]=p;plans[k]={...p,key:"photo",photo:{wiki:t,query:""},vals:null};have++}});
+    if(have){
+      const old=status.textContent,Wk=typeof WORKER_URL!=="undefined"?WORKER_URL:"",fails=[];status.textContent="Подбираю фотографии…";
+      await Promise.all(plans.map(async(p,k)=>{if(p.key!=="photo")return;let ok=false,why="";
+        try{const r=await fetch(Wk+"/photo?"+new URLSearchParams({wiki:p.photo.wiki,q:p.photo.query}),{signal:AbortSignal.timeout(9000)});
+          if(!r.ok){why=r.status===404?"воркер не нашёл фото (если так всегда — обновите воркер)":"воркер ответил "+r.status}
+          else{const j=await r.json();if(!j||!j.url)why="пустой ответ";else{const ir=await fetch(Wk+"/img?u="+encodeURIComponent(j.url),{signal:AbortSignal.timeout(15000)});
+            if(!ir.ok)why="картинка не загрузилась ("+ir.status+")";else{const d=await toDataUrl(await ir.blob());if(d){p.photoData=d;p.credit=j.credit;ok=true}else why="картинка не прочиталась"}}}}
+        catch(e){why="нет связи с воркером"}
+        if(!ok){fails.push("«"+(p.photo.wiki||p.photo.query)+"»: "+why);used.delete("photo");const sg=project.script.segments[k];
+          plans[k]=orig[k]||planEl({...sg,el:{...(sg.el||{}),kind:"",name:"",slots:[]}},k,used,A,topic)}}));
+      status.textContent=fails.length?"Фото не загрузились: "+fails[0]+(fails.length>1?" и ещё "+(fails.length-1):""):old;
+      if(fails.length)console.warn("ClipVi: фото",fails);
+    }}
   const rnd=mulberry(project.title.length*131+7),order=[1,2,3,4,5,6,7,8].map(x=>({x,r:rnd()})).sort((a,b)=>a.r-b.r).map(o=>o.x);
   const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
   const accSets=project.script.segments.map(s=>new Set((s.accents||[]).map(a=>strip(a).toLowerCase()).filter(Boolean)));
