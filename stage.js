@@ -221,7 +221,7 @@ function makeInfo(tpl,A,plan){
 }
 function makeUi(idx,A,plan){const w=document.createElement("div");w.className="grid";w.style.cssText="display:block;width:250px;perspective:1500px";w.innerHTML=A.ui.html[idx];
   if(plan&&plan.vals)applySlots(w,extractSlots(A.ui.names[idx],A.ui.html[idx]),plan.vals);const it=makeItem(A.ui.css,w);it.local=true;return it}
-const NEWS_IMAGE_WORKER="https://video-radar-api.bahmetev2005.workers.dev";
+const NEWS_IMAGE_WORKER="https://video-radar-api.bahmetevdanil2005.workers.dev";
 function makeNewsPhotos(urls,redraw){
   const root=document.createElement("div");root.style.cssText="width:360px;height:225px;box-sizing:border-box;padding:12px;border-radius:22px;background:linear-gradient(145deg,#fff,#e8eef8);display:flex;flex-direction:column;gap:8px;overflow:hidden;box-shadow:0 12px 30px rgba(15,23,42,.18)";
   const label=document.createElement("div");label.textContent="ФОТО ИЗ НОВОСТИ";label.style.cssText="font:800 11px/1.2 Montserrat,sans-serif;letter-spacing:.08em;color:#475569;flex:none";root.appendChild(label);
