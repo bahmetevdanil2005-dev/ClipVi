@@ -188,7 +188,7 @@ function openVideoEditor(project){
 function buildPlayer(canvas,audio,playButton,preview){
   if(!document.getElementById("clipvi-player-style")){
     const st=document.createElement("style");st.id="clipvi-player-style";
-    st.textContent=".cp-stage{position:relative;display:grid;place-items:center;border-radius:22px;overflow:hidden;background:#05070c;box-shadow:0 20px 60px rgba(0,0,0,.45)}.cp-stage canvas{display:block;max-width:100%;max-height:min(72vh,820px);width:auto;height:auto;cursor:pointer}.cp-stage:fullscreen{border-radius:0;background:#000}.cp-stage:fullscreen canvas{max-height:100vh;max-width:100vw}.cp-big{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:grid;place-items:center;cursor:pointer;transition:.25s}.cp-big svg{width:36px;height:36px;fill:#fff;margin-left:4px}.cp-big.hide{opacity:0;pointer-events:none;transform:scale(.85)}.cp-bar{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}.cp-bar button{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;cursor:pointer}.cp-bar button svg{width:20px;height:20px;fill:#fff}.cp-time{font:700 12px/1 Montserrat,sans-serif;color:rgba(255,255,255,.72);white-space:nowrap;font-variant-numeric:tabular-nums}.cp-seek{flex:1;min-width:60px;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;outline:0;cursor:pointer;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.2) var(--p,0%))}.cp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}.cp-seek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}";
+    st.textContent=".cp-stage{position:relative;display:grid;place-items:center;border-radius:22px;overflow:hidden;background:#05070c;box-shadow:0 20px 60px rgba(0,0,0,.45)}.cp-stage canvas{display:block;max-width:100%;max-height:min(72vh,820px);width:auto;height:auto;cursor:pointer}.cp-stage:fullscreen{border-radius:0;background:#000}.cp-stage:fullscreen canvas{max-height:100vh;max-width:100vw}.cp-big{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:grid;place-items:center;cursor:pointer;transition:.25s}.cp-big svg{width:36px;height:36px;fill:#fff;margin-left:4px}.cp-big.hide{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.85)}.cp-bar{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}.cp-bar button{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;cursor:pointer}.cp-bar button svg{width:20px;height:20px;fill:#fff}.cp-time{font:700 12px/1 Montserrat,sans-serif;color:rgba(255,255,255,.72);white-space:nowrap;font-variant-numeric:tabular-nums}.cp-seek{flex:1;min-width:60px;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;outline:0;cursor:pointer;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.2) var(--p,0%))}.cp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}.cp-seek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}";
     document.head.appendChild(st);
   }
   const ic={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',vol:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',mute:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13 .6L14.6 11l-1.4-1.4-1.4 1.4L13.2 12.4l-1.4 1.4 1.4 1.4 1.4-1.4 1.4 1.4 1.4-1.4-1.4-1.4 1.4-1.4z"/></svg>',full:'<svg viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zM5 14h2v3h3v2H5zm12 0h2v5h-5v-2h3z"/></svg>'};
@@ -543,7 +543,7 @@ document.addEventListener("pointermove",event=>{
   panel.style.setProperty("--my",(event.clientY-rect.top)+"px");
 });
 let toastTimer;
-function showError(message,error){
+function showError(message,error,opts){
  const details=[String(message||"Неизвестная ошибка"),error?.stack||error?.message||""].filter(Boolean).join("\\n\\n");
  let panel=document.getElementById("clipvi-error-panel");
  if(!panel){
@@ -559,9 +559,9 @@ function showError(message,error){
    catch(copyError){const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();panel.querySelector(".clipvi-error-copy-status").textContent=ok?"Скопировано":"Не удалось скопировать — выделите текст ошибки вручную";}
   });
  }
- panel.dataset.error=details;panel.querySelector(".clipvi-error-details").textContent=details;panel.hidden=false;try{localStorage.setItem("clipvi-last-error",JSON.stringify({details,at:new Date().toISOString()}));}catch(storageError){}
+ panel.dataset.error=details;panel.querySelector(".clipvi-error-details").textContent=details;panel.hidden=false;if(!(opts&&opts.persist===false)){try{localStorage.setItem("clipvi-last-error",JSON.stringify({details,at:new Date().toISOString()}));}catch(storageError){}}
 }
-window.addEventListener("DOMContentLoaded",()=>{try{const saved=JSON.parse(localStorage.getItem("clipvi-last-error")||"null");if(saved?.details)showError("Последняя ошибка (сохранена): "+saved.at,new Error(saved.details));}catch(error){}});
+window.addEventListener("DOMContentLoaded",()=>{try{const saved=JSON.parse(localStorage.getItem("clipvi-last-error")||"null");if(saved?.details){localStorage.removeItem("clipvi-last-error");showError("Последняя ошибка (сохранена): "+saved.at,new Error(String(saved.details).split("Последняя ошибка (сохранена)")[0].trim()),{persist:false});}}catch(error){}});
 function toast(message){
  const text=String(message??"");
  if(/ошиб|не удалось|недоступ|не уда[её]тся|не хватает места|запретил запись/i.test(text)){showError(text);return;}
@@ -606,7 +606,7 @@ document.querySelectorAll("[data-go-create]").forEach(button=>button.addEventLis
 const libraryFilters=[...document.querySelectorAll(".library-filter")];
 const libraryAssets=document.getElementById("library-assets");
 const libraryBackgrounds=document.getElementById("library-backgrounds");
-const libraryIconPanel=document.getElementById("library-icon-panel");
+const libraryIconPanel=document.getElementById("library-icon-panel")||document.createElement("section");
 const libraryInfographicPanel=document.getElementById("library-infographic-panel");
 const libraryMediaPanel=document.getElementById("library-media-panel");
 const libraryUiPanel=document.getElementById("library-ui-panel");
@@ -1064,28 +1064,15 @@ mediaInput.addEventListener("change",()=>addMediaFiles(mediaInput.files));
 mediaDropzone.addEventListener("drop",event=>addMediaFiles(event.dataTransfer.files));
 
 // Large curated Iconify collection: vector assets are imported on demand from open icon sets.
-const iconPanel=document.getElementById("library-icon-panel");
-const iconGrid=document.getElementById("icon-library-grid");
-const iconSearch=document.getElementById("icon-search");
-const iconCategoryList=document.getElementById("icon-category-list");
-const iconCatalog=[
- ["IT и технологии", "laptop","desktop-classic","server","database","cloud","wifi","router-wireless","code-braces","terminal","bug","cpu-64-bit","chip","keyboard","mouse","harddisk","usb","web","api","network"],
- ["AI и наука", "robot","brain","brain","creation","auto-fix","atom","flask","microscope","dna","orbit","lightning-bolt","head-snowflake","eye","chart-bell-curve","math-integral","language-python","sparkles","weather-sunny","satellite-variant"],
- ["Новости и медиа", "newspaper","broadcast","radio","television","microphone","podcast","camera","video","video-vintage","filmstrip","youtube","rss","bullhorn","message-text","web","earth","earth-arrow-right","clock-alert","calendar"],
- ["Политика и общество", "bank","scale-balance","vote","account-group","account-voice","handshake","gavel","city","bank","flag","shield-account","feather","handshake","briefcase-account","clipboard-text","forum","bullhorn","map-marker","earth"],
- ["Игры и киберспорт", "controller","gamepad-variant","trophy","medal","sword-cross","chess-knight","dice-5","cards","puzzle","target","crosshairs","gamepad-variant","nintendo-switch","steam","headset","sword","shield","rocket-launch","podium"],
- ["Жизнь и люди", "account","account-heart","baby-face","home","heart","emoticon-happy","food-apple","coffee","bed","paw","shopping","gift","school","book-open-variant","party-popper","calendar-heart","camera","bike","airplane"],
- ["Транспорт и техника", "car","car-sports","motorbike","train","train-variant","airplane","helicopter","ship","rocket","truck","tractor","bus","submarine","drone","engine","gas-station","road-variant","traffic-light","ferry"],
- ["Бизнес и финансы", "chart-line","chart-bar","chart-pie","cash-multiple","credit-card","wallet","bank","briefcase","calculator","chart-line","currency-usd","currency-eur","hand-coin","receipt","shopping-outline","store","piggy-bank","trending-up","presentation"],
- ["Спорт и здоровье", "run","basketball","soccer","tennis","volleyball","dumbbell","meditation","bike","swim","ski","hiking","heart-pulse","hospital-box","medical-bag","pill","stethoscope","bandage","food-apple","timer"],
- ["Природа и путешествия", "pine-tree","flower","leaf","mountain","waves","weather-night","weather-cloudy","weather-lightning","sun-wireless","moon-waning-crescent","compass","map","map-marker-radius","tent","forest","water","fire","snowflake","binoculars"],
- ["Монтаж и дизайн", "scissors-cutting","content-cut","layers","layers-triple","image-multiple","image-edit","palette","brush","vector-square","crop","aspect-ratio","subtitles","closed-caption","music","music-note","volume-high","waveform","transition","animation"],
- ["Безопасность и символы", "shield-check","lock","key","eye-check","alert-circle","check-circle","information","help-circle","star","bookmark","flag-variant","fire","lightbulb","bell","link-variant","pin","tag","infinity","plus-circle"]
-];
+const iconPanel=document.getElementById("library-icon-panel")||document.createElement("section");
+const iconGrid=document.getElementById("icon-library-grid")||document.createElement("div");
+const iconSearch=document.getElementById("icon-search")||document.createElement("input");
+const iconCategoryList=document.getElementById("icon-category-list")||document.createElement("div");
+const ICON_SET="line-md";
+const iconCatalog=[["Уведомления и связь", "bell-loop", "bell-alert-loop", "bell-twotone-loop", "email", "email-opened", "email-multiple", "email-alert", "chat-round-dots", "chat-bubble", "chat-alert", "phone-call-loop", "phone-incoming", "phone-outgoing", "telegram", "discord", "rss"], ["Интерфейс", "home", "home-twotone", "cog-loop", "cog-filled-loop", "search", "menu", "close", "confirm", "check-all", "plus-circle", "minus-circle", "filter", "edit", "link", "external-link", "switch", "switch-off", "grid-3", "list-3", "hash", "at", "arrow-right-circle", "arrow-up-circle", "arrow-down-circle", "backup-restore", "round-360", "log-in", "log-out"], ["Загрузка и данные", "download-loop", "upload-loop", "downloading-loop", "uploading-loop", "loading-loop", "loading-alt-loop", "cloud-alt-loop", "cloud-alt-download-loop", "cloud-alt-upload-loop", "cloud-alt-braces-loop", "cloud-alt-print-loop", "cloud-alt-tags-loop", "speed-loop", "speedometer-loop", "gauge-loop", "gauge-full"], ["Технологии", "computer", "laptop", "monitor", "cellphone", "tablet", "watch-loop", "engine", "document-code", "monitor-screenshot", "cellphone-screenshot"], ["Документы и файлы", "document", "document-list", "document-report", "document-add", "file-document", "file-search", "file-download", "file-upload", "folder", "folder-zip", "folder-multiple", "folder-network", "clipboard-list", "clipboard-check", "check-list-3", "text-box", "calendar", "image", "briefcase", "briefcase-check"], ["Люди и эмоции", "person", "person-add", "person-search", "account", "emoji-smile", "emoji-grin", "emoji-smile-wink", "emoji-neutral", "emoji-frown", "emoji-cry", "emoji-angry", "heart", "heart-filled", "thumbs-up", "thumbs-down", "star-pulsating-loop", "star-alt", "star"], ["Безопасность и символы", "security", "security-filled", "security-off", "alert-loop", "alert-circle-loop", "alert-square-loop", "question-circle", "hazard-lights-loop", "cookie-settings", "construction", "cancel", "close-circle", "lightbulb", "lightbulb-filled", "lightbulb-off-loop"], ["Навигация и транспорт", "map-marker-loop", "map-marker-alt-loop", "map-marker-multiple-loop", "my-location-loop", "compass-loop", "compass-filled-loop", "navigation-right-up", "turn-right", "u-turn-right", "roundabout-right", "car-light", "steering", "brake"], ["Медиа и звук", "play", "pause", "play-to-pause-transition", "volume-high", "volume-medium", "volume-low", "volume-high-off", "folder-music", "youtube"], ["Погода и природа", "sunny-loop", "sunny-filled-loop", "moon-loop", "moon-alt-loop", "light-dark-loop", "weather-cloudy-loop", "water", "paint-drop", "sun-rising-loop", "moon-rising-loop"], ["Еда и напитки", "coffee-loop", "beer-loop", "pizza", "taco", "cake", "cookie", "mushroom", "peanut"]];
 let activeIconCategory="Все";
 const iconItems=iconCatalog.flatMap(([category,...names])=>names.map(name=>({category,name})));
-iconItems.push(...["home","settings","magnify","menu","close","check","arrow-right","arrow-left","download","upload","share-variant","play","pause","stop","plus","minus","filter","sort","refresh","fullscreen"].map(name=>({category:"Интерфейс",name})));
-const iconCategories=["Все",...iconCatalog.map(row=>row[0]),"Интерфейс"];
+const iconCategories=["Все",...iconCatalog.map(row=>row[0])];
 iconCategories.forEach(category=>{
  const button=document.createElement("button");button.type="button";button.className="icon-category"+(category==="Все"?" active":"");button.textContent=category;
  button.addEventListener("click",()=>{activeIconCategory=category;iconCategoryList.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));renderIconCatalog();});
@@ -1097,17 +1084,17 @@ function renderIconCatalog(){
  iconGrid.innerHTML="";
  filtered.forEach((item,index)=>{
   const card=document.createElement("button");card.type="button";card.className="icon-library-card";card.style.setProperty("--icon-delay",Math.min(index%30,29)*18+"ms");
-  card.innerHTML='<span class="icon-library-art"><iconify-icon icon="mdi:'+item.name+'" fallback="mdi:shape-outline"></iconify-icon></span><span class="icon-library-name">'+item.name.replace(/-/g," ")+'</span><span class="icon-library-topic">'+item.category+'</span>';
+  card.innerHTML='<span class="icon-library-art"><iconify-icon icon="'+ICON_SET+':'+item.name+'" fallback="mdi:shape-outline"></iconify-icon></span><span class="icon-library-name">'+item.name.replace(/-/g," ")+'</span><span class="icon-library-topic">'+item.category+'</span>';
   card.addEventListener("click",()=>{
    iconGrid.querySelectorAll(".icon-library-card.selected").forEach(old=>old.classList.remove("selected"));
    card.classList.add("selected");
-   const value="mdi:"+item.name;
+   const value=ICON_SET+":"+item.name;
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(()=>toast("Иконка выбрана · "+value)).catch(()=>toast("Выбрана иконка · "+value));
    else toast("Выбрана иконка · "+value);
   });
   iconGrid.appendChild(card);
  });
- document.getElementById("icon-total-count").textContent=filtered.length+" иконок";
+ const iconCount=document.getElementById("icon-total-count");if(iconCount)iconCount.textContent=filtered.length+" иконок";
  if(!filtered.length)iconGrid.innerHTML='<div class="icon-no-results">Ничего не найдено. Попробуйте другой запрос.</div>';
 }
 iconSearch.addEventListener("input",renderIconCatalog);
