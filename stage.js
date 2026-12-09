@@ -184,7 +184,7 @@ function canvasBg(effect,w,h,Q){
 function makeBg(index,WR,HR,Q,A){
   const stage=document.createElement("div");stage.className="background-stage s"+(index+1);stage.style.cssText="width:"+WR+"px;height:"+HR+"px;aspect-ratio:auto";
    const a=ACTIVE_THEME_PALETTE[0]||"#5577ee",b=ACTIVE_THEME_PALETTE[1]||a;
-   const bgStyle=document.createElement("style");bgStyle.textContent=".background-stage{--bg-accent:"+a+";--bg-accent-2:"+b+"}.background-stage .layer,.background-stage .matrix{--accent:"+a+";--accent-2:"+b+"}";stage.appendChild(bgStyle);
+   const bgStyle=document.createElement("style");bgStyle.textContent=".background-stage{--bg-accent:"+a+";--bg-accent-2:"+b+";background:linear-gradient(145deg,"+a+","+b+")!important}.background-stage:before{background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.32) 100%)!important}.background-stage:after{opacity:.08!important}.background-stage .layer,.background-stage .matrix{--accent:"+a+";--accent-2:"+b+"}";stage.appendChild(bgStyle);
   if(index<6||index===9){const l=document.createElement("div");l.className="layer";stage.appendChild(l)}
   if(index===3){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 400 500");svg.setAttribute("preserveAspectRatio","xMidYMid meet");
     svg.innerHTML='<g fill="none" stroke="rgba(37,99,235,.5)" stroke-width="1.8" stroke-linecap="round">'+[0,1,2].map(n=>'<circle cx="200" cy="250" r="15"><animate attributeName="r" values="15;240" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.9;0.9;0" keyTimes="0;0.18;0.72;1" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/><animate attributeName="stroke-width" values="2.2;1.2" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/></circle>').join("")+"</g>";
@@ -270,7 +270,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const rgb=accent.match(/[0-9a-f]{2}/gi)||["55","77","ee"],[rr,gg,bb]=rgb.map(v=>parseInt(v,16)/255),mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb),delta=mx-mn;let hue=0;if(delta){if(mx===rr)hue=((gg-bb)/delta)%6;else if(mx===gg)hue=(bb-rr)/delta+2;else hue=(rr-gg)/delta+4;hue=(hue*60+360)%360}ACTIVE_THEME_FILTER="";
   const fmt=project.format,[W,H]=fmt==="horizontal"?[1920,1080]:fmt==="square"?[1080,1080]:[1080,1920],S=Math.min(W,H)/REF,WR=W/S,HR=H/S;
   let ctrl=null;view._clipviPaint=(t,p)=>{ctrl&&ctrl.setTime(t,p)};
-  view.style.cssText="position:relative;overflow:hidden;background:#fff;margin:auto;aspect-ratio:"+W+"/"+H+";width:min(100%,calc(min(72vh,820px)*"+W+"/"+H+"))";
+  view.style.cssText="position:relative;overflow:hidden;background:#080b12;margin:auto;aspect-ratio:"+W+"/"+H+";width:min(100%,calc(min(72vh,820px)*"+W+"/"+H+"))";
   const world=document.createElement("div");world.className="cv-world";world.style.cssText="pointer-events:none;position:absolute;left:0;top:0;transform-origin:0 0;width:"+WR+"px;height:"+HR+"px;overflow:hidden";view.appendChild(world);
   const mediaCanvas=document.createElement("canvas");mediaCanvas.width=W;mediaCanvas.height=H;mediaCanvas.style.cssText="position:absolute;inset:0;width:"+WR+"px;height:"+HR+"px;pointer-events:none;z-index:3";world.appendChild(mediaCanvas);const mediaCtx=mediaCanvas.getContext("2d"),mediaRuntime=(project.userMedia||[]).map(m=>{const url=URL.createObjectURL(m.blob),el=m.type&&m.type.startsWith("video/")?document.createElement("video"):new Image(),item={...m,url,el,ready:false,error:null};const ready=()=>{if(item.ready)return;item.ready=true;ctrl&&ctrl.refresh()};const failed=()=>{item.error=true;console.warn("ClipVi: не удалось загрузить пользовательский файл",m.name||m.id)};el.addEventListener(el.tagName==="VIDEO"?"loadeddata":"load",ready,{once:true});el.addEventListener("error",failed,{once:true});if(el.tagName==="VIDEO"){el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.src=url;el.load();el.play().catch(()=>{})}else{el.decoding="async";el.src=url;if(el.complete&&el.naturalWidth>0)ready()}return item});function paintUserMedia(t,k){
     mediaCtx.clearRect(0,0,W,H);
@@ -334,7 +334,9 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
     return it}
   function fitIn(it,z,cap){const w=it.node.offsetWidth||it.host.offsetWidth||250,h=it.node.offsetHeight||it.host.offsetHeight||250,s=Math.min(z.w/w,z.h/h,cap||1.2);place(it,z.x+(z.w-w*s)/2,z.y+(z.h-h*s)/2,s,3)}
   function ensure(key,factory,t0){let it=mounted.get(key);if(!it){built++;it=factory();it.t0=t0;it.key=key;it.host.style.visibility="hidden";world.appendChild(it.host);mounted.set(key,it)}return it}
-  const useBg=i=>ensure("bg:"+i,()=>{const b=makeBg(i,WR,HR,Q,A),x=makeItem(b.css,b.node);x.bg=b;return x},0);
+  const photoBg=project.theme&&project.theme.backgroundImage;
+   if(photoBg){const photo=document.createElement("img");photo.src=photoBg;photo.alt="";photo.draggable=false;photo.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none";world.appendChild(photo);}
+   const useBg=i=>photoBg?null:ensure("bg:"+i,()=>{const b=makeBg(i,WR,HR,Q,A),x=makeItem(b.css,b.node);x.bg=b;return x},0);
   const useEl=k=>{if(plans[k].key==="none"||plans[k].key==="logo")return null;const it=ensure("el:"+k,()=>buildEl(k),segs[k].a);if(!it.placed){fitIn(it,zones(k).el);it.placed=true}return it};
   function useSub(k,ci){const ch=segs[k].ch[ci],g=segs.slice(0,k).reduce((a,x)=>a+x.ch.length,0)+ci;
     const it=ensure("sub:"+k+":"+ci,()=>makeSub(ch.words,{preset:order[g%8],accent:((k*3+g)%11)+1},A,accSets[k]),ch.a);
