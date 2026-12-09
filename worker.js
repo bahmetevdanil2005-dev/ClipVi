@@ -35,7 +35,9 @@ function parseScript(data) {
       ad: Boolean(s.ad),
       accents: Array.isArray(s.accents) ? s.accents.map(x => String(x).trim()).filter(Boolean).slice(0, 2) : [],
       el: s.el && typeof s.el === "object" ? {
-        kind: ["infographic", "ui", "icon", "none"].includes(s.el.kind) ? s.el.kind : "",
+        kind: ["infographic", "ui", "icon", "photo", "none"].includes(s.el.kind) ? s.el.kind : "",
+        wiki: String(s.el.wiki || "").trim().slice(0, 80),
+        query: String(s.el.query || "").trim().slice(0, 80),
         name: String(s.el.name || "").trim().slice(0, 60),
         title: String(s.el.title || "").trim().slice(0, 40),
         icon: String(s.el.icon || "").trim().slice(0, 40),
@@ -118,6 +120,8 @@ const SYSTEM = [
 "Реплика = одна законченная мысль (5–20 слов). Для КАЖДОЙ реплики выбери элемент кадра el СТРОГО ПО СМЫСЛУ из готовой библиотеки: он должен дополнять сказанное, а не украшать. kind: infographic (name — название из списка инфографики), ui (name — название из списка UI-элементов), icon (name пустая, icon — одно имя из списка иконок) или none. Название пиши ТОЧНО как в списке (часть до « — »), ничего не придумывай.",
 "Читай описание элемента и подбирай тот, что реально подходит реплике: число или процент в реплике — счётчики, кольца, графики; сравнение — сравнивающие карточки; этапы — шаги и дорожные карты; безопасность — Face ID; включить/отключить/VPN — переключатель; ИИ — шар Siri или запрос к AI; сообщения — чаты; голос — голосовое; лайки — реакции; программа — окно Windows. Если ни один элемент не подходит по смыслу — kind none (не чаще, чем для одной реплики из четырёх). Не повторяй один name подряд, чередуй infographic, ui и icon.",
 "У инфографики слоты — это тексты внутри шаблона. В slots верни новые тексты для ВСЕХ слотов в том же порядке, что в списке: коротко (не длиннее исходного текста слота, лучше короче), строго по смыслу реплики и темы видео. Демо-тексты шаблонов (про студию разработки, отзывы, цены, имена) оставлять НЕЛЬЗЯ — перепиши каждый слот. Слоты с # числовые: заполняй ТОЛЬКО числами, которые прямо есть в реплике (цифрами, с единицей, например 73%); если нужного числа в реплике нет — выбери элемент без числовых слотов, UI-элемент или icon. Не выдумывай имена, цены, проценты и факты. Для ui и icon slots — пустой массив (кроме UI со слотами). title — до 3 слов, value — число из реплики или пустая строка, items — пустой массив.",
+"photo — реальная фотография по теме (kind photo): используй, когда в реплике назван конкретный человек, организация, место, предмет, технология или событие. В wiki — точное название статьи английской Википедии именно про этот объект (например «Elon Musk», «Eiffel Tower», «Data center»), в query — 2–5 английских слов для поиска фото. Статьи не придумывай: если не уверен в названии, оставь wiki пустой и заполни только query. Фото ставь примерно в 30–40% реплик и не подряд; для чисел, сравнений и этапов оставляй инфографику. Для остальных kind поля wiki и query — пустые строки.",
+"Инфографика НЕ дублирует субтитры: слоты не должны повторять слова реплики. Это дополнительная информация о теме видео (ключевой тезис, название темы, короткая подпись или факт другими словами), а не пересказ реплики.",
 "Если в реплике названа компания или сервис из переданного списка брендов, добавь её в brands (name строго как в списке, domain — сайт).",
 "accents: 1–2 самых сильных слова реплики (число, имя, ключевой термин) — записывай ТОЧНО так, как они стоят в text.",
 "Верни только JSON: title, background, segments. У каждой реплики поля text, ad, brands, accents, el."
@@ -154,9 +158,9 @@ async function makeScript(b, env) {
         accents: { type: "ARRAY", items: { type: "STRING" } },
         el: { type: "OBJECT", properties: {
           kind: { type: "STRING" }, name: { type: "STRING" }, title: { type: "STRING" }, value: { type: "STRING" }, icon: { type: "STRING" },
-          slots: { type: "ARRAY", items: { type: "STRING" } },
+          slots: { type: "ARRAY", items: { type: "STRING" } }, wiki: { type: "STRING" }, query: { type: "STRING" },
           items: { type: "ARRAY", items: { type: "STRING" } }
-        }, required: ["kind", "name", "title", "value", "icon", "items", "slots"] }
+        }, required: ["kind", "name", "title", "value", "icon", "items", "slots", "wiki", "query"] }
       }, required: ["text", "ad", "brands", "accents", "el"] } }
     },
     required: ["title", "background", "segments"]
@@ -212,14 +216,70 @@ async function proxyLogo(request, env) {
   if (head.startsWith("<svg") || head.startsWith("<?xml")) type = "image/svg+xml"; else if (u8[0] === 0x89 && u8[1] === 0x50) type = "image/png"; else if (u8[0] === 0xff && u8[1] === 0xd8) type = "image/jpeg"; else if (!type.startsWith("image/")) return reply({ error: "Не изображение" }, 404, env);
   return new Response(buf, { status: 200, headers: { "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*", "Content-Type": type, "Cache-Control": "public, max-age=86400" } });
 }
+const BADFILE = /logo|icon|flag|map|diagram|chart|coat[_ ]of|symbol|signature|\.svg|\.gif|seal|emblem|banner|poster|screenshot/i;
+const UA = { "User-Agent": "ClipVi/1.0 (video generator; contact via GitHub Pages site)", "Accept": "application/json" };
+async function jget(url, headers) {
+  const r = await fetch(url, { headers: headers || UA, signal: AbortSignal.timeout(7000), cf: { cacheTtl: 3600, cacheEverything: true } });
+  if (!r.ok) throw new Error(String(r.status)); return r.json();
+}
+async function wikiPhoto(title) {
+  for (const lang of ["en", "ru"]) {
+    try {
+      let s = await jget("https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_")) + "?redirect=true").catch(() => null);
+      if (!s || s.type === "disambiguation" || !(s.originalimage || s.thumbnail)) {
+        const q = await jget("https://" + lang + ".wikipedia.org/w/api.php?action=query&list=search&srlimit=1&format=json&srsearch=" + encodeURIComponent(title)).catch(() => null);
+        const hit = q && q.query && q.query.search && q.query.search[0]; if (!hit) continue;
+        s = await jget("https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(hit.title.replace(/ /g, "_"))).catch(() => null);
+      }
+      const im = s && (s.originalimage || s.thumbnail);
+      if (!im || !/\/commons\//.test(im.source) || BADFILE.test(im.source) || (im.width && im.width < 500)) continue;
+      const o = s.originalimage, big = o && o.width > 1200 && s.thumbnail ? s.thumbnail.source.replace(/\/\d+px-/, "/1080px-") : im.source;
+      return { url: big, credit: "Wikipedia · " + s.title };
+    } catch (_) {}
+  }
+  return null;
+}
+async function commonsPhoto(q) {
+  const j = await jget("https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1280&format=json&gsrsearch=" + encodeURIComponent(q + " filetype:bitmap")).catch(() => null);
+  const pages = Object.values((j && j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index);
+  for (const p of pages) {
+    const i = p.imageinfo && p.imageinfo[0];
+    if (!i || !/^image\/(jpeg|png|webp)$/.test(i.mime) || i.width < 900 || i.height < 600 || BADFILE.test(p.title)) continue;
+    const m = i.extmetadata || {}, who = String((m.Artist && m.Artist.value) || "").replace(/<[^>]+>/g, "").trim().slice(0, 32) || "Wikimedia Commons";
+    return { url: i.thumburl || i.url, credit: who + " · " + ((m.LicenseShortName && m.LicenseShortName.value) || "CC") };
+  }
+  return null;
+}
+async function pexelsPhoto(q, env) {
+  if (!env.PEXELS_API_KEY) return null;
+  const j = await jget("https://api.pexels.com/v1/search?per_page=5&query=" + encodeURIComponent(q), { Authorization: env.PEXELS_API_KEY }).catch(() => null);
+  const p = j && j.photos && j.photos[0]; return p ? { url: p.src.large2x || p.src.large, credit: "Pexels · " + p.photographer } : null;
+}
+async function findPhoto(request, env) {
+  const sp = new URL(request.url).searchParams, wiki = (sp.get("wiki") || "").trim(), q = (sp.get("q") || "").trim();
+  if (!wiki && !q) return reply({ error: "Нужен wiki или q" }, 400, env);
+  const found = (wiki && await wikiPhoto(wiki)) || (q && await pexelsPhoto(q, env)) || (q && await commonsPhoto(q)) || (wiki && await commonsPhoto(wiki));
+  return found ? reply(found, 200, env) : reply({ error: "Фото не найдено" }, 404, env);
+}
+async function proxyImage(request, env) {
+  let t; try { t = new URL(new URL(request.url).searchParams.get("u") || ""); } catch (_) { return reply({ error: "Некорректный адрес" }, 400, env); }
+  if (t.protocol !== "https:" || !["upload.wikimedia.org", "images.pexels.com"].includes(t.hostname)) return reply({ error: "Хост не разрешён" }, 403, env);
+  let r; try { r = await fetch(t.toString(), { headers: { "User-Agent": UA["User-Agent"] }, cf: { cacheTtl: 86400, cacheEverything: true }, signal: AbortSignal.timeout(12000) }); } catch (_) { return reply({ error: "Источник недоступен" }, 502, env); }
+  if (!r.ok) return reply({ error: "Источник вернул " + r.status }, 404, env);
+  const buf = await r.arrayBuffer(); if (buf.byteLength > 9000000) return reply({ error: "Файл слишком большой" }, 413, env);
+  const type = r.headers.get("content-type") || ""; if (!type.startsWith("image/")) return reply({ error: "Не изображение" }, 404, env);
+  return new Response(buf, { status: 200, headers: { "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*", "Content-Type": type, "Cache-Control": "public, max-age=86400" } });
+}
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(env) });
     const path = new URL(request.url).pathname;
     if (path === "/health" && request.method === "GET") {
-      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo"] }, 200, env);
+      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo", "/photo", "/img"] }, 200, env);
     }
     if (path === "/logo" && request.method === "GET") return proxyLogo(request, env);
+    if (path === "/photo" && request.method === "GET") return findPhoto(request, env);
+    if (path === "/img" && request.method === "GET") return proxyImage(request, env);
     if (path !== "/script" && path !== "/tts") return reply({ error: "Маршрут не найден" }, 404, env);
     if (request.method !== "POST") return reply({ error: "Нужен POST" }, 405, env);
     if (!env.GEMINI_API_KEY) return reply({ error: "В Cloudflare не задан Secret GEMINI_API_KEY" }, 500, env);
