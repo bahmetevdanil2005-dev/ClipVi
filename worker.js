@@ -213,6 +213,21 @@ async function proxyLogo(request, env) {
   return new Response(buf, { status: 200, headers: { "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*", "Content-Type": type, "Cache-Control": "public, max-age=86400" } });
 }
 
+async function imageProxy(request, env) {
+  let target; try { target = new URL(new URL(request.url).searchParams.get("url") || ""); } catch (_) { return reply({ error: "Нужен корректный URL изображения" }, 400, env); }
+  const blocked = h => /^(localhost|.*\\.localhost|.*\\.local|127\\.|10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)/i.test(h);
+  if (target.protocol !== "https:" || !target.hostname || target.username || target.password || blocked(target.hostname) || target.hostname === new URL(request.url).hostname) return reply({ error: "Адрес изображения не разрешён" }, 403, env);
+  try {
+    const upstream = await fetch(target.toString(), { headers: { "User-Agent": "Mozilla/5.0 (compatible; ClipVi/1.0)", "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" }, redirect: "follow", signal: AbortSignal.timeout(12000) });
+    const finalUrl = new URL(upstream.url || target.toString());
+    if (!upstream.ok || finalUrl.protocol !== "https:" || blocked(finalUrl.hostname)) return reply({ error: "Изображение недоступно" }, 502, env);
+    const type = (upstream.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!type.startsWith("image/")) return reply({ error: "Источник вернул не изображение" }, 415, env);
+    const data = await upstream.arrayBuffer(); if (data.byteLength > 5000000) return reply({ error: "Изображение слишком большое" }, 413, env);
+    return new Response(data, { status: 200, headers: { "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*", "Content-Type": type, "Cache-Control": "public, max-age=86400" } });
+  } catch (e) { return reply({ error: "Не удалось загрузить фото" }, 502, env); }
+}
+
 async function newsProxy(request, env) {
   let target; try { target = new URL(new URL(request.url).searchParams.get("url") || ""); } catch (_) { return reply({ error: "Нужен корректный параметр url" }, 400, env); }
   if (target.protocol !== "https:" || !target.hostname || target.username || target.password ||
@@ -255,9 +270,10 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(env) });
     const path = new URL(request.url).pathname;
     if (path === "/health" && request.method === "GET") {
-      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo", "/ai", "/?url="], newsAI: Boolean(env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY) }, 200, env);
+      return reply({ ok: true, service: "ClipVi Worker", configured: Boolean(env.GEMINI_API_KEY), endpoints: ["/script", "/tts", "/logo", "/image", "/ai", "/?url="], newsAI: Boolean(env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY) }, 200, env);
     }
     if (path === "/logo" && request.method === "GET") return proxyLogo(request, env);
+    if (path === "/image" && request.method === "GET") return imageProxy(request, env);
     if (path === "/ai" && request.method === "POST") return newsAI(request, env);
     if ((path === "/" || path === "/proxy") && request.method === "GET" && new URL(request.url).searchParams.has("url")) return newsProxy(request, env);
     if (path !== "/script" && path !== "/tts") return reply({ error: "Маршрут не найден" }, 404, env);
