@@ -154,8 +154,17 @@ function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.a
 function fit(c,text,size,maxW,weight){c.font=weight+" "+size+"px "+F;const m=c.measureText(text).width;return m>maxW?size*maxW/m:size}
 function wrapText(c,text,maxW,maxL){const ws=text.split(" "),ls=[];let cur="";ws.forEach(w=>{const n=cur?cur+" "+w:w;if(c.measureText(n).width>maxW&&cur){ls.push(cur);cur=w}else cur=n});if(cur)ls.push(cur);return ls.slice(0,maxL)}
 
+const PHOTO_CACHE={};
+function photoAsset(url,redraw){if(PHOTO_CACHE[url])return PHOTO_CACHE[url];const im=new Image();im.crossOrigin="anonymous";PHOTO_CACHE[url]=null;im.onload=()=>{PHOTO_CACHE[url]=im;redraw&&redraw()};im.onerror=()=>{PHOTO_CACHE[url]=false;redraw&&redraw()};im.src="https://video-radar-api.bahmetevdanil2005.workers.dev/?url="+encodeURIComponent(url);return null}
 // ---------- элементы кадра ----------
 function drawEl(c,z,e,q,t,u,redraw){
+  if(e.type==="photo"){
+    c.save();c.shadowColor="rgba(30,64,175,.22)";c.shadowBlur=40*u;c.shadowOffsetY=14*u;c.fillStyle="#fff";rr(c,z.x,z.y,z.w,z.h,30*u);c.fill();c.restore();
+    const pad=20*u,top=34*u,gap=8*u,urls=e.photos||[],count=urls.length,cols=count<=1?1:count===2?2:count===3?3:Math.ceil(Math.sqrt(count)),rows=Math.ceil(count/cols),cw=(z.w-pad*2-gap*(cols-1))/cols,ch=(z.h-pad-top-gap*(rows-1))/rows;
+    c.save();rr(c,z.x+pad,z.y+top,z.w-pad*2,z.h-top-pad,12*u);c.clip();
+    urls.forEach((url,i)=>{const im=photoAsset(url,redraw);if(!im)return;const x=z.x+pad+(i%cols)*(cw+gap),y=z.y+top+Math.floor(i/cols)*(ch+gap),scale=Math.max(cw/im.width,ch/im.height),sw=cw/scale,sh=ch/scale,sx=(im.width-sw)/2,sy=(im.height-sh)/2;c.save();rr(c,x,y,cw,ch,10*u);c.clip();c.drawImage(im,sx,sy,sw,sh,x,y,cw,ch);c.restore()});
+    c.restore();c.fillStyle="#64748b";c.font="800 "+Math.round(15*u)+"px "+F;c.textAlign="left";c.textBaseline="middle";c.fillText("ФОТО ИЗ НОВОСТИ",z.x+pad,z.y+17*u,z.w-pad*2);return;
+  }
   if(e.type==="icon"||e.type.slice(0,3)==="ui_")return drawUi(c,z,e,q,t,u,redraw);
   c.save();c.shadowColor="rgba(30,64,175,.22)";c.shadowBlur=40*u;c.shadowOffsetY=14*u;c.fillStyle="rgba(255,255,255,.9)";rr(c,z.x,z.y,z.w,z.h,34*u);c.fill();c.restore();
   c.strokeStyle="rgba(37,99,235,.16)";c.lineWidth=2*u;rr(c,z.x,z.y,z.w,z.h,34*u);c.stroke();
@@ -275,7 +284,7 @@ function accentWord(c,kind,w,x,cy,ww,sz,t,ap){
 function create(cv,project,audio,repaint){
   const c=cv.getContext("2d"),bg=makeBg(cv),dur0=project.seconds||20;
   let segs=timeline(project,audio.duration||dur0,null);
-  const els=[];project.script.segments.forEach((s,i)=>els.push(planEl(s,i,i?els[i-1].type:"")));els.forEach(x=>{x.brands.forEach(b=>logo(b.name,repaint));if(x.type==="icon")icon(x.icon,repaint)});const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
+  const els=[];project.script.segments.forEach((s,i)=>{const el=planEl(s,i,i?els[i-1].type:"");if(Array.isArray(s.photos)&&s.photos.length){el.type="photo";el.photos=s.photos.slice()}els.push(el)});els.forEach(x=>{x.brands.forEach(b=>logo(b.name,repaint));if(x.type==="icon")icon(x.icon,repaint);if(x.type==="photo")x.photos.forEach(url=>photoAsset(url,repaint))});const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
   const order=[0,1,2,3,4,5,6,7].map((x,i)=>({x,r:rn(i*13+project.title.length)})).sort((a,b)=>a.r-b.r).map(o=>o.x);
   const accSets=project.script.segments.map(s=>new Set((s.accents||[]).map(a=>strip(a).toLowerCase()).filter(Boolean)));
   const bgOf=k=>(base+k*5)%14;
