@@ -257,11 +257,9 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const world=document.createElement("div");world.className="cv-world";world.style.cssText="pointer-events:none;position:absolute;left:0;top:0;transform-origin:0 0;width:"+WR+"px;height:"+HR+"px;overflow:hidden";view.appendChild(world);
   const mediaCanvas=document.createElement("canvas");mediaCanvas.width=W;mediaCanvas.height=H;mediaCanvas.style.cssText="position:absolute;inset:0;width:"+WR+"px;height:"+HR+"px;pointer-events:none;z-index:3";world.appendChild(mediaCanvas);const mediaCtx=mediaCanvas.getContext("2d"),mediaRuntime=(project.userMedia||[]).map(m=>{const url=URL.createObjectURL(m.blob),el=m.type&&m.type.startsWith("video/")?document.createElement("video"):new Image(),item={...m,url,el,ready:false,error:null};const ready=()=>{if(item.ready)return;item.ready=true;ctrl&&ctrl.refresh()};const failed=()=>{item.error=true;console.warn("ClipVi: не удалось загрузить пользовательский файл",m.name||m.id)};el.addEventListener(el.tagName==="VIDEO"?"loadeddata":"load",ready,{once:true});el.addEventListener("error",failed,{once:true});if(el.tagName==="VIDEO"){el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.src=url;el.load();el.play().catch(()=>{})}else{el.decoding="async";el.src=url;if(el.complete&&el.naturalWidth>0)ready()}return item});function paintUserMedia(t,k){
     mediaCtx.clearRect(0,0,W,H);
-    const group=mediaRuntime.filter(m=>m.ready&&!m.error);
-    if(!group.length)return;
-    const total=Math.max(.1,project.seconds||ctrl?.segs?.[ctrl.segs.length-1]?.b||20);
-    const progress=cl(t/total,0,.999999),slot=progress*group.length,index=Math.min(group.length-1,Math.floor(slot));
-    const active=group[index],el=active.el,localProgress=slot-index;
+    const active=mediaRuntime.find(m=>m.ready&&!m.error&&m.segmentIndex===k);
+    if(!active)return;
+    const el=active.el,localProgress=cl((t-(ctrl?.segs?.[k]?.a||0))/Math.max(.01,(ctrl?.segs?.[k]?.b||t+1)-(ctrl?.segs?.[k]?.a||0)),0,1);
     if(el.tagName==="VIDEO"&&el.readyState>=2){
       const target=localProgress*Math.max(0,(el.duration||0)-.05);
       if(Math.abs(el.currentTime-target)>.2)try{el.currentTime=target}catch(_){}
@@ -304,7 +302,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const bgOf=k=>(base+k*5)%14,vertical=W<=H*1.2,square=W===H;
   let Q=Math.min(S,1.5),built=0;const mounted=new Map();
   function zones(k){const top=k%2===0;
-    if(mediaRuntime.length){
+    if(mediaRuntime.some(m=>m.segmentIndex===k)){
       if(!vertical)return{el:{x:.025*WR,y:.08*HR,w:.22*WR,h:.84*HR},sub:{cx:.86*WR,cy:.5*HR,mw:.25*WR}};
       return{el:{x:.05*WR,y:.035*HR,w:.90*WR,h:(square?.19:.22)*HR},sub:{cx:.5*WR,cy:(square?.89:.89)*HR,mw:.90*WR}};
     }
@@ -353,8 +351,8 @@ function drive(it,lt,playing){
     const fade=k>0&&t-s.a<.3,mark=(key,it,pre)=>{want.add(key);it.pre=!!pre;it.host.style.visibility="visible";if(pre){it.host.style.opacity="0.01";it.dim=true}else if(it.dim){it.host.style.opacity="1";it.dim=false}return it};
     if(fade){const i=bgOf(k-1);mark("bg:"+i,useBg(i)).host.style.zIndex=1}
     const bgi=mark("bg:"+bgOf(k),useBg(bgOf(k)));bgi.host.style.zIndex=2;bgi.host.style.opacity=fade?String(cl((t-s.a)/.3)):"1";
-    const P=plans[k],ei=useEl(k),lastSeg=k===segs.length-1,exitF=lastSeg?1:cl((s.b-t)/.25);
-    let logoT=null;if(P.brands.length){const wc=s.ch.find(c=>P.brands[0].at<c.o+c.words.length)||s.ch[0];logoT=wc.a}
+    const P=plans[k],hasPhoto=mediaRuntime.some(m=>m.segmentIndex===k),hasLogo=!hasPhoto&&P.brands.length>0,ei=hasPhoto||hasLogo?null:useEl(k),lastSeg=k===segs.length-1,exitF=lastSeg?1:cl((s.b-t)/.25);
+    let logoT=null;if(hasLogo){const wc=s.ch.find(c=>P.brands[0].at<c.o+c.words.length)||s.ch[0];logoT=wc.a}
     const logoOn=logoT!==null&&t>=logoT;
     if(ei){mark("el:"+k,ei);ei.host.style.opacity=String(exitF*(logoOn?1-cl((t-logoT)/.25):1))}
     mark("sub:"+k+":"+ci,useSub(k,ci));
