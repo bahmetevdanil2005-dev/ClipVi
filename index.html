@@ -10,8 +10,8 @@
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
   <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js" defer></script>
   <script src="./mp4-muxer.js?v=20261208b" defer></script>
-  <script src="./stage.js?v=20261208b" defer></script>
-  <script src="./app.js?v=20261208b" defer></script>
+  <script src="./stage.js?v=20261209a" defer></script>
+  <script src="./app.js?v=20261209a" defer></script>
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -61,7 +61,7 @@
             <div class="source-heading"><div><span class="step-label">ШАГ 02</span><h2>Материалы</h2></div><span class="muted-count" id="material-count">0 добавлено</span></div>
             <button class="internet-tile" id="open-internet" type="button">
               <span class="tile-icon"><i data-lucide="globe"></i></span>
-              <span class="tile-copy"><b>Найти материалы в интернете</b><small>Видео, изображения и другие источники</small></span>
+              <span class="tile-copy"><b>Найти материалы в интернете</b><small>Видео и другие источники</small></span>
               <span class="tile-arrow">↗</span>
             </button>
             <div class="materials-empty" id="materials-empty"><span class="empty-symbol">＋</span><span>Добавленные материалы появятся здесь</span></div>
@@ -79,7 +79,7 @@
               </div>
               <div class="preview-footer"><span>НОВЫЙ ПРОЕКТ</span><span>00:00</span></div>
             </section>
-            <section class="glass tip-panel"><span class="tip-icon">✳</span><div><b>Начните с идеи</b><p>Найдите в интернете изображения или видео, которые хотите использовать в своём ролике.</p></div></section>
+            <section class="glass tip-panel"><span class="tip-icon">✳</span><div><b>Начните с идеи</b><p>Найдите в интернете видео и другие материалы, которые хотите использовать в своём ролике.</p></div></section>
           </aside>
         </div>
       </section>
@@ -90,7 +90,7 @@
         <p class="lead">Поиск и добавление материалов в текущий видеопроект.</p>
         <section class="glass internet-panel">
           <div class="search-bar"><span>⌕</span><input id="internet-query" type="search" placeholder="Что хотите найти?"><button id="search-button" type="button">Найти</button></div>
-          <div class="source-tabs"><button class="source-tab active" data-kind="all">Всё</button><button class="source-tab" data-kind="video">Видео</button><button class="source-tab" data-kind="image">Изображения</button><button class="source-tab" data-kind="web">Сайты</button></div>
+          <div class="source-tabs"><button class="source-tab active" data-kind="all">Всё</button><button class="source-tab" data-kind="video">Видео</button><button class="source-tab" data-kind="web">Сайты</button></div>
           <div class="internet-empty"><span class="empty-globe">◎</span><h2>Поиск материалов</h2><p>Подключение источников и выдача результатов — следующий этап разработки. Сейчас интерфейс готов, но поиск ещё не подключён.</p></div>
         </section>
       </section>
@@ -132,7 +132,6 @@
             <button class="library-filter active" type="button" aria-pressed="true"><i data-lucide="image"></i><span>Фоны</span></button>
             <button class="library-filter" type="button" aria-pressed="false"><i data-lucide="captions"></i><span>Субтитры</span></button>
             <button class="library-filter" type="button" aria-pressed="false"><i data-lucide="layout-template"></i><span>UI</span></button>
-            <button class="library-filter" type="button" aria-pressed="false"><i data-lucide="images"></i><span>Фото</span></button>
             <button class="library-filter" type="button" aria-pressed="false"><i data-lucide="video"></i><span>Видео</span></button>
             <button class="library-filter" type="button" aria-pressed="false"><i data-lucide="film"></i><span>Гиф</span></button>
             <button class="library-filter" type="button" aria-pressed="false"><i data-lucide="badge"></i><span>Логотипы</span></button>
@@ -140,14 +139,14 @@
             <button class="library-filter" type="button" aria-pressed="false"><i data-lucide="chart-no-axes-column"></i><span>Инфографика</span></button>
           </div>
           <section class="library-ui-panel" id="library-ui-panel" hidden aria-live="polite"><iframe class="ui-reference-frame" src="./ui-reference.html" title="Оригинальная коллекция Premium 3D Elements" loading="lazy"></iframe></section><section class="library-media-panel" id="library-media-panel" hidden aria-live="polite">
-            <div class="library-assets-heading"><div><span class="step-label">ВАША КОЛЛЕКЦИЯ</span><h3 id="media-panel-title">Фото</h3></div><span class="library-assets-count" id="media-total-count">0 файлов</span></div>
+            <div class="library-assets-heading"><div><span class="step-label">ВАША КОЛЛЕКЦИЯ</span><h3 id="media-panel-title">Видео</h3></div><span class="library-assets-count" id="media-total-count">0 файлов</span></div>
             <section class="brand-logo-section" id="brand-logo-section" hidden><div class="library-assets-heading"><div><span class="step-label">ГОТОВАЯ ПОДБОРКА</span><h3>Популярные бренды</h3></div><span class="library-assets-count" id="brand-logo-count">50 логотипов</span></div><p class="library-assets-hint">Нажмите на логотип, чтобы скопировать название бренда. Оригинальные знаки загружаются из Simple Icons.</p><div class="brand-logo-grid" id="brand-logo-grid"></div></section>
             <p class="library-assets-hint">Добавляйте собственные файлы с устройства. Они сохраняются в этом браузере.</p>
             <input id="media-file-input" class="visually-hidden" type="file" multiple>
             <button class="media-upload-zone" id="media-upload-zone" type="button">
               <span class="media-upload-icon"><i data-lucide="cloud-upload"></i></span>
               <strong>Нажмите, чтобы добавить файлы</strong>
-              <span id="media-upload-hint">Выберите фото на устройстве или перетащите их сюда</span>
+              <span id="media-upload-hint">Выберите видео на устройстве или перетащите их сюда</span>
               <small>Файлы останутся в вашей библиотеке после перезагрузки</small>
             </button>
             <div class="media-storage-note" id="media-storage-note">Хранение на этом устройстве · можно удалить в любой момент</div>
