@@ -271,7 +271,7 @@ async function searchPhotos(b, env) {
       .map(x => clean(x,"Openverse"));
   }
   async function commons(q) {
-    const terms = String(q||"").replace(/[^a-zA-Z0-9 -]/g," ").trim().slice(0,140);
+    const terms = String(q||"").replace(/[^a-zA-Z0-9 -]/g," ").replace(/\\s+/g," ").trim().slice(0,140);\n    if (!terms) return [];
     const params = new URLSearchParams({
       action:"query", format:"json", origin:"*", generator:"search", gsrnamespace:"6",
       gsrsearch:terms, gsrlimit:"50",
@@ -322,7 +322,7 @@ async function searchPhotos(b, env) {
     }).slice(0,12);
     return {index:i,query:q,candidates,error:!candidates.length?(errors.length?errors.join("; "):"Wikimedia Commons не вернула подходящие файлы; Openverse временно ограничил запросы"):null};
   }));
-  return { provider:"Openverse + Wikimedia Commons", format, results };
+  return { provider:"Wikimedia Commons + Openverse", format, results };
 }
 
 async function newsProxy(request, env) {
