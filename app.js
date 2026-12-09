@@ -118,7 +118,8 @@ async function createVideoProject(){
     const libraryPlan=buildLibraryAssetPlan(prompt,scriptData.segments);
     const silentSeconds=Math.max(8,seconds);
     const audioBlob=pcmToWav(btoa("\0".repeat(24000*2*silentSeconds)),24000);
-    const userMedia=clipviUserMedia.map(m=>({id:m.id,blob:m.blob,caption:m.caption,mode:m.mode,type:m.file.type,name:m.file.name}));\n    activeVideoProject={id:"project-"+Date.now(),hasVoice:false,seconds,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,userMedia,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
+    const userMedia=clipviUserMedia.map(m=>({id:m.id,blob:m.blob,caption:m.caption,mode:m.mode,type:m.file.type,name:m.file.name}));
+    activeVideoProject={id:"project-"+Date.now(),hasVoice:false,seconds,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,userMedia,audioBlob,audioUrl:URL.createObjectURL(audioBlob),createdAt:Date.now()};
     await saveProjectRecord(activeVideoProject);
     localStorage.setItem("clipvi-current-project",JSON.stringify({id:activeVideoProject.id,title,format:selectedFormat,quality:selectedQuality,script:scriptData,libraryPlan,createdAt:activeVideoProject.createdAt}));
     await renderSavedProjects();
