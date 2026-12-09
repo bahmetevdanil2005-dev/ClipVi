@@ -322,7 +322,7 @@ function drive(it,lt,playing){
   function setTime(t,playing){
     t=Math.max(0,t);built=0;let k=segs.findIndex(s=>t>=s.a&&t<s.b);if(k<0)k=t<segs[0].a?0:segs.length-1;const s=segs[k],z=zonesOf(k),want=new Set();
     let ci=s.ch.findIndex(c=>t>=c.a&&t<c.b);if(ci<0)ci=t<s.a?0:s.ch.length-1;
-    const fade=k>0&&t-s.a<.3,mark=(key,it,pre)=>{want.add(key);it.pre=!!pre;it.host.style.visibility="visible";if(pre)it.host.style.opacity=".01";else if(it.host.style.opacity===".01")it.host.style.opacity="1";return it};
+    const fade=k>0&&t-s.a<.3,mark=(key,it,pre)=>{want.add(key);it.pre=!!pre;it.host.style.visibility="visible";if(pre){it.host.style.opacity="0.01";it.dim=true}else if(it.dim){it.host.style.opacity="1";it.dim=false}return it};
     if(fade){const i=bgOf(k-1);mark("bg:"+i,useBg(i)).host.style.zIndex=1}
     const bgi=mark("bg:"+bgOf(k),useBg(bgOf(k)));bgi.host.style.zIndex=2;bgi.host.style.opacity=fade?String(cl((t-s.a)/.3)):"1";
     const P=plans[k],ei=useEl(k),lastSeg=k===segs.length-1,exitF=lastSeg?1:cl((s.b-t)/.25);
