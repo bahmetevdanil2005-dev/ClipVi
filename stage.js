@@ -255,7 +255,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   let ctrl=null;view._clipviPaint=(t,p)=>{ctrl&&ctrl.setTime(t,p)};
   view.style.cssText="position:relative;overflow:hidden;background:#fff;margin:auto;aspect-ratio:"+W+"/"+H+";width:min(100%,calc(min(72vh,820px)*"+W+"/"+H+"))";
   const world=document.createElement("div");world.className="cv-world";world.style.cssText="pointer-events:none;position:absolute;left:0;top:0;transform-origin:0 0;width:"+WR+"px;height:"+HR+"px;overflow:hidden";view.appendChild(world);
-  const mediaCanvas=document.createElement("canvas");mediaCanvas.width=W;mediaCanvas.height=H;mediaCanvas.style.cssText="position:absolute;inset:0;width:"+WR+"px;height:"+HR+"px;pointer-events:none;z-index:2.5";world.appendChild(mediaCanvas);const mediaCtx=mediaCanvas.getContext("2d"),mediaRuntime=(project.userMedia||[]).map(m=>{const url=URL.createObjectURL(m.blob),el=m.type&&m.type.startsWith("video/")?document.createElement("video"):new Image(),item={...m,url,el,ready:false,error:null};const ready=()=>{if(item.ready)return;item.ready=true;ctrl&&ctrl.refresh()};const failed=()=>{item.error=true;console.warn("ClipVi: не удалось загрузить пользовательский файл",m.name||m.id)};el.addEventListener(el.tagName==="VIDEO"?"loadeddata":"load",ready,{once:true});el.addEventListener("error",failed,{once:true});if(el.tagName==="VIDEO"){el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.src=url;el.load();el.play().catch(()=>{})}else{el.decoding="async";el.src=url;if(el.complete&&el.naturalWidth>0)ready()}return item});function paintUserMedia(t,k){
+  const mediaCanvas=document.createElement("canvas");mediaCanvas.width=W;mediaCanvas.height=H;mediaCanvas.style.cssText="position:absolute;inset:0;width:"+WR+"px;height:"+HR+"px;pointer-events:none;z-index:3";world.appendChild(mediaCanvas);const mediaCtx=mediaCanvas.getContext("2d"),mediaRuntime=(project.userMedia||[]).map(m=>{const url=URL.createObjectURL(m.blob),el=m.type&&m.type.startsWith("video/")?document.createElement("video"):new Image(),item={...m,url,el,ready:false,error:null};const ready=()=>{if(item.ready)return;item.ready=true;ctrl&&ctrl.refresh()};const failed=()=>{item.error=true;console.warn("ClipVi: не удалось загрузить пользовательский файл",m.name||m.id)};el.addEventListener(el.tagName==="VIDEO"?"loadeddata":"load",ready,{once:true});el.addEventListener("error",failed,{once:true});if(el.tagName==="VIDEO"){el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.src=url;el.load();el.play().catch(()=>{})}else{el.decoding="async";el.src=url;if(el.complete&&el.naturalWidth>0)ready()}return item});function paintUserMedia(t,k){
     mediaCtx.clearRect(0,0,W,H);
     const group=mediaRuntime.filter(m=>m.ready&&!m.error);
     if(!group.length)return;
@@ -268,13 +268,15 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
     }
     const iw=el.videoWidth||el.naturalWidth,ih=el.videoHeight||el.naturalHeight;
     if(!iw||!ih)return;
-    if(active.mode==="background"){
-      const sc=Math.max(W/iw,H/ih),w=iw*sc,h=ih*sc;
-      mediaCtx.globalAlpha=.82;mediaCtx.drawImage(el,(W-w)/2,(H-h)/2,w,h);mediaCtx.globalAlpha=1;
-    }else{
-      const sc=Math.min(W*.72/iw,H*.42/ih),w=iw*sc,h=ih*sc,x=(W-w)/2,y=(H-h)/2;
-      mediaCtx.save();mediaCtx.beginPath();mediaCtx.roundRect(x,y,w,h,Math.min(28,w*.06,h*.06));mediaCtx.clip();mediaCtx.drawImage(el,x,y,w,h);mediaCtx.restore();
-    }
+    // Пользовательские фото и видео всегда занимают отдельную центральную зону.
+    // Режим background намеренно не растягивает фото на весь кадр: это перекрывало бы текст.
+    let x,y,bw,bh;
+    if(vertical){bw=W*.84;bh=H*(square?.48:.39);x=(W-bw)/2;y=H*(square?.26:.30)}
+    else{bw=W*.42;bh=H*.76;x=W*.29;y=H*.12}
+    const sc=Math.min(bw/iw,bh/ih),w=iw*sc,h=ih*sc,dx=x+(bw-w)/2,dy=y+(bh-h)/2;
+    mediaCtx.save();mediaCtx.shadowColor="rgba(0,0,0,.24)";mediaCtx.shadowBlur=Math.min(W,H)*.018;
+    mediaCtx.beginPath();mediaCtx.roundRect(dx,dy,w,h,Math.min(30,w*.045,h*.045));mediaCtx.clip();
+    mediaCtx.drawImage(el,dx,dy,w,h);mediaCtx.restore();
   }
 
   const fit=()=>{world.style.transform="scale("+(view.clientWidth/WR)+")"};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(view);
@@ -301,7 +303,12 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const accSets=project.script.segments.map(s=>new Set((s.accents||[]).map(a=>strip(a).toLowerCase()).filter(Boolean)));
   const bgOf=k=>(base+k*5)%14,vertical=W<=H*1.2,square=W===H;
   let Q=Math.min(S,1.5),built=0;const mounted=new Map();
-  function zones(k){const top=k%2===0;if(!vertical){const L=top;return{el:{x:(L?.04:.52)*WR,y:.14*HR,w:.44*WR,h:.72*HR},sub:{cx:(L?.74:.26)*WR,cy:.5*HR,mw:.44*WR}}}
+  function zones(k){const top=k%2===0;
+    if(mediaRuntime.length){
+      if(!vertical)return{el:{x:.025*WR,y:.08*HR,w:.22*WR,h:.84*HR},sub:{cx:.86*WR,cy:.5*HR,mw:.25*WR}};
+      return{el:{x:.05*WR,y:.035*HR,w:.90*WR,h:(square?.19:.22)*HR},sub:{cx:.5*WR,cy:(square?.89:.89)*HR,mw:.90*WR}};
+    }
+    if(!vertical){const L=top;return{el:{x:(L?.04:.52)*WR,y:.14*HR,w:.44*WR,h:.72*HR},sub:{cx:(L?.74:.26)*WR,cy:.5*HR,mw:.44*WR}}}
     const eh=square?.46:.39,ey=top?(square?.03:.06):(square?.51:.55);return{el:{x:.04*WR,y:ey*HR,w:.92*WR,h:eh*HR},sub:{cx:.5*WR,cy:(top?(square?.76:.77):(square?.24:.23))*HR,mw:.92*WR}}}
   const zonesOf=k=>{const r=zones(k);if(plans[k]&&plans[k].key==="none")r.sub={cx:.5*WR,cy:.5*HR,mw:(vertical?.92:.8)*WR};return r};
   function buildEl(k){const p=plans[k],key=p.key;let it;
@@ -351,7 +358,7 @@ function drive(it,lt,playing){
     const logoOn=logoT!==null&&t>=logoT;
     if(ei){mark("el:"+k,ei);ei.host.style.opacity=String(exitF*(logoOn?1-cl((t-logoT)/.25):1))}
     mark("sub:"+k+":"+ci,useSub(k,ci));
-    if(logoOn){const lk="lg:"+k,n=Math.min(3,P.brands.length),lz=vertical?{x:0,y:0,w:WR,h:HR}:z.el,base=Math.min(200,lz.h*(vertical&&!square?.31:.46),lz.w*.62),li=ensure(lk,()=>makeLogos(P.brands.slice(0,3),Math.round(n===1?base:n===2?base*.8:base*.62),redraw),logoT);
+    if(logoOn){const lk="lg:"+k,n=Math.min(3,P.brands.length),lz=z.el,base=Math.min(200,lz.h*(vertical&&!square?.31:.46),lz.w*.62),li=ensure(lk,()=>makeLogos(P.brands.slice(0,3),Math.round(n===1?base:n===2?base*.8:base*.62),redraw),logoT);
       if(!li.placed){const w=li.node.offsetWidth||base,h=li.node.offsetHeight||base;place(li,lz.x+(lz.w-w)/2,lz.y+(lz.h-h)/2,Math.min(1,lz.w*.9/w,lz.h*.9/h),4);li.placed=true}
       mark(lk,li);li.host.style.opacity=String(exitF)}
     // предсборка следующих узлов: разбор стилей и раскладка происходят заранее, а не в нужный кадр
@@ -425,7 +432,7 @@ const stable=new WeakMap();
 async function renderFrame(ctrl,fonts,g,items){
   const {W,H}=ctrl;items=items||ctrl.cur.items.slice().sort((a,b)=>(+a.host.style.zIndex)-(+b.host.style.zIndex));
   const imgs=await Promise.all(items.map(it=>{it.fonts=!it.bg;const svg=snap(it,ctrl,fonts),c=stable.get(it);if(c&&c.svg===svg)return c.img;const p=raster(svg);stable.set(it,{svg,img:p});return p}));
-  g.fillStyle="#fff";g.fillRect(0,0,W,H);imgs.forEach(im=>g.drawImage(im,0,0));if(ctrl.mediaCanvas)g.drawImage(ctrl.mediaCanvas,0,0,W,H);
+  g.fillStyle="#fff";g.fillRect(0,0,W,H);if(ctrl.mediaCanvas)g.drawImage(ctrl.mediaCanvas,0,0,W,H);imgs.forEach(im=>g.drawImage(im,0,0));
 }
 async function exportVideo(ctrl,project,audio,btn,status){
   if(!window.VideoEncoder||typeof Mp4Muxer==="undefined"){status.textContent="Экспорт mp4 не поддерживается этим браузером: нужен Chrome, Edge или Safari 16.4+";return}
