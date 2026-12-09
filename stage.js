@@ -221,6 +221,17 @@ function makeInfo(tpl,A,plan){
 }
 function makeUi(idx,A,plan){const w=document.createElement("div");w.className="grid";w.style.cssText="display:block;width:250px;perspective:1500px";w.innerHTML=A.ui.html[idx];
   if(plan&&plan.vals)applySlots(w,extractSlots(A.ui.names[idx],A.ui.html[idx]),plan.vals);const it=makeItem(A.ui.css,w);it.local=true;return it}
+const NEWS_IMAGE_WORKER="https://video-radar-api.bahmetev2005.workers.dev";
+function makeNewsPhotos(urls,redraw){
+  const root=document.createElement("div");root.style.cssText="width:360px;height:225px;box-sizing:border-box;padding:12px;border-radius:22px;background:linear-gradient(145deg,#fff,#e8eef8);display:flex;flex-direction:column;gap:8px;overflow:hidden;box-shadow:0 12px 30px rgba(15,23,42,.18)";
+  const label=document.createElement("div");label.textContent="ФОТО ИЗ НОВОСТИ";label.style.cssText="font:800 11px/1.2 Montserrat,sans-serif;letter-spacing:.08em;color:#475569;flex:none";root.appendChild(label);
+  const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat("+((urls.length===1)?1:2)+",minmax(0,1fr));grid-template-rows:repeat("+Math.ceil(urls.length/((urls.length===1)?1:2))+",minmax(0,1fr));gap:7px;flex:1;min-height:0";root.appendChild(grid);
+  urls.slice(0,4).forEach((url,index)=>{const cell=document.createElement("div");cell.style.cssText="min-width:0;min-height:0;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,#cbd5e1,#64748b);position:relative";
+    const img=document.createElement("img");img.alt="";img.style.cssText="display:block;width:100%;height:100%;object-fit:cover";cell.appendChild(img);grid.appendChild(cell);
+    getImg("news:"+url,async()=>{const res=await fetch(NEWS_IMAGE_WORKER+"/image?url="+encodeURIComponent(url),{signal:AbortSignal.timeout(15000)});if(!res.ok)throw new Error("Фото недоступно через Worker");return await toDataUrl(await res.blob())},()=>{const data=IMG["news:"+url];if(data){img.src=data;redraw&&redraw()}});const data=IMG["news:"+url];if(data)img.src=data;
+  });
+  const it=makeItem(".news-photo-card{box-sizing:border-box}",root);it.local=true;return it;
+}
 function makeIcon(name,redraw){
   const d=document.createElement("div");d.className="ic";
   const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic svg{width:200px;height:200px;overflow:visible}",d);it.local=true;
@@ -255,7 +266,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const A=await loadAssets();try{await Promise.race([Promise.all([500,600,700,800,900].map(w=>document.fonts.load(w+' 40px Montserrat','Аб Ab 12'))),sleep(2500)])}catch(_){}
   const redraw=()=>ctrl&&ctrl.refresh();
   let segs=timeline(project,audio.duration>0&&isFinite(audio.duration)?audio.duration:project.seconds||20,null),sp=null;
-  const used=new Set(),plans=project.script.segments.map((s,i)=>planEl(s,i,used,A));
+  const used=new Set(),plans=project.script.segments.map((s,i)=>{const p=planEl(s,i,used,A);if(Array.isArray(s.photos)&&s.photos.length){p.key="photo";p.photos=s.photos.filter(u=>typeof u==="string"&&/^https:\/\//i.test(u)).slice(0,4)}return p});
   plans.forEach(p=>p.brands.forEach(b=>logoUrl(b.name,redraw)));
   const rnd=mulberry(project.title.length*131+7),order=[1,2,3,4,5,6,7,8].map(x=>({x,r:rnd()})).sort((a,b)=>a.r-b.r).map(o=>o.x);
   const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
@@ -266,6 +277,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
     const eh=square?.46:.39,ey=top?(square?.03:.06):(square?.51:.55);return{el:{x:.04*WR,y:ey*HR,w:.92*WR,h:eh*HR},sub:{cx:.5*WR,cy:(top?(square?.76:.77):(square?.24:.23))*HR,mw:.92*WR}}}
   const zonesOf=k=>{const r=zones(k);if(plans[k]&&plans[k].key==="none")r.sub={cx:.5*WR,cy:.5*HR,mw:(vertical?.92:.8)*WR};return r};
   function buildEl(k){const p=plans[k],key=p.key;let it;
+    if(key==="photo")return makeNewsPhotos(p.photos,redraw);
     if(key==="none"||key==="logo")return null;
     if(key[0]==="u")it=makeUi(+key.slice(1)-1,A,p);
     else if(key.slice(0,2)==="i:"&&A.info){const tpl=A.info.templates.find(t=>t.name===key.slice(2));it=tpl?makeInfo(tpl,A,p):makeIcon(p.icon,redraw)}
