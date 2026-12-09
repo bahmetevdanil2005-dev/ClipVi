@@ -267,7 +267,7 @@ async function searchPhotos(b, env) {
     });
     if (!res.ok) throw new Error("Openverse HTTP " + res.status);
     const data = await res.json();
-    return (data.results || []).filter(x => /^https:\\/\\//i.test(x.url || "") && (x.width||0)>=700 && (x.height||0)>=500)
+    return (data.results || []).filter(x => String(x.url || "").startsWith("https://") && (x.width||0)>=700 && (x.height||0)>=500)
       .map(x => clean(x,"Openverse"));
   }
   async function commons(q) {
