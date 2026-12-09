@@ -232,12 +232,11 @@ async function searchPhotos(b, env) {
   const segments = Array.isArray(b.segments) ? b.segments.slice(0, 40) : [];
   if (!segments.length) throw new Error("Нет сцен для поиска фотографий");
   const format = ["vertical", "horizontal", "square"].includes(b.format) ? b.format : "vertical";
-  const ratio = format === "vertical" ? "tall" : format === "horizontal" ? "wide" : "square";
   const schema = { type: "OBJECT", properties: { queries: { type: "ARRAY", items: { type: "STRING" } } }, required: ["queries"] };
   let queries = [];
   if (env.GEMINI_API_KEY) {
     try {
-      const prompt = "For each numbered Russian video scene, write one concise, specific English image-search query for a realistic editorial photograph. Identify concrete people, places, objects or events when present. Avoid abstract concepts, illustrations, logos, text, collages and generic stock-photo wording. Keep scene order. Return JSON {queries:[...]}. Scenes:\\n" + segments.map((s,i)=>(i+1)+". "+String(s.text||"").slice(0,500)).join("\\n");
+      const prompt = "For each numbered Russian video scene, write one concise, specific English image-search query for a realistic editorial photograph. Identify concrete people, places, objects or events. Avoid abstract concepts, illustrations, logos, text, collages and generic stock-photo wording. Keep scene order. Return JSON {queries:[...]}. Scenes:\\n" + segments.map((s,i)=>(i+1)+". "+String(s.text||"").slice(0,500)).join("\\n");
       const data = await callGemini(modelList(env.SCRIPT_MODEL, SCRIPT_MODELS), {
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: { temperature: 0.25, maxOutputTokens: 3000, responseMimeType: "application/json", responseSchema: schema }
@@ -245,28 +244,69 @@ async function searchPhotos(b, env) {
       queries = JSON.parse(getText(data)).queries;
     } catch (_) {}
   }
-  const results = await Promise.all(segments.map(async (seg, i) => {
-    const q = String(queries[i] || seg.text || "").slice(0, 180);
-    const params = new URLSearchParams({ q, page_size: "20", category: "photograph", size: "large", aspect_ratio: ratio, license_type: "commercial", filter_dead: "true" });
-    try {
-      const res = await fetch("https://api.openverse.org/v1/images/?" + params.toString(), { headers: { "Accept": "application/json", "User-Agent": "ClipVi/1.0" }, signal: AbortSignal.timeout(12000) });
-      if (!res.ok) throw new Error("Openverse HTTP " + res.status);
-      const data = await res.json();
-      const seen = new Set();
-      const items = (data.results || []).filter(x => {
-        const key = x.url || "";
-        if (!key || seen.has(key) || !/^https:\/\//i.test(key) || (x.width||0)<1000 || (x.height||0)<700) return false;
-        seen.add(key); return true;
-      }).slice(0, 12).map(x => ({
-        id: x.id, url: x.url, thumbnail: x.thumbnail, title: String(x.title||"").slice(0,180),
-        creator: String(x.creator||"").slice(0,120), license: x.license, license_version: x.license_version,
-        license_url: x.license_url, attribution: x.attribution, source: x.source,
-        width: x.width, height: x.height, landing: x.foreign_landing_url
-      }));
-      return { index: i, query: q, candidates: items };
-    } catch (_) { return { index: i, query: q, candidates: [] }; }
+  const clean = (x, provider) => ({
+    id: x.id || "",
+    url: x.url || (x.imageinfo && x.imageinfo[0] && x.imageinfo[0].url) || "",
+    thumbnail: x.thumbnail || (x.imageinfo && x.imageinfo[0] && x.imageinfo[0].thumburl) || "",
+    title: String(x.title || (x.imageinfo && x.imageinfo[0] && x.imageinfo[0].extmetadata && x.imageinfo[0].extmetadata.ObjectName && x.imageinfo[0].extmetadata.ObjectName.value) || "").replace(/^File:/, "").slice(0,180),
+    creator: String(x.creator || (x.imageinfo && x.imageinfo[0] && x.imageinfo[0].extmetadata && x.imageinfo[0].extmetadata.Artist && x.imageinfo[0].extmetadata.Artist.value) || "").replace(/<[^>]*>/g,"").slice(0,120),
+    license: x.license || (x.imageinfo && x.imageinfo[0] && x.imageinfo[0].extmetadata && x.imageinfo[0].extmetadata.LicenseShortName && x.imageinfo[0].extmetadata.LicenseShortName.value) || "",
+    license_version: x.license_version || "",
+    license_url: x.license_url || (x.imageinfo && x.imageinfo[0] && x.imageinfo[0].extmetadata && x.imageinfo[0].extmetadata.LicenseUrl && x.imageinfo[0].extmetadata.LicenseUrl.value) || "",
+    attribution: x.attribution || "",
+    source: provider,
+    width: x.width || (x.imageinfo && x.imageinfo[0] && x.imageinfo[0].width) || 0,
+    height: x.height || (x.imageinfo && x.imageinfo[0] && x.imageinfo[0].height) || 0,
+    landing: x.foreign_landing_url || (x.imageinfo && x.imageinfo[0] && x.imageinfo[0].descriptionurl) || ""
+  });
+  async function openverse(q) {
+    const params = new URLSearchParams({ q, page_size: "20", license_type: "commercial" });
+    const res = await fetch("https://api.openverse.org/v1/images/?" + params.toString(), {
+      headers: { "Accept": "application/json", "User-Agent": "ClipVi/1.1" },
+      signal: AbortSignal.timeout(18000)
+    });
+    if (!res.ok) throw new Error("Openverse HTTP " + res.status);
+    const data = await res.json();
+    return (data.results || []).filter(x => /^https:\\/\\//i.test(x.url || "") && (x.width||0)>=700 && (x.height||0)>=500)
+      .map(x => clean(x,"Openverse"));
+  }
+  async function commons(q) {
+    const params = new URLSearchParams({
+      action:"query", format:"json", origin:"*", generator:"search", gsrnamespace:"6",
+      gsrsearch:"filetype:bitmap " + q, gsrlimit:"30",
+      prop:"imageinfo", iiprop:"url|size|extmetadata", iiurlwidth:"900"
+    });
+    const res = await fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
+      headers: { "Accept":"application/json", "User-Agent":"ClipVi/1.1 (photo search)" },
+      signal: AbortSignal.timeout(18000)
+    });
+    if (!res.ok) throw new Error("Wikimedia Commons HTTP " + res.status);
+    const data = await res.json();
+    return Object.values(data.query && data.query.pages || {}).filter(p => {
+      const ii=p.imageinfo&&p.imageinfo[0], meta=ii&&ii.extmetadata||{};
+      const lic=String(meta.LicenseShortName&&meta.LicenseShortName.value||"").toLowerCase();
+      return ii && ii.url && ii.width>=700 && ii.height>=500 && /^(cc0|public domain|cc by|cc-by|cc by-sa|cc-by-sa)/.test(lic);
+    }).map(p=>clean(p,"Wikimedia Commons"));
+  }
+  const results = await Promise.all(segments.map(async (seg,i) => {
+    const q=String(queries[i]||seg.text||"").slice(0,180);
+    let errors=[], candidates=[];
+    try { candidates=await openverse(q); } catch(e) { errors.push(String(e.message||e).slice(0,120)); }
+    if (!candidates.length) {
+      try { candidates=await commons(q); } catch(e) { errors.push(String(e.message||e).slice(0,120)); }
+    }
+    const seen=new Set();
+    candidates=candidates.filter(x=>{
+      if(!x.url||seen.has(x.url))return false;
+      seen.add(x.url);
+      const vertical=x.height>=x.width;
+      if(format==="vertical"&&!vertical&&x.width/x.height>1.25)return false;
+      if(format==="horizontal"&&vertical&&x.height/x.width>1.25)return false;
+      return true;
+    }).slice(0,12);
+    return {index:i,query:q,candidates,error:!candidates.length?(errors.length?errors.join("; "):"Источники не нашли подходящих фотографий"):null};
   }));
-  return { provider: "Openverse", format, results };
+  return { provider:"Openverse + Wikimedia Commons", format, results };
 }
 
 async function newsProxy(request, env) {
