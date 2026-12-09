@@ -1110,6 +1110,9 @@ window.addEventListener("message",event=>{
   const promptInput=document.getElementById("video-topic");
   const title=String(event.data.title||"").trim();
   const prompt=String(event.data.prompt||"").trim();
+  const formatValue=event.data.format==="horizontal"?"horizontal":"vertical";
+  const formatButton=document.querySelector('#format-choices .choice-button[data-value="'+formatValue+'"]');
+  if(formatButton)formatButton.click();
   if(!title||!prompt)return;
   titleInput.value=title.slice(0,80);
   promptInput.value=prompt;
