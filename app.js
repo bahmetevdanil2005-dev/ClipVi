@@ -58,7 +58,6 @@ bindChoices("quality-choices",value=>{selectedQuality=value;});
 document.getElementById("start-project").addEventListener("click",createVideoProject);
 const WORKER_URL="https://video-radar-api.bahmetevdanil2005.workers.dev";
 let activeVideoProject=null;
-let pendingNewsPhotos=[];
 let renderFrame=0;
 const PROJECT_DB_NAME="clipvi-projects-v1";
 function openProjectDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(PROJECT_DB_NAME,1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("projects"))db.createObjectStore("projects",{keyPath:"id"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
@@ -115,7 +114,6 @@ async function createVideoProject(){
     const scriptData=await scriptResponse.json().catch(()=>({}));
     if(!scriptResponse.ok)throw new Error(scriptData.error||"Не удалось создать сценарий");
     if(!Array.isArray(scriptData.segments)||!scriptData.segments.length)throw new Error("Worker вернул пустой сценарий");
-    const newsPhotos=pendingNewsPhotos.slice();pendingNewsPhotos=[];scriptData.segments.forEach(segment=>{segment.photos=[]});newsPhotos.forEach((url,index)=>{const sceneIndex=Math.min(scriptData.segments.length-1,Math.floor(index*scriptData.segments.length/newsPhotos.length));scriptData.segments[sceneIndex].photos.push(url)});
     const narration=scriptData.segments.map(s=>s.text).join(" ");
     const libraryPlan=buildLibraryAssetPlan(prompt,scriptData.segments);
     const silentSeconds=Math.max(8,seconds);
@@ -1105,4 +1103,4 @@ renderIconCatalog();
 
 
 
-window.addEventListener("message",event=>{if(event.origin!==window.location.origin)return;if(event.data?.type==="clipvi-create-video"){const title=document.getElementById("video-title"),topic=document.getElementById("video-topic");if(title)title.value=String(event.data.title||"").slice(0,80);if(topic)topic.value=String(event.data.prompt||"");pendingNewsPhotos=Array.isArray(event.data.photos)?event.data.photos.filter(u=>typeof u==="string"&&/^https:\/\//i.test(u)).slice(0,40):[];showView("create");if(topic)topic.focus();return;}if(event.data?.type==="clipvi-news-height"){const frame=document.querySelector(".ideas-embed iframe");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(700,event.data.height)+"px";return;}if(event.data?.type!=="clipvi-infographic-height")return;const frame=document.querySelector(".infographic-reference-frame");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(500,event.data.height)+"px";});
+window.addEventListener("message",event=>{if(event.origin!==window.location.origin)return;if(event.data?.type==="clipvi-create-video"){const title=document.getElementById("video-title"),topic=document.getElementById("video-topic");if(title)title.value=String(event.data.title||"").slice(0,80);if(topic)topic.value=String(event.data.prompt||"");showView("create");if(topic)topic.focus();return;}if(event.data?.type==="clipvi-news-height"){const frame=document.querySelector(".ideas-embed iframe");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(700,event.data.height)+"px";return;}if(event.data?.type!=="clipvi-infographic-height")return;const frame=document.querySelector(".infographic-reference-frame");if(frame&&Number.isFinite(event.data.height))frame.style.height=Math.max(500,event.data.height)+"px";});
