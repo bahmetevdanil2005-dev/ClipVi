@@ -208,7 +208,7 @@ function drawEl(c,z,e,q,t,u,redraw){
 }
 // ---------- логотипы-плашки, иконка-бейдж и UI-элементы (по мотивам UI-библиотеки) ----------
 function tile(c,x,y,sz,b,rd){
-  c.save();c.fillStyle="#fff";c.shadowColor="rgba(30,64,175,.25)";c.shadowBlur=sz*.18;c.shadowOffsetY=sz*.06;rr(c,x,y,sz,sz,sz*.22);c.fill();c.shadowColor="transparent";c.shadowBlur=0;c.shadowOffsetY=0;
+  c.save();
   const im=logo(b.name,rd);
   if(im){const w=im.width||100,h=im.height||100,r=Math.min(sz*.62/w,sz*.62/h);c.drawImage(im,x+sz/2-w*r/2,y+sz/2-h*r/2,w*r,h*r)}
   else if(im===false){ // заглушка: логотипа нет в библиотеке
