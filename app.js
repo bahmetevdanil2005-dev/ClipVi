@@ -731,7 +731,7 @@ libraryFilters.forEach(button=>{
     const showSubtitles=category==="Субтитры";
     const showBackgrounds=category==="Фоны";
     const showIcons=category==="Иконки";
-    const showUi=category==="UI";const showInfographics=category==="Инфографика";const showMedia=["Фото","Видео","Гиф","Логотипы"].includes(category);
+    const showUi=category==="UI";const showInfographics=category==="Инфографика";const showMedia=["Видео","Гиф","Логотипы"].includes(category);
     libraryAssets.hidden=!showSubtitles;
     libraryBackgrounds.hidden=!showBackgrounds;
     libraryIconPanel.hidden=!showIcons;
@@ -841,7 +841,7 @@ const mediaTitle=document.getElementById("media-panel-title");
 const mediaCount=document.getElementById("media-total-count");
 const mediaHint=document.getElementById("media-upload-hint");
 const mediaStorageNote=document.getElementById("media-storage-note");
-let currentMediaCategory="Фото";
+let currentMediaCategory="Видео";
 let mediaDbPromise=null;
 let mediaObjectUrls=[];
 let brandObjectUrls=[];
@@ -958,7 +958,6 @@ async function renderBrandLogos(dry){
  }catch(error){console.warn("Could not load uploaded brand logos",error);}
 }
 const mediaConfig={
- "Фото":{accept:"image/*",hint:"JPG, PNG, WebP и другие изображения"},
  "Видео":{accept:"video/*",hint:"MP4, WebM, MOV и другие видеоформаты"},
  "Гиф":{accept:".gif,image/gif",hint:"GIF-анимации"},
  "Логотипы":{accept:"image/*,.svg,.ai,.eps,.pdf",hint:"PNG, SVG, WebP и другие файлы логотипов"}
@@ -1039,8 +1038,7 @@ async function addMediaFiles(fileList){
  try{
   const db=await openMediaDb();
   for(const file of files){
-   const valid=currentMediaCategory==="Фото"?file.type.startsWith("image/")&&file.type!=="image/gif":
-    currentMediaCategory==="Видео"?file.type.startsWith("video/"):
+    const valid=currentMediaCategory==="Видео"?file.type.startsWith("video/"):
     currentMediaCategory==="Гиф"?(file.type==="image/gif"||file.name.toLowerCase().endsWith(".gif")):
     currentMediaCategory==="Логотипы"?(file.type.startsWith("image/")||/\\.(svg|ai|eps|pdf)$/i.test(file.name)):
     false;
