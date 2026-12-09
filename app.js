@@ -34,7 +34,7 @@ createButton.addEventListener("click",()=>{
   createButton.classList.add("pulse");
   window.setTimeout(()=>createButton.classList.remove("pulse"),600);
 });
-document.getElementById("open-internet").addEventListener("click",()=>showView("internet"));
+
 let selectedFormat="vertical";
 let selectedQuality="1080p";
 function bindChoices(groupId,onSelect){
