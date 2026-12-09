@@ -255,7 +255,7 @@ async function searchPhotos(b, env) {
       const seen = new Set();
       const items = (data.results || []).filter(x => {
         const key = x.url || "";
-        if (!key || seen.has(key) || !/^https:\\/\\//i.test(key) || (x.width||0)<1000 || (x.height||0)<700) return false;
+        if (!key || seen.has(key) || !/^https:\/\//i.test(key) || (x.width||0)<1000 || (x.height||0)<700) return false;
         seen.add(key); return true;
       }).slice(0, 12).map(x => ({
         id: x.id, url: x.url, thumbnail: x.thumbnail, title: String(x.title||"").slice(0,180),
