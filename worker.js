@@ -271,21 +271,24 @@ async function searchPhotos(b, env) {
       .map(x => clean(x,"Openverse"));
   }
   async function commons(q) {
+    const terms = String(q||"").replace(/[^a-zA-Z0-9\\s-]/g," ").replace(/\\s+/g," ").trim().slice(0,140);
     const params = new URLSearchParams({
       action:"query", format:"json", origin:"*", generator:"search", gsrnamespace:"6",
-      gsrsearch:"filetype:bitmap " + q, gsrlimit:"30",
-      prop:"imageinfo", iiprop:"url|size|extmetadata", iiurlwidth:"900"
+      gsrsearch:terms, gsrlimit:"50",
+      prop:"imageinfo", iiprop:"url|size|extmetadata", iiurlwidth:"1000"
     });
     const res = await fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
-      headers: { "Accept":"application/json", "User-Agent":"ClipVi/1.1 (photo search)" },
-      signal: AbortSignal.timeout(18000)
+      headers: { "Accept":"application/json", "User-Agent":"ClipVi/1.2 (photo search; contact: support@clipvi.app)" },
+      signal: AbortSignal.timeout(22000)
     });
     if (!res.ok) throw new Error("Wikimedia Commons HTTP " + res.status);
     const data = await res.json();
-    return Object.values(data.query && data.query.pages || {}).filter(p => {
+    const pages=Object.values(data.query && data.query.pages || {});
+    return pages.filter(p => {
       const ii=p.imageinfo&&p.imageinfo[0], meta=ii&&ii.extmetadata||{};
       const lic=String(meta.LicenseShortName&&meta.LicenseShortName.value||"").toLowerCase();
-      return ii && ii.url && ii.width>=700 && ii.height>=500 && /^(cc0|public domain|cc by|cc-by|cc by-sa|cc-by-sa)/.test(lic);
+      return ii && ii.url && /^https:\\/\\//i.test(ii.url) && ii.width>=700 && ii.height>=500 &&
+        (lic.includes("cc0") || lic.includes("public domain") || lic.includes("cc by") || lic.includes("cc-by"));
     }).map(p=>clean(p,"Wikimedia Commons"));
   }
   const results = await Promise.all(segments.map(async (seg,i) => {
@@ -316,7 +319,7 @@ async function searchPhotos(b, env) {
       if(format==="horizontal"&&vertical&&x.height/x.width>1.25)return false;
       return true;
     }).slice(0,12);
-    return {index:i,query:q,candidates,error:!candidates.length?(errors.length?errors.join("; "):"Оба источника не нашли подходящих фотографий"):null};
+    return {index:i,query:q,candidates,error:!candidates.length?(errors.length?errors.join("; "):"Wikimedia Commons не вернула подходящие файлы; Openverse временно ограничил запросы"):null};
   }));
   return { provider:"Openverse + Wikimedia Commons", format, results };
 }
