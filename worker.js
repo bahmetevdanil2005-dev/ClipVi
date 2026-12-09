@@ -271,7 +271,7 @@ async function searchPhotos(b, env) {
       .map(x => clean(x,"Openverse"));
   }
   async function commons(q) {
-    const terms = String(q||"").replace(/[^a-zA-Z0-9\\s-]/g," ").replace(/\\s+/g," ").trim().slice(0,140);
+    const terms = String(q||"").replace(/[^a-zA-Z0-9 -]/g," ").trim().slice(0,140);
     const params = new URLSearchParams({
       action:"query", format:"json", origin:"*", generator:"search", gsrnamespace:"6",
       gsrsearch:terms, gsrlimit:"50",
@@ -287,7 +287,7 @@ async function searchPhotos(b, env) {
     return pages.filter(p => {
       const ii=p.imageinfo&&p.imageinfo[0], meta=ii&&ii.extmetadata||{};
       const lic=String(meta.LicenseShortName&&meta.LicenseShortName.value||"").toLowerCase();
-      return ii && ii.url && /^https:\\/\\//i.test(ii.url) && ii.width>=700 && ii.height>=500 &&
+      return ii && ii.url && String(ii.url).startsWith("https://") && ii.width>=700 && ii.height>=500 &&
         (lic.includes("cc0") || lic.includes("public domain") || lic.includes("cc by") || lic.includes("cc-by"));
     }).map(p=>clean(p,"Wikimedia Commons"));
   }
