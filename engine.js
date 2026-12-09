@@ -155,7 +155,7 @@ function fit(c,text,size,maxW,weight){c.font=weight+" "+size+"px "+F;const m=c.m
 function wrapText(c,text,maxW,maxL){const ws=text.split(" "),ls=[];let cur="";ws.forEach(w=>{const n=cur?cur+" "+w:w;if(c.measureText(n).width>maxW&&cur){ls.push(cur);cur=w}else cur=n});if(cur)ls.push(cur);return ls.slice(0,maxL)}
 
 const PHOTO_CACHE={};
-function photoAsset(url,redraw){if(PHOTO_CACHE[url])return PHOTO_CACHE[url];const im=new Image();im.crossOrigin="anonymous";PHOTO_CACHE[url]=null;im.onload=()=>{PHOTO_CACHE[url]=im;redraw&&redraw()};im.onerror=()=>{PHOTO_CACHE[url]=false;redraw&&redraw()};im.src="https://video-radar-api.bahmetevdanil2005.workers.dev/?url="+encodeURIComponent(url);return null}
+function photoAsset(url,redraw){if(PHOTO_CACHE[url])return PHOTO_CACHE[url];const im=new Image();im.crossOrigin="anonymous";PHOTO_CACHE[url]=null;im.onload=()=>{PHOTO_CACHE[url]=im;redraw&&redraw()};im.onerror=()=>{PHOTO_CACHE[url]=false;redraw&&redraw()};im.src="https://video-radar-api.bahmetevdanil2005.workers.dev/image?url="+encodeURIComponent(url);return null}
 // ---------- элементы кадра ----------
 function drawEl(c,z,e,q,t,u,redraw){
   if(e.type==="photo"){
