@@ -271,7 +271,8 @@ async function searchPhotos(b, env) {
       .map(x => clean(x,"Openverse"));
   }
   async function commons(q) {
-    const terms = String(q||"").replace(/[^a-zA-Z0-9 -]/g," ").replace(/\\s+/g," ").trim().slice(0,140);\n    if (!terms) return [];
+    const terms = String(q||"").replace(/[^a-zA-Z0-9 -]/g," ").replace(/\s+/g," ").trim().slice(0,140);
+    if (!terms) return [];
     const params = new URLSearchParams({
       action:"query", format:"json", origin:"*", generator:"search", gsrnamespace:"6",
       gsrsearch:terms, gsrlimit:"50",
