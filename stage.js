@@ -255,7 +255,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   let ctrl=null;view._clipviPaint=(t,p)=>{ctrl&&ctrl.setTime(t,p)};
   view.style.cssText="position:relative;overflow:hidden;background:#fff;margin:auto;aspect-ratio:"+W+"/"+H+";width:min(100%,calc(min(72vh,820px)*"+W+"/"+H+"))";
   const world=document.createElement("div");world.className="cv-world";world.style.cssText="pointer-events:none;position:absolute;left:0;top:0;transform-origin:0 0;width:"+WR+"px;height:"+HR+"px;overflow:hidden";view.appendChild(world);
-  const mediaCanvas=document.createElement("canvas");mediaCanvas.width=W;mediaCanvas.height=H;mediaCanvas.style.cssText="position:absolute;inset:0;width:"+WR+"px;height:"+HR+"px;pointer-events:none;z-index:4";world.appendChild(mediaCanvas);const mediaCtx=mediaCanvas.getContext("2d"),mediaRuntime=(project.userMedia||[]).map(m=>{const url=URL.createObjectURL(m.blob),el=m.type&&m.type.startsWith("video/")?document.createElement("video"):new Image();el.src=url;if(el.tagName==="VIDEO"){el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.play().catch(()=>{})}return{...m,url,el,ready:false}});mediaRuntime.forEach(m=>m.el.addEventListener(m.el.tagName==="VIDEO"?"loadeddata":"load",()=>{m.ready=true;ctrl&&ctrl.refresh()},{once:true}));function paintUserMedia(t,k){
+  const mediaCanvas=document.createElement("canvas");mediaCanvas.width=W;mediaCanvas.height=H;mediaCanvas.style.cssText="position:absolute;inset:0;width:"+WR+"px;height:"+HR+"px;pointer-events:none;z-index:2.5";world.appendChild(mediaCanvas);const mediaCtx=mediaCanvas.getContext("2d"),mediaRuntime=(project.userMedia||[]).map(m=>{const url=URL.createObjectURL(m.blob),el=m.type&&m.type.startsWith("video/")?document.createElement("video"):new Image();el.src=url;if(el.tagName==="VIDEO"){el.muted=true;el.loop=true;el.playsInline=true;el.preload="auto";el.play().catch(()=>{})}return{...m,url,el,ready:false}});mediaRuntime.forEach(m=>m.el.addEventListener(m.el.tagName==="VIDEO"?"loadeddata":"load",()=>{m.ready=true;ctrl&&ctrl.refresh()},{once:true}));function paintUserMedia(t,k){
     mediaCtx.clearRect(0,0,W,H);
     const group=mediaRuntime.filter(m=>m.segmentIndex===k&&m.ready);
     if(!group.length)return;
@@ -274,7 +274,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
       mediaCtx.globalAlpha=.82;mediaCtx.drawImage(el,(W-w)/2,(H-h)/2,w,h);mediaCtx.globalAlpha=1;
     }else{
       const sc=Math.min(W*.72/iw,H*.42/ih),w=iw*sc,h=ih*sc,x=(W-w)/2,y=(H-h)/2;
-      mediaCtx.fillStyle="#fff";mediaCtx.beginPath();mediaCtx.roundRect(x-12,y-12,w+24,h+24,24);mediaCtx.fill();mediaCtx.drawImage(el,x,y,w,h);
+      mediaCtx.save();mediaCtx.beginPath();mediaCtx.roundRect(x,y,w,h,Math.min(28,w*.06,h*.06));mediaCtx.clip();mediaCtx.drawImage(el,x,y,w,h);mediaCtx.restore();
     }
   }
 
