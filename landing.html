@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./landing.css?v=5">
-<link rel="stylesheet" href="./landing-second.css?v=3">
+<link rel="stylesheet" href="./landing-second.css?v=4">
 <script src="./landing.js?v=3" defer></script>
-<script src="./landing-second.js?v=3" defer></script>
+<script src="./landing-second.js?v=4" defer></script>
 </head>
 <body>
 <div class="grain"></div><div class="cursor-glow" aria-hidden="true"></div>
@@ -20,7 +20,7 @@
  <video class="hero-background-video" autoplay muted loop playsinline preload="auto" aria-hidden="true"><source src="./fonback1.mp4" type="video/mp4"></video>
  <div class="hero-copy">
   <h1>Студия для создания<br><span class="gradient-word">видео.</span></h1>
-  <div class="hero-glass"><p class="hero-lead">От первой мысли до готового ролика — сценарий, голос и визуальный стиль в одном пространстве.</p><div class="hero-proof"><span>Сценарий · Озвучка · Визуальный монтаж</span></div></div>
+  <div class="hero-glass"><p class="hero-lead">От первой мысли до готового ролика — сценарий, голос и визуальный стиль в одном пространстве.</p><div class="hero-proof"><span>Сценарий · Озвучка · Визуальный монтаж</span></div><button class="hero-next" type="button" aria-label="Перейти к примерам работ"><span>↓</span></button></div>
  </div>
  <div class="hero-visual">
   <div class="visual-atmosphere" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -44,36 +44,40 @@
   
  </div>
 </section>
-<section class="second-stage" id="possibilities" aria-label="Возможности ClipVi">
- <canvas aria-hidden="true"></canvas>
+<section class="second-stage" id="possibilities" aria-label="Как работает ClipVi">
+ <video class="second-background-video" autoplay muted loop playsinline preload="auto" aria-hidden="true"><source src="./fonback2.mp4" type="video/mp4"></video>
  <div class="second-inner">
   <div class="second-copy">
-   <div class="second-kicker">ТВОЯ ИДЕЯ — ГОТОВЫЙ РОЛИК</div>
-   <h2>Больше, чем<br><span>генератор видео.</span></h2>
-   <p>Выбери формат — ClipVi подстроит ролик под любую площадку.</p>
-   <div class="demo-options format-options" aria-label="Формат видео">
-    <button class="demo-option is-active" type="button" data-ratio="9 / 16" aria-pressed="true">9:16</button>
-    <button class="demo-option" type="button" data-ratio="16 / 9" aria-pressed="false">16:9</button>
-    <button class="demo-option" type="button" data-ratio="1 / 1" aria-pressed="false">1:1</button>
+   <div class="second-kicker">ОТ ИДЕИ ДО ГОТОВОГО ВИДЕО</div>
+   <h2>Как это<br><span>работает.</span></h2>
+   <div class="workflow-steps">
+    <article class="workflow-step"><span class="step-number">01</span><div><h3>Опиши идею</h3><p>Напиши, о чём ролик, выбери формат и длительность. Можно добавить свои материалы.</p></div></article>
+    <article class="workflow-step"><span class="step-number">02</span><div><h3>Собери видео</h3><p>ClipVi соединит готовые элементы из библиотеки: фоны, анимации, субтитры и переходы.</p></div></article>
+    <article class="workflow-step"><span class="step-number">03</span><div><h3>Забери MP4</h3><p>Посмотри результат и скачай готовый ролик. Никаких запросов к ИИ для этого примера.</p></div></article>
    </div>
   </div>
-  <div class="second-panel demo-panel">
-   <div class="second-panel-top"><span>CLIPVI / LIVE PREVIEW</span><span class="second-live">ПРЕВЬЮ</span></div>
-
-   <div class="demo-stage">
-    <div class="demo-video" data-style="cinema">
-     <div class="demo-video-image"><span class="demo-orb"></span><span class="demo-horizon"></span><span class="demo-grain"></span></div>
-     <div class="demo-caption"><small>ИСТОРИЯ НАЧИНАЕТСЯ С ИДЕИ</small><strong>Создавай<br>по-своему<span>.</span></strong></div>
-     <div class="demo-play"><i></i></div>
+  <div class="showcase-panel">
+   <div class="showcase-top"><span>CLIPVI / ПРИМЕР РАБОТЫ</span><span class="showcase-live"><i></i> ГОТОВЫЙ ПРИМЕР</span></div>
+   <div class="showcase-prompt">Вертикальный ролик о росте продаж кофейни. Тёмный стиль, график выручки и яркие акценты.</div>
+   <div class="showcase-workspace">
+    <div class="showcase-scenes" role="tablist" aria-label="Сцены примера">
+     <button class="showcase-scene is-active" type="button" data-scene="0" aria-pressed="true"><span class="scene-thumb thumb-title">01</span><span><b>Хук</b><small>3 сек.</small></span></button>
+     <button class="showcase-scene" type="button" data-scene="1" aria-pressed="false"><span class="scene-thumb thumb-chart"><i></i></span><span><b>Рост выручки</b><small>3,5 сек.</small></span></button>
+     <button class="showcase-scene" type="button" data-scene="2" aria-pressed="false"><span class="scene-thumb thumb-bars"><i></i><i></i><i></i></span><span><b>Больше заказов</b><small>3,5 сек.</small></span></button>
+     <button class="showcase-scene" type="button" data-scene="3" aria-pressed="false"><span class="scene-thumb thumb-end">✓</span><span><b>Результат</b><small>3 сек.</small></span></button>
+     <div class="showcase-duration">13 сек. <span>· вертикальный формат</span></div>
+    </div>
+    <div class="showcase-preview">
+     <div class="sample-video" data-scene="0">
+      <div class="sample-stars"></div><div class="sample-visual"><span class="sample-eyebrow">ИСТОРИЯ КОФЕЙНИ</span><strong>Продажи<br>выросли<br><em>в 3 раза</em></strong><span class="sample-bottom">CLIPVI · ПРИМЕР</span></div>
+      <div class="sample-chart"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="sample-bars"><i></i><i></i><i></i><i></i></div>
+      <div class="sample-result"><b>×3</b><small>РОСТ ПРОДАЖ</small></div>
+     </div>
     </div>
    </div>
-   <div class="demo-timeline">
-    <div class="demo-track-label">МОНТАЖ <span>00:18</span></div>
-    <div class="demo-track scenes"><i></i><i></i><i></i><i></i></div>
-    <div class="demo-track captions"><i></i><i></i><i></i></div>
-    <div class="demo-track sound"><i></i></div>
-   </div>
-   <div class="demo-foot"><span>АВТОПРЕВЬЮ CLIPVI</span><span class="demo-status">ГОТОВО К ЭКСПОРТУ</span></div>
+   <div class="showcase-bottom"><span>Собрано из готовых элементов библиотеки</span><button class="sample-play" type="button" aria-pressed="false"><span>Ⅱ</span> Пауза</button></div>
+   <div class="showcase-tags"><span>Готовые сцены</span><span>Анимации из библиотеки</span><span>Без генерации ИИ</span></div>
   </div>
  </div>
 </section>
