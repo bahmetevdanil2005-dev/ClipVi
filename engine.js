@@ -304,19 +304,24 @@ function create(cv,project,audio,repaint){
     lines.forEach((ln,li)=>{
       const ws=ln.split(" "),gap=sz*.28,wd=ws.map(x=>c.measureText(x).width),tot=wd.reduce((q,x)=>q+x,0)+gap*(ws.length-1);let x=Math.max(cv.width*.04,Math.min(cv.width*.96-tot,L.cx-tot/2));const y=y0+li*lh;
       ws.forEach((w,k)=>{const orig=words[li?Math.ceil(words.length/2)+k:k]||w;c.font="900 "+sz+"px "+F;
-        const wordIndex=li?Math.ceil(words.length/2)+k:k,wordStart=ch.a+wordIndex*.08,wp=cl((t-wordStart)/.5),we=eo(wp),preset=a+1;
-        if(wp>0){c.save();c.globalAlpha*=wp;const wx=x+wd[k]/2,wy=y;let vx=1,vy=1,dy=0,rz=0,blur=0;
-          if(preset===1)dy=(1-we)*sz*.35;
-          else if(preset===2)vx=vy=.5+.5*bk(wp);
-          else if(preset===3){vx=vy=1.1-.1*we;blur=10*(1-we)}
-          else if(preset===4)rz=(1-we)*-Math.PI/2;
-          else if(preset===5)dy=-(1-we)*sz*.5;
-          else if(preset===6)rz=(1-we)*Math.PI/2;
-          else if(preset===7){vx=vy=1.5-.5*we;blur=5*(1-we)}
-          else{dy=-(1-we)*sz*.8;vy=1.5-.5*we}
-          c.translate(wx,wy+dy);c.rotate(rz);c.scale(vx,vy);c.translate(-wx,-wy);
+        const wordIndex=li?Math.ceil(words.length/2)+k:k;
+        const preset=a+1,durations=[.5,.6,.6,.5,.5,.5,.5,.4],duration=durations[preset-1];
+        const elapsed=t-(ch.a+wordIndex*.08),raw=cl(elapsed/duration);
+        // Повторяем CSS keyframes библиотеки: те же длительности, easing и начальные состояния.
+        const cubic=(x1,y1,x2,y2,x)=>{let lo=0,hi=1,u=x;for(let n=0;n<12;n++){u=(lo+hi)/2;const v=3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u;if(v<x)lo=u;else hi=u}return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u};
+        const ease= preset===1||preset===5?cubic(.25,1,.5,1,raw):preset===2?cubic(.34,1.56,.64,1,raw):preset===3||preset===4||preset===6||preset===7||preset===8?raw*raw*(3-2*raw):raw;
+        if(elapsed>=0){c.save();c.globalAlpha*=ease;const wx=x+wd[k]/2,wy=y;let vx=1,vy=1,dy=0,blur=0;
+          if(preset===1)dy=(1-ease)*20*sz/64;
+          else if(preset===2)vx=vy=.5+.5*ease;
+          else if(preset===3){vx=vy=1.1-.1*ease;blur=10*(1-ease)}
+          else if(preset===4)vy=Math.max(.001,Math.sin(ease*Math.PI/2));
+          else if(preset===5)dy=-(1-ease)*30*sz/64;
+          else if(preset===6)vx=Math.max(.001,Math.sin(ease*Math.PI/2));
+          else if(preset===7){vx=vy=1.5-.5*ease;blur=5*(1-ease)}
+          else{dy=-(1-ease)*50*sz/64;vy=1.5-.5*ease}
+          c.translate(wx,wy+dy);c.scale(vx,vy);c.translate(-wx,-wy);
           if(blur>.4&&"filter" in c)c.filter="blur("+blur.toFixed(1)+"px)";
-          if(isAcc(orig))accentWord(c,(s.i*3+Math.floor(global))%9,w,x,y,wd[k],sz,t,we);
+          if(isAcc(orig))accentWord(c,(s.i*3+Math.floor(global))%9,w,x,y,wd[k],sz,t,ease);
           else{c.fillStyle="#ffffff";c.shadowColor="rgba(0,0,0,.42)";c.shadowBlur=sz*.08;c.fillText(w,x,y);c.shadowBlur=0;c.shadowColor="transparent"}
           c.restore();c.filter="none"}x+=wd[k]+gap});
     });
