@@ -172,3 +172,54 @@
 .script-demo-stage.is-cursor .cap-demo-cursor{opacity:1;transform:translate(0,0)}
 .script-demo-stage.is-generated .cap-demo-cursor{opacity:0;transform:translate(5px,8px)}
 @media(max-width:620px){.script-center-panel{width:88%;padding:12px}.script-demo-stage.is-generated .script-center-panel{width:52%;transform:translateX(-44%) scale(.88)}.video-side{width:43%}.script-center-panel .prompt-field{font-size:8px;min-height:85px}.cap-create-button{font-size:7px;padding:8px 7px;gap:3px}}
+
+
+/* Original subtitle animation presets and accent-card effects from the ClipVi library. */
+.subtitle-demo{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 18px}
+.subtitle-line{position:absolute;width:100%;padding:0 12px;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:.28em;color:#fff;font-size:clamp(13px,1.7vw,19px);font-weight:800;line-height:1.3}
+.subtitle-word{display:inline-block;opacity:0}
+.anim-1 .subtitle-word{transform:translateY(20px);animation:subtitle-fade-up .5s cubic-bezier(.25,1,.5,1) forwards}
+@keyframes subtitle-fade-up{to{opacity:1;transform:translateY(0)}}
+.anim-2 .subtitle-word{transform:scale(.5);animation:subtitle-spring .6s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes subtitle-spring{to{opacity:1;transform:scale(1)}}
+.anim-3 .subtitle-word{filter:blur(10px);transform:scale(1.1);animation:subtitle-blur-in .6s ease forwards}
+@keyframes subtitle-blur-in{to{opacity:1;filter:blur(0);transform:scale(1)}}
+.anim-4 .subtitle-word{transform:rotateX(90deg);transform-origin:top;animation:subtitle-flip-x .5s ease forwards}
+@keyframes subtitle-flip-x{to{opacity:1;transform:rotateX(0)}}
+.anim-5 .subtitle-word{transform:translateY(-30px);animation:subtitle-drop-in .5s cubic-bezier(.25,1,.5,1) forwards}
+@keyframes subtitle-drop-in{to{opacity:1;transform:translateY(0)}}
+.anim-6 .subtitle-word{transform:rotateY(90deg);animation:subtitle-flip-y .5s ease forwards}
+@keyframes subtitle-flip-y{to{opacity:1;transform:rotateY(0)}}
+.anim-7 .subtitle-word{transform:scale(1.5);filter:blur(5px);animation:subtitle-zoom-blur .5s ease forwards}
+@keyframes subtitle-zoom-blur{to{opacity:1;transform:scale(1);filter:blur(0)}}
+.anim-8 .subtitle-word{transform:translateY(-50px) scaleY(1.5);animation:subtitle-hard-drop .4s ease forwards}
+@keyframes subtitle-hard-drop{to{opacity:1;transform:translateY(0) scaleY(1)}}
+
+.accent-card{position:relative;isolation:isolate;min-width:0;height:130px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));box-shadow:0 4px 16px rgba(0,0,0,.12);transition:box-shadow .35s ease,border-color .35s ease,transform .35s var(--ease)}
+.accent-card.is-demo-active{box-shadow:0 9px 26px rgba(255,255,255,.09);border-color:rgba(255,255,255,.3);transform:translateY(-2px)}
+.accent-card .kw-text{position:relative;z-index:2;display:inline-block;padding:4px 12px;color:#fff;font-size:inherit;font-weight:900;line-height:inherit;text-align:center;transition:all .4s cubic-bezier(.25,1,.5,1)}
+.accent-card.kw-1 .kw-text:after{content:"";position:absolute;left:0;bottom:-6px;width:100%;height:4px;border-radius:99px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.8),0 0 24px rgba(255,255,255,.4);opacity:0;transform:translateY(15px);transition:transform .5s cubic-bezier(.25,1,.5,1),opacity .5s ease}
+.accent-card.kw-1.is-demo-active .kw-text:after{opacity:1;transform:translateY(0)}
+.accent-card.kw-2 .kw-text{background:linear-gradient(90deg,#fff,#b8c5d8,#fff);background-size:300% auto;color:transparent;-webkit-background-clip:text;background-clip:text;transition:background-position .8s ease}
+.accent-card.kw-2.is-demo-active .kw-text{background-position:100% center}
+.accent-card.kw-3 .kw-text{transition:text-shadow .4s ease,color .4s ease}
+.accent-card.kw-3.is-demo-active .kw-text{color:#fff;text-shadow:0 0 8px #fff,0 0 16px rgba(255,255,255,.85),0 0 32px rgba(255,255,255,.6)}
+.accent-card.kw-4 .kw-text:before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.2);z-index:-1;transform:scaleX(0);transform-origin:left;border-radius:2px;transition:transform .4s cubic-bezier(.25,1,.5,1)}
+.accent-card.kw-4.is-demo-active .kw-text:before{transform:scaleX(1)}
+.accent-card.kw-5 .kw-text{transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+.accent-card.kw-5.is-demo-active .kw-text{transform:translateY(-4px) scale(1.05);box-shadow:0 10px 20px rgba(0,0,0,.3),inset 0 -4px 0 rgba(255,255,255,.2);border-radius:8px}
+.accent-card.kw-6 .kw-text:before,.accent-card.kw-6 .kw-text:after{content:"";position:absolute;top:0;bottom:0;width:16px;border:3px solid #fff;opacity:0;transition:all .4s cubic-bezier(.25,1,.5,1)}
+.accent-card.kw-6 .kw-text:before{left:-8px;border-right:none;border-radius:12px 0 0 12px;transform:translateX(10px)}
+.accent-card.kw-6 .kw-text:after{right:-8px;border-left:none;border-radius:0 12px 12px 0;transform:translateX(-10px)}
+.accent-card.kw-6.is-demo-active .kw-text:before,.accent-card.kw-6.is-demo-active .kw-text:after{opacity:1;transform:translateX(0)}
+.accent-card.kw-7 .kw-text:before{content:"";position:absolute;inset:-8px -12px;border:3px solid #fff;border-radius:99px;opacity:0;transform:scale(.8);transition:all .4s cubic-bezier(.34,1.56,.64,1)}
+.accent-card.kw-7.is-demo-active .kw-text:before{opacity:1;transform:scale(1)}
+.accent-card.kw-8 .kw-text:before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;border-radius:99px;transform:scaleX(0);opacity:0;transition:all .4s cubic-bezier(.25,1,.5,1)}
+.accent-card.kw-8.is-demo-active .kw-text{color:#080808}
+.accent-card.kw-8.is-demo-active .kw-text:before{transform:scaleX(1);opacity:1}
+.accent-rays{position:absolute;top:50%;left:50%;width:340px;height:200px;transform:translate(-50%,-50%) scale(.75);pointer-events:none;z-index:0;opacity:0;overflow:visible;transition:opacity .5s ease,transform .6s cubic-bezier(.25,1,.5,1)}
+.accent-card.is-demo-active .accent-rays{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media(max-width:600px){.accent-grid{grid-template-columns:1fr}.accent-card{height:118px}}
+@media(prefers-reduced-motion:reduce){.accent-card,.accent-card *,.accent-rays{animation:none!important;transition:none!important}}
+
+.cap-subtitle-visual .subtitle-live-demo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 18px;font-size:clamp(22px,3vw,38px);font-weight:900;line-height:1.2}.cap-subtitle-visual .subtitle-word{opacity:0}.cap-subtitle-visual .subtitle-word.is-visible{opacity:1}.cap-subtitle-visual .accent-card{height:auto;min-height:0;width:auto;overflow:visible;border:0;background:transparent;box-shadow:none;border-radius:0;padding:0;transform:none}.cap-subtitle-visual .accent-card .kw-text{font-size:inherit;padding:4px 8px}.cap-subtitle-visual .subtitle-demo.anim-2 .subtitle-word{animation:subtitle-spring .6s cubic-bezier(.34,1.56,.64,1) forwards}.cap-subtitle-visual .subtitle-demo.anim-3 .subtitle-word{animation:subtitle-blur-in .6s ease forwards}.cap-subtitle-visual .subtitle-demo.anim-1 .subtitle-word{animation:subtitle-fade-up .5s cubic-bezier(.25,1,.5,1) forwards}
