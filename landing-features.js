@@ -37,76 +37,19 @@
   }
   if(createButton)createButton.addEventListener("click",event=>event.preventDefault());
 
-  // Show one large word at a time; every fifth word uses the real Library accent preset.
+  // Show exactly one word at a time, matching the first block's word rotation.
   const subtitle=root.querySelector("#cap-subtitle-demo");
   if(subtitle){
-    const words=["СОЗДАВАЙ","ВИДЕО","БЫСТРО","КРАСИВО","ДОБАВЛЯЙ","СУБТИТРЫ","ВЫБИРАЙ","СТИЛЬ","ПУБЛИКУЙ","МОНТИРУЙ","ОЗВУЧИВАЙ","ОФОРМЛЯЙ","ПРИВЛЕКАЙ","ЗРИТЕЛЕЙ","РАЗВИВАЙСЯ"];
+    const words=["СОЗДАВАЙ","ВИДЕО","БЫСТРО","КРАСИВО","ДОБАВЛЯЙ","СУБТИТРЫ","ВЫБИРАЙ","СТИЛЬ","ПУБЛИКУЙ"];
     let wordIndex=0;
-    const addAccentRays=(card,mode)=>{
-      const ns="http://www.w3.org/2000/svg";
-      const svg=document.createElementNS(ns,"svg");
-      svg.setAttribute("viewBox","0 0 400 235");
-      svg.setAttribute("class","accent-rays");
-      svg.setAttribute("aria-hidden","true");
-      const group=document.createElementNS(ns,"g");
-      group.setAttribute("transform","translate(200 117)");
-      svg.appendChild(group);
-      const target=group;
-      if(mode===11){
-        const rotating=document.createElementNS(ns,"g");
-        const anim=document.createElementNS(ns,"animateTransform");
-        anim.setAttribute("attributeName","transform");anim.setAttribute("type","rotate");
-        anim.setAttribute("from","0 0 0");anim.setAttribute("to","360 0 0");anim.setAttribute("dur","16s");anim.setAttribute("repeatCount","indefinite");
-        rotating.appendChild(anim);group.appendChild(rotating);
-        for(let i=0;i<12;i++){
-          const line=document.createElementNS(ns,"line");
-          line.setAttribute("x1","70");line.setAttribute("y1","0");line.setAttribute("x2","108");line.setAttribute("y2","0");
-          line.setAttribute("transform","rotate("+(i*30)+")");line.setAttribute("stroke","#fff");line.setAttribute("stroke-width","1.5");line.setAttribute("stroke-linecap","round");
-          rotating.appendChild(line);
-        }
-      }else{
-        for(let i=0;i<12;i++){
-          const line=document.createElementNS(ns,"line");
-          line.setAttribute("x1","70");line.setAttribute("y1","0");line.setAttribute("x2","105");line.setAttribute("y2","0");
-          line.setAttribute("transform","rotate("+(i*30)+")");line.setAttribute("stroke","#fff");line.setAttribute("stroke-width",mode===10?"2.2":"1.5");line.setAttribute("stroke-linecap","round");
-          if(mode===10){line.setAttribute("filter","drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(255,255,255,.9))");line.setAttribute("opacity","1");}
-          target.appendChild(line);
-        }
-      }
-      card.appendChild(svg);
-    };
-    const fitWord=(element,word)=>{
-      const available=Math.max(40,subtitle.clientWidth-48);
-      const context=document.createElement("canvas").getContext("2d");
-      let size=Math.min(76,subtitle.clientHeight*.58);
-      if(context){
-        context.font=`900 ${size}px Montserrat, sans-serif`;
-        while(size>18&&context.measureText(word).width>available){size-=1;context.font=`900 ${size}px Montserrat, sans-serif`;}
-      }
-      element.style.fontSize=`${size}px`;
-    };
     const showNextWord=()=>{
       const line=document.createElement("div");
       line.className="subtitle-line";
-      const current=words[wordIndex];
-      let element;
-      if((wordIndex+1)%5===0){
-        const preset=((wordIndex+1)/5-1)%11+1;
-        element=document.createElement("span");
-        element.className="accent-card kw-"+preset+" is-demo-active";
-        const text=document.createElement("span");
-        text.className="kw-text";
-        text.textContent=current;
-        element.appendChild(text);
-        if(preset>=9)addAccentRays(element,preset);
-      }else{
-        element=document.createElement("span");
-        element.className="subtitle-word";
-        element.textContent=current;
-      }
-      line.appendChild(element);
+      const word=document.createElement("span");
+      word.className="subtitle-word";
+      word.textContent=words[wordIndex];
+      line.appendChild(word);
       subtitle.replaceChildren(line);
-      fitWord(element,current);
       wordIndex=(wordIndex+1)%words.length;
       window.setTimeout(showNextWord,520);
     };
