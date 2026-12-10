@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./landing.css?v=5">
-<link rel="stylesheet" href="./landing-second.css?v=2">
+<link rel="stylesheet" href="./landing-second.css?v=3">
 <script src="./landing.js?v=3" defer></script>
-<script src="./landing-second.js?v=2" defer></script>
+<script src="./landing-second.js?v=3" defer></script>
 </head>
 <body>
 <div class="grain"></div><div class="cursor-glow" aria-hidden="true"></div>
@@ -50,30 +50,16 @@
   <div class="second-copy">
    <div class="second-kicker">ТВОЯ ИДЕЯ — ГОТОВЫЙ РОЛИК</div>
    <h2>Больше, чем<br><span>генератор видео.</span></h2>
-   <p>Настрой формат, оформление и монтаж — посмотри, как ClipVi превращает идею в готовый ролик.</p>
+   <p>Выбери формат — ClipVi подстроит ролик под любую площадку.</p>
+   <div class="demo-options format-options" aria-label="Формат видео">
+    <button class="demo-option is-active" type="button" data-ratio="9 / 16" aria-pressed="true">9:16</button>
+    <button class="demo-option" type="button" data-ratio="16 / 9" aria-pressed="false">16:9</button>
+    <button class="demo-option" type="button" data-ratio="1 / 1" aria-pressed="false">1:1</button>
+   </div>
   </div>
   <div class="second-panel demo-panel">
    <div class="second-panel-top"><span>CLIPVI / LIVE PREVIEW</span><span class="second-live">ПРЕВЬЮ</span></div>
-   <div class="demo-toolbar" role="tablist" aria-label="Настройки демонстрации">
-    <button class="demo-tab is-active" type="button" data-demo="format" aria-selected="true">Формат видео</button>
-    <button class="demo-tab" type="button" data-demo="style" aria-selected="false">Стилизация</button>
-    <button class="demo-tab" type="button" data-demo="edit" aria-selected="false">Монтаж</button>
-   </div>
-   <div class="demo-options" data-options="format">
-    <button class="demo-option is-active" type="button" data-ratio="9 / 16">9:16</button>
-    <button class="demo-option" type="button" data-ratio="16 / 9">16:9</button>
-    <button class="demo-option" type="button" data-ratio="1 / 1">1:1</button>
-   </div>
-   <div class="demo-options" data-options="style" hidden>
-    <button class="demo-option is-active" type="button" data-style="cinema">Кино</button>
-    <button class="demo-option" type="button" data-style="clean">Минимализм</button>
-    <button class="demo-option" type="button" data-style="bold">Динамика</button>
-   </div>
-   <div class="demo-options" data-options="edit" hidden>
-    <button class="demo-option is-active" type="button" data-edit="scenes">Сцены</button>
-    <button class="demo-option" type="button" data-edit="captions">Субтитры</button>
-    <button class="demo-option" type="button" data-edit="sound">Звук</button>
-   </div>
+
    <div class="demo-stage">
     <div class="demo-video" data-style="cinema">
      <div class="demo-video-image"><span class="demo-orb"></span><span class="demo-horizon"></span><span class="demo-grain"></span></div>
@@ -81,7 +67,7 @@
      <div class="demo-play"><i></i></div>
     </div>
    </div>
-   <div class="demo-timeline" data-edit="scenes">
+   <div class="demo-timeline">
     <div class="demo-track-label">МОНТАЖ <span>00:18</span></div>
     <div class="demo-track scenes"><i></i><i></i><i></i><i></i></div>
     <div class="demo-track captions"><i></i><i></i><i></i></div>
