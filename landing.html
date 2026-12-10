@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./landing.css?v=5">
-<link rel="stylesheet" href="./landing-second.css?v=2">
+<link rel="stylesheet" href="./landing-second.css?v=1">
 <script src="./landing.js?v=3" defer></script>
-<script src="./landing-second.js?v=2" defer></script>
+<script src="./landing-second.js?v=1" defer></script>
 </head>
 <body>
 <div class="grain"></div><div class="cursor-glow" aria-hidden="true"></div>
@@ -44,21 +44,25 @@
   
  </div>
 </section>
-<section class="second-stage" id="possibilities" aria-label="Интерактивный конструктор видео">
+<section class="second-stage" id="possibilities" aria-label="Возможности ClipVi">
  <canvas aria-hidden="true"></canvas>
- <div class="builder-wrap">
-  <div class="builder-heading"><span class="second-kicker">ОДНА ИДЕЯ — РАЗНЫЕ ФОРМАТЫ</span><h2>Представь.<br><span>Настрой. Создай.</span></h2><p>Попробуй собрать подачу будущего ролика. Меняй формат и настроение — предпросмотр подстроится прямо здесь.</p></div>
-  <div class="builder">
-   <div class="builder-controls">
-    <div class="builder-step"><span>01</span><div><small>ВЫБЕРИ ФОРМАТ</small><div class="builder-options" role="group" aria-label="Формат видео"><button type="button" class="builder-option is-active" data-format="vertical" aria-pressed="true">Вертикальный</button><button type="button" class="builder-option" data-format="horizontal" aria-pressed="false">Горизонтальный</button><button type="button" class="builder-option" data-format="square" aria-pressed="false">Квадрат</button></div></div></div>
-    <div class="builder-step"><span>02</span><div><small>ВЫБЕРИ НАСТРОЕНИЕ</small><div class="builder-options moods" role="group" aria-label="Стиль видео"><button type="button" class="builder-mood is-active" data-mood="cinema" aria-pressed="true"><i class="mood-dot cinema-dot"></i>Кино</button><button type="button" class="builder-mood" data-mood="minimal" aria-pressed="false"><i class="mood-dot minimal-dot"></i>Минимализм</button><button type="button" class="builder-mood" data-mood="neon" aria-pressed="false"><i class="mood-dot neon-dot"></i>Неон</button></div></div></div>
-    <div class="builder-caption"><span class="caption-mark">✳</span><p id="builder-note">Глубокие оттенки, мягкий свет и выразительные акценты — для атмосферной истории.</p></div>
+ <div class="second-inner">
+  <div class="second-copy">
+   <div class="second-kicker">ТВОЯ ИДЕЯ — ГОТОВЫЙ РОЛИК</div>
+   <h2>Больше, чем<br><span>генератор видео.</span></h2>
+   <p>ClipVi объединяет инструменты, которые обычно разбросаны по разным сервисам. Выбери направление и посмотри, как меняется рабочий процесс.</p>
+   <div class="second-tabs" role="group" aria-label="Возможности студии">
+    <button class="second-tab" type="button" aria-pressed="true">Сценарии</button>
+    <button class="second-tab" type="button" aria-pressed="false">Озвучка</button>
+    <button class="second-tab" type="button" aria-pressed="false">Визуал</button>
    </div>
-   <div class="builder-preview">
-    <div class="preview-top"><span>ПРЕДПРОСМОТР</span><span class="preview-status"><i></i> LIVE</span></div>
-    <div class="preview-stage mood-cinema format-vertical" id="builder-stage"><div class="preview-orb"></div><div class="preview-grid"></div><div class="preview-copy"><small id="preview-label">ИСТОРИЯ НАЧИНАЕТСЯ</small><strong id="preview-title">Выйди<br>за рамки.</strong><span id="preview-sub">ТВОЯ ИДЕЯ · ТВОЙ РИТМ</span></div><div class="preview-progress"><i></i></div></div>
-    <div class="preview-footer"><span id="preview-format">9:16 · 1080 × 1920</span><span>CLIPVI STUDIO</span></div>
-   </div>
+  </div>
+  <div class="second-panel">
+   <div class="second-panel-top"><span>CLIPVI / WORKFLOW</span><span class="second-live">В РАБОТЕ</span></div>
+   <h3 id="second-title">Сценарий, который держит внимание</h3>
+   <p id="second-description">Начните с идеи — ClipVi поможет превратить её в цельную историю с сильным началом и понятной структурой.</p>
+   <div class="second-example"><small id="second-label">ПРИМЕР СЦЕНАРИЯ</small><strong id="second-example">«Почему мы откладываем важное — и как мозг нас обманывает»</strong></div>
+   <label class="second-control" for="second-intensity"><span>ИНТЕНСИВНОСТЬ СВЕЧЕНИЯ</span><input id="second-intensity" type="range" min="0" max="100" value="45"><output id="second-output">45%</output></label>
   </div>
  </div>
 </section>
