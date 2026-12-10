@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./landing.css?v=5">
-<link rel="stylesheet" href="./landing-second.css?v=1">
+<link rel="stylesheet" href="./landing-second.css?v=2">
 <script src="./landing.js?v=3" defer></script>
-<script src="./landing-second.js?v=1" defer></script>
+<script src="./landing-second.js?v=2" defer></script>
 </head>
 <body>
 <div class="grain"></div><div class="cursor-glow" aria-hidden="true"></div>
@@ -50,19 +50,44 @@
   <div class="second-copy">
    <div class="second-kicker">ТВОЯ ИДЕЯ — ГОТОВЫЙ РОЛИК</div>
    <h2>Больше, чем<br><span>генератор видео.</span></h2>
-   <p>ClipVi объединяет инструменты, которые обычно разбросаны по разным сервисам. Выбери направление и посмотри, как меняется рабочий процесс.</p>
-   <div class="second-tabs" role="group" aria-label="Возможности студии">
-    <button class="second-tab" type="button" aria-pressed="true">Сценарии</button>
-    <button class="second-tab" type="button" aria-pressed="false">Озвучка</button>
-    <button class="second-tab" type="button" aria-pressed="false">Визуал</button>
-   </div>
+   <p>Настрой формат, оформление и монтаж — посмотри, как ClipVi превращает идею в готовый ролик.</p>
   </div>
-  <div class="second-panel">
-   <div class="second-panel-top"><span>CLIPVI / WORKFLOW</span><span class="second-live">В РАБОТЕ</span></div>
-   <h3 id="second-title">Сценарий, который держит внимание</h3>
-   <p id="second-description">Начните с идеи — ClipVi поможет превратить её в цельную историю с сильным началом и понятной структурой.</p>
-   <div class="second-example"><small id="second-label">ПРИМЕР СЦЕНАРИЯ</small><strong id="second-example">«Почему мы откладываем важное — и как мозг нас обманывает»</strong></div>
-   <label class="second-control" for="second-intensity"><span>ИНТЕНСИВНОСТЬ СВЕЧЕНИЯ</span><input id="second-intensity" type="range" min="0" max="100" value="45"><output id="second-output">45%</output></label>
+  <div class="second-panel demo-panel">
+   <div class="second-panel-top"><span>CLIPVI / LIVE PREVIEW</span><span class="second-live">ПРЕВЬЮ</span></div>
+   <div class="demo-toolbar" role="tablist" aria-label="Настройки демонстрации">
+    <button class="demo-tab is-active" type="button" data-demo="format" aria-selected="true">Формат видео</button>
+    <button class="demo-tab" type="button" data-demo="style" aria-selected="false">Стилизация</button>
+    <button class="demo-tab" type="button" data-demo="edit" aria-selected="false">Монтаж</button>
+   </div>
+   <div class="demo-options" data-options="format">
+    <button class="demo-option is-active" type="button" data-ratio="9 / 16">9:16</button>
+    <button class="demo-option" type="button" data-ratio="16 / 9">16:9</button>
+    <button class="demo-option" type="button" data-ratio="1 / 1">1:1</button>
+   </div>
+   <div class="demo-options" data-options="style" hidden>
+    <button class="demo-option is-active" type="button" data-style="cinema">Кино</button>
+    <button class="demo-option" type="button" data-style="clean">Минимализм</button>
+    <button class="demo-option" type="button" data-style="bold">Динамика</button>
+   </div>
+   <div class="demo-options" data-options="edit" hidden>
+    <button class="demo-option is-active" type="button" data-edit="scenes">Сцены</button>
+    <button class="demo-option" type="button" data-edit="captions">Субтитры</button>
+    <button class="demo-option" type="button" data-edit="sound">Звук</button>
+   </div>
+   <div class="demo-stage">
+    <div class="demo-video" data-style="cinema">
+     <div class="demo-video-image"><span class="demo-orb"></span><span class="demo-horizon"></span><span class="demo-grain"></span></div>
+     <div class="demo-caption"><small>ИСТОРИЯ НАЧИНАЕТСЯ С ИДЕИ</small><strong>Создавай<br>по-своему<span>.</span></strong></div>
+     <div class="demo-play"><i></i></div>
+    </div>
+   </div>
+   <div class="demo-timeline" data-edit="scenes">
+    <div class="demo-track-label">МОНТАЖ <span>00:18</span></div>
+    <div class="demo-track scenes"><i></i><i></i><i></i><i></i></div>
+    <div class="demo-track captions"><i></i><i></i><i></i></div>
+    <div class="demo-track sound"><i></i></div>
+   </div>
+   <div class="demo-foot"><span>АВТОПРЕВЬЮ CLIPVI</span><span class="demo-status">ГОТОВО К ЭКСПОРТУ</span></div>
   </div>
  </div>
 </section>
