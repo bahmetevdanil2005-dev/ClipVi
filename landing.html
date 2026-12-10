@@ -44,31 +44,41 @@
   
  </div>
 </section>
-<section class="second-stage how-section" id="possibilities" aria-label="Как работает ClipVi">
+<section class="second-stage how-section" id="possibilities" aria-label="Как это работает">
  <video class="second-background-video how-bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true"><source src="./fonback2.mp4" type="video/mp4"></video>
  <div class="how-inner">
-  <header class="how-head"><div><div class="how-kicker">CLIPVI / ПРОСТОЙ ПРОЦЕСС</div><h2>От идеи до видео.<br><span>Без лишнего.</span></h2></div><p>Всё необходимое для готового ролика — в одном месте. Тебе не нужно разбираться в сложном монтаже.</p></header>
-  <div class="how-steps">
-   <article class="how-step"><span class="how-number">01</span><div><h3>Задай направление</h3><p>Опиши тему, выбери формат и длительность будущего ролика.</p></div><span class="how-arrow">↗</span></article>
-   <article class="how-step"><span class="how-number">02</span><div><h3>Настрой детали</h3><p>Добавь фоны, субтитры, анимации и другие элементы из библиотеки.</p></div><span class="how-arrow">↗</span></article>
-   <article class="how-step"><span class="how-number">03</span><div><h3>Скачай результат</h3><p>Проверь готовое видео и сохрани его в формате MP4.</p></div><span class="how-arrow">↗</span></article>
-  </div>
-  <div class="how-demo">
-   <div class="how-demo-head"><div><span class="how-demo-kicker">ЖИВОЙ ПРИМЕР</span><h3>Так выглядит готовый ролик</h3></div><span class="how-demo-duration">13 СЕКУНД · 9:16</span></div>
-   <div class="how-demo-body">
-    <div class="how-screen-wrap"><div class="how-screen" data-scene="0"><div class="how-screen-grid"></div><div class="how-screen-orb"></div>
-     <div class="how-screen-title"><small>ИСТОРИЯ КОФЕЙНИ</small><strong>Продажи<br>выросли <em>в 3 раза</em></strong><span>CLIPVI · ПРИМЕР</span></div>
-     <div class="how-screen-chart"><b>+214%</b><div><i></i><i></i><i></i><i></i><i></i></div><small>РОСТ ВЫРУЧКИ</small></div>
-     <div class="how-screen-orders"><small>КАЖДЫЙ ДЕНЬ</small><strong>Больше<br>заказов</strong><div><i></i><i></i><i></i><i></i></div></div>
-     <div class="how-screen-result"><strong>×3</strong><small>РОСТ ПРОДАЖ</small><span>И ЭТО ТОЛЬКО НАЧАЛО</span></div>
-    </div></div>
-    <div class="how-scene-list" role="tablist" aria-label="Сцены примера">
-     <button class="how-scene is-active" type="button" data-scene="0" aria-pressed="true"><span>01</span><b>Зацепить внимание</b><small>Первый кадр ролика</small></button>
-     <button class="how-scene" type="button" data-scene="1" aria-pressed="false"><span>02</span><b>Показать рост</b><small>Анимированная статистика</small></button>
-     <button class="how-scene" type="button" data-scene="2" aria-pressed="false"><span>03</span><b>Раскрыть результат</b><small>Динамика заказов</small></button>
-     <button class="how-scene" type="button" data-scene="3" aria-pressed="false"><span>04</span><b>Закрепить мысль</b><small>Финальный экран</small></button>
-     <div class="how-demo-note"><span class="how-note-dot"></span> Собрано из готовых элементов библиотеки — без генерации ИИ.</div>
+  <header class="how-head"><div class="how-kicker">CLIPVI / ВОЗМОЖНОСТИ</div><h2>Как это работает</h2><p>Выбери тип ролика — и посмотри, как идея превращается в готовое видео.</p></header>
+  <div class="how-workspace">
+   <div class="how-process">
+    <div class="how-process-top"><span class="how-live-dot"></span><span id="how-status">ЖДЁМ ТВОЮ ИДЕЮ</span><span class="how-step-count" id="how-count">01 / 04</span></div>
+    <div class="how-prompt-card"><div class="how-prompt-label"><span>ТВОЯ ИДЕЯ</span><span class="how-ai-mark">CLIPVI AI</span></div><div class="how-prompt" id="how-prompt"><span class="how-placeholder">Здесь появится идея для видео...</span></div><div class="how-prompt-footer"><span id="how-prompt-hint">Промпт заполняется автоматически</span><span class="how-cursor"></span></div></div>
+    <div class="how-build-title"><span>СОБИРАЕМ РОЛИК</span><span id="how-build-state">ОЖИДАНИЕ</span></div>
+    <div class="how-build-list">
+     <div class="how-build-item" data-build="0"><span class="how-build-icon">✳</span><span><b>Сценарий</b><small>Структура и текст</small></span><i></i></div>
+     <div class="how-build-item" data-build="1"><span class="how-build-icon">▧</span><span><b>Визуал</b><small>Фоны и сцены</small></span><i></i></div>
+     <div class="how-build-item" data-build="2"><span class="how-build-icon">Aa</span><span><b>Оформление</b><small>Субтитры и акценты</small></span><i></i></div>
+     <div class="how-build-item" data-build="3"><span class="how-build-icon">♫</span><span><b>Звук и финал</b><small>Ритм и экспорт</small></span><i></i></div>
     </div>
+    <div class="how-progress"><i id="how-progress-bar"></i></div>
+    <div class="how-progress-caption"><span id="how-progress-label">Готовим рабочее пространство</span><b id="how-progress-value">0%</b></div>
+   </div>
+   <div class="how-preview-panel">
+    <div class="how-preview-top"><div><span class="how-preview-label">ПРЕДПРОСМОТР</span><b id="how-preview-name">ТВОЁ БУДУЩЕЕ ВИДЕО</b></div><span class="how-format">9:16</span></div>
+    <div class="how-preview-stage" id="how-preview-stage" data-kind="ad" data-frame="0">
+     <div class="how-preview-noise"></div><div class="how-preview-light"></div>
+     <div class="how-preview-content"><span id="how-preview-eyebrow">CLIPVI STUDIO</span><strong id="how-preview-title">Твоя идея<br>станет <em>видео</em></strong><p id="how-preview-subtitle">Выбери сценарий ниже</p></div>
+     <div class="how-preview-bottom"><span id="how-scene-label">ОЖИДАНИЕ СЦЕНАРИЯ</span><span id="how-scene-number">00:00</span></div>
+    </div>
+    <div class="how-timeline-head"><span>ТАЙМЛАЙН</span><span id="how-timeline-time">00:00 / 00:00</span></div>
+    <div class="how-timeline" id="how-timeline"><i></i><i></i><i></i><i></i></div>
+    <div class="how-preview-caption" id="how-preview-caption">После запуска здесь появятся сцены твоего ролика.</div>
+   </div>
+  </div>
+  <div class="how-scenario-area"><div class="how-scenario-label">ПОПРОБУЙ ТРИ СЦЕНАРИЯ</div>
+   <div class="how-scenarios">
+    <button class="how-scenario is-active" type="button" data-kind="ad"><span class="how-scenario-icon">↗</span><span><b>Рекламное видео</b><small>Продаём и привлекаем</small></span><span class="how-scenario-arrow">→</span></button>
+    <button class="how-scenario" type="button" data-kind="news"><span class="how-scenario-icon">◉</span><span><b>Новостное</b><small>Рассказываем главное</small></span><span class="how-scenario-arrow">→</span></button>
+    <button class="how-scenario" type="button" data-kind="edu"><span class="how-scenario-icon">▤</span><span><b>Образовательное</b><small>Объясняем понятно</small></span><span class="how-scenario-arrow">→</span></button>
    </div>
   </div>
  </div>
