@@ -1,8 +1,8 @@
 const navItems=[...document.querySelectorAll(".nav-item")];
 const views=[...document.querySelectorAll(".view")];
 function ensureNavigationIcons(){
-  const fallback={globe:"◎",folder:"▰",plus:"+",lightbulb:"✦","settings-2":"⚙",smartphone:"▯",monitor:"▭",square:"□","badge-hd":"HD",film:"▤",clapperboard:"▣",library:"▥","folder-check":"✓",image:"▧",captions:"≡","layout-template":"▦",images:"▧",video:"▶",badge:"◇",shapes:"⬡","chart-no-axes-column":"▥",search:"⌕","cloud-upload":"⇧","layers-3":"▦","trash-2":"×"};
-  document.querySelectorAll("i[data-lucide]").forEach(node=>{
+  const fallback={globe:"◎",folder:"▰",plus:"+",lightbulb:"✦","settings-2":"⚙"};
+  document.querySelectorAll("nav.island .nav-item i[data-lucide]").forEach(node=>{
     if(node.querySelector("svg"))return;
     const name=node.getAttribute("data-lucide")||"";
     node.classList.add("clipvi-icon-fallback");
@@ -17,8 +17,11 @@ function refreshClipViIcons(){
   ensureNavigationIcons();
 }
 refreshClipViIcons();
+document.addEventListener("DOMContentLoaded",refreshClipViIcons,{once:true});
 window.addEventListener("load",refreshClipViIcons);
 window.addEventListener("pageshow",refreshClipViIcons);
+window.setTimeout(refreshClipViIcons,250);
+window.setTimeout(refreshClipViIcons,900);
 
 function showView(name){
   views.forEach(view=>view.classList.toggle("active",view.id==="view-"+name));
