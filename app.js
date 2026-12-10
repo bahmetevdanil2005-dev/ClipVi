@@ -1234,7 +1234,9 @@ function renderIconCatalog(){
    const palette=(()=>{try{return JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")}catch(_){return []}})();
    const iconColor=palette.length?palette[index%palette.length]:(localStorage.getItem("clipvi-video-accent")||"#5577ee");
    fetch("https://api.iconify.design/"+ICON_SET+"/"+encodeURIComponent(item.name)+".svg?color="+encodeURIComponent(iconColor))
-    .then(r=>r.ok?r.text():"").then(svgText=>{if(!svgText||!svgText.includes("<svg"))return;iconWrap.innerHTML=svgText;const svg=iconWrap.querySelector("svg");if(!svg)return;svg.classList.add("icon-library-svg");svg.setAttribute("width","27");svg.setAttribute("height","27");svg.querySelectorAll("[fill]").forEach(el=>{if(el.getAttribute("fill")!=="none")el.setAttribute("fill",iconColor)});svg.querySelectorAll("[stroke]").forEach(el=>{if(el.getAttribute("stroke")!=="none")el.setAttribute("stroke",iconColor)});});
+    .then(r=>{if(!r.ok)throw new Error("Icon service HTTP "+r.status);return r.text();})
+    .then(svgText=>{if(!svgText||!svgText.includes("<svg"))throw new Error("Invalid icon SVG");iconWrap.innerHTML=svgText;const svg=iconWrap.querySelector("svg");if(!svg)throw new Error("Missing SVG");svg.classList.add("icon-library-svg");svg.setAttribute("width","27");svg.setAttribute("height","27");svg.querySelectorAll("[fill]").forEach(el=>{if(el.getAttribute("fill")!=="none")el.setAttribute("fill",iconColor)});svg.querySelectorAll("[stroke]").forEach(el=>{if(el.getAttribute("stroke")!=="none")el.setAttribute("stroke",iconColor)});})
+    .catch(()=>{iconWrap.textContent="✦";iconWrap.style.color=iconColor;iconWrap.style.fontSize="27px";iconWrap.style.lineHeight="1";});
    card.appendChild(art);
    const name=document.createElement("span");name.className="icon-library-name";name.textContent=item.name.replace(/-/g," ");card.appendChild(name);
    const topic=document.createElement("span");topic.className="icon-library-topic";topic.textContent=item.category;card.appendChild(topic);
