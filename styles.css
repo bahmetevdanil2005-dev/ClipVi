@@ -638,8 +638,8 @@ p,small,b,label,button,span{
 @keyframes iconCardIn{from{opacity:0;transform:translateY(12px) scale(.88);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 .icon-library-card:hover{transform:translateY(-5px) scale(1.035);background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.055));border-color:rgba(255,255,255,.3);box-shadow:0 12px 28px rgba(0,0,0,.24),0 0 22px rgba(255,255,255,.055)}
 .icon-library-card.selected{border-color:rgba(255,255,255,.65);background:rgba(255,255,255,.16);box-shadow:0 0 0 2px rgba(255,255,255,.08),0 10px 28px rgba(0,0,0,.2)}
-.icon-library-art{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:rgba(255,255,255,.065);color:#f7f8ff;transition:transform .35s cubic-bezier(.2,1,.3,1),background .35s,color .35s}
-.icon-library-art iconify-icon{font-size:27px;display:block;transition:transform .4s cubic-bezier(.2,1,.3,1),filter .4s}
+.icon-library-art{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:color-mix(in srgb,var(--cv-palette-1,#5577ee),transparent 86%);color:var(--cv-palette-1,#5577ee);transition:transform .35s cubic-bezier(.2,1,.3,1),background .35s,color .35s}
+.icon-library-art iconify-icon{font-size:27px;display:block;color:inherit;transition:transform .4s cubic-bezier(.2,1,.3,1),filter .4s}
 .icon-library-card:hover .icon-library-art{transform:rotate(-5deg) scale(1.08);background:rgba(255,255,255,.13)}
 .icon-library-card:hover iconify-icon{transform:scale(1.16) rotate(5deg);filter:drop-shadow(0 0 9px rgba(255,255,255,.5))}
 .icon-library-name{font-size:10px;font-weight:650;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
