@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);let run=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function activate(kind){const data=scenarios[kind];if(!data)return;const token=++run;
 root.querySelectorAll(".how-scenario").forEach(b=>b.classList.toggle("is-active",b.dataset.kind===kind));
-$("how-preview-name").textContent=data.name.toUpperCase();$("how-preview-stage").dataset.kind=kind;$("how-preview-stage").dataset.frame="0";
+$("how-preview-name").textContent=data.name.toUpperCase();$("how-preview-stage").dataset.kind=kind;$("how-preview-stage").dataset.frame="0";const infographic={ad:'<div class="how-info-ad"><span>ПЕРВЫЙ ЗАКАЗ</span><strong>−20%</strong><small>ДО 12:00</small></div>',news:'<div class="how-info-news"><div class="route-head"><span>НОВЫЙ МАРШРУТ</span><span>3 РАЙОНА</span></div><div class="route-line"><i></i><b></b><i></i><b></b><i></i></div><div class="route-foot"><span>СТАРТ</span><span>ЦЕНТР</span><span>ФИНИШ</span></div></div>',edu:'<div class="how-info-edu"><div class="edu-metric"><small>СКОРОСТЬ</small><strong>↑  RPM</strong></div><div class="edu-metric"><small>НАГРЕВ</small><strong>+ °C</strong></div><div class="edu-meter"><i></i></div></div>'};$("how-clip-graphic").innerHTML=infographic[kind];
 $("how-prompt").innerHTML='<span class="how-placeholder">Здесь появится идея для видео...</span>';
 $("how-status").textContent="ФОРМИРУЕМ ЗАПРОС";$("how-count").textContent="01 / 04";$("how-build-state").textContent="ОЖИДАНИЕ";
 $("how-prompt-hint").textContent="Заполняем запрос по выбранной теме";$("how-progress-bar").style.width="0%";$("how-progress-value").textContent="0%";
