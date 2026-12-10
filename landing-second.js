@@ -1,37 +1,73 @@
 (()=>{const root=document.querySelector(".how-section");if(!root)return;
 const scenarios={
- ad:{name:"Рекламное видео",prompt:"Создай динамичное рекламное видео для новой кофейни. Покажи ароматный кофе, уютную атмосферу и утреннюю скидку 20%. Зацепи зрителя с первых секунд и закончи призывом зайти сегодня.",frames:[["НОВАЯ КОФЕЙНЯ","Твой новый <em>любимый</em> кофе","Место, куда хочется возвращаться"],["ВКУС В КАЖДОЙ ДЕТАЛИ","Начни утро <em>вкусно</em>","Свежая обжарка · Авторские напитки"],["ТОЛЬКО СЕГОДНЯ","Скидка <em>−20%</em>","На первый заказ до 12:00"],["ЖДЁМ ТЕБЯ","Загляни за <em>своим</em> кофе","Твоя кофейня рядом"]],caption:"Рекламный ролик собран: продукт → преимущества → предложение → призыв к действию."},
- news:{name:"Новостное видео",prompt:"Сделай короткий новостной ролик о запуске нового городского электробусного маршрута. Объясни, какие районы он соединит, кому это будет полезно и что изменится для пассажиров. Стиль — нейтральный новостной дайджест.",frames:[["ГОРОДСКИЕ НОВОСТИ","Новый маршрут <em>электробуса</em>","В городе запускают дополнительное направление"],["ЧТО ИЗМЕНИТСЯ","Свяжет <em>три района</em>","Больше вариантов для ежедневных поездок"],["ДЛЯ ПАССАЖИРОВ","Удобнее добираться","Новый маршрут дополнит транспортную сеть"],["ГЛАВНОЕ ЗА МИНУТУ","Новый маршрут — <em>короче путь</em>","Следите за обновлениями расписания"]],caption:"Новостной ролик собран: инфоповод → детали → польза → короткий итог."},
- edu:{name:"Образовательное видео",prompt:"Объясни простыми словами, почему металлическая деталь нагревается при обработке на станке. Покажи три причины: трение, скорость резания и охлаждение. Добавь понятные подписи и короткий вывод.",frames:[["РАЗБЕРЁМСЯ ПРОСТО","Почему металл <em>нагревается?</em>","Три причины за 30 секунд"],["ПРИЧИНА №1","Сила <em>трения</em>","Инструмент соприкасается с материалом"],["ПРИЧИНА №2 И №3","Скорость и <em>охлаждение</em>","Режим обработки влияет на температуру"],["ЗАПОМНИ","Контролируй <em>режим</em>","Правильные параметры помогают избежать перегрева"]],caption:"Обучающий ролик собран: вопрос → объяснение → примеры → вывод."}
+ ad:{name:"Рекламное видео",prompt:"Создай динамичное рекламное видео для новой кофейни. Покажи ароматный кофе, уютную атмосферу и утреннюю скидку 20%. Зацепи зрителя с первых секунд и закончи призывом зайти сегодня.",frames:[
+ ["НОВАЯ КОФЕЙНЯ","Твой новый любимый кофе","Место, куда хочется возвращаться","Кофе с собой"],
+ ["ВКУС В КАЖДОЙ ДЕТАЛИ","Начни утро вкусно","Свежая обжарка и авторские напитки","Свежая обжарка"],
+ ["ТОЛЬКО СЕГОДНЯ","Скидка −20% на первый заказ","Предложение действует до 12:00","−20% сегодня"],
+ ["ЖДЁМ ТЕБЯ","Загляни за своим кофе","Твоя кофейня рядом — заходи сегодня","Заходи сегодня"]],caption:"Рекламный ролик собран: продукт → преимущества → предложение → призыв."},
+ news:{name:"Новостное видео",prompt:"Сделай короткий новостной ролик о запуске нового городского электробусного маршрута. Объясни, какие районы он соединит, кому это будет полезно и что изменится для пассажиров. Стиль — нейтральный новостной дайджест.",frames:[
+ ["ГОРОДСКИЕ НОВОСТИ","Новый маршрут электробуса","В городе запускают дополнительное направление","Новый маршрут"],
+ ["ЧТО ИЗМЕНИТСЯ","Свяжет три района","Больше вариантов для ежедневных поездок","Три района"],
+ ["ДЛЯ ПАССАЖИРОВ","Удобнее добираться","Новый маршрут дополнит транспортную сеть","Удобнее поездки"],
+ ["ГЛАВНОЕ ЗА МИНУТУ","Новый маршрут — короче путь","Следите за обновлениями расписания","Короче путь"]],caption:"Новостной ролик собран: инфоповод → детали → польза → итог."},
+ edu:{name:"Образовательное видео",prompt:"Объясни простыми словами, почему металлическая деталь нагревается при обработке на станке. Покажи три причины: трение, скорость резания и охлаждение. Добавь понятные подписи и короткий вывод.",frames:[
+ ["РАЗБЕРЁМСЯ ПРОСТО","Почему металл нагревается?","Три причины — коротко и понятно","Почему нагрев?"],
+ ["ПРИЧИНА №1","Инструмент создаёт трение","При контакте часть энергии превращается в тепло","Сила трения"],
+ ["ПРИЧИНА №2 И №3","Скорость и охлаждение","Режим обработки влияет на температуру","Скорость и СОЖ"],
+ ["ЗАПОМНИ","Контролируй режим резания","Правильные параметры помогают избежать перегрева","Без перегрева"]],caption:"Обучающий ролик собран: вопрос → объяснение → причины → вывод."}
 };
-const $=id=>document.getElementById(id);let run=0;
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function activate(kind){const data=scenarios[kind];if(!data)return;const token=++run;
-root.querySelectorAll(".how-scenario").forEach(b=>b.classList.toggle("is-active",b.dataset.kind===kind));
-$("how-preview-name").textContent=data.name.toUpperCase();$("how-preview-stage").dataset.kind=kind;$("how-preview-stage").dataset.frame="0";const infographic={ad:'<div class="how-info-ad"><span>ПЕРВЫЙ ЗАКАЗ</span><strong>−20%</strong><small>ДО 12:00</small></div>',news:'<div class="how-info-news"><div class="route-head"><span>НОВЫЙ МАРШРУТ</span><span>3 РАЙОНА</span></div><div class="route-line"><i></i><b></b><i></i><b></b><i></i></div><div class="route-foot"><span>СТАРТ</span><span>ЦЕНТР</span><span>ФИНИШ</span></div></div>',edu:'<div class="how-info-edu"><div class="edu-metric"><small>СКОРОСТЬ</small><strong>↑  RPM</strong></div><div class="edu-metric"><small>НАГРЕВ</small><strong>+ °C</strong></div><div class="edu-meter"><i></i></div></div>'};$("how-clip-graphic").innerHTML=infographic[kind];
-$("how-prompt").innerHTML='<span class="how-placeholder">Здесь появится идея для видео...</span>';
-$("how-status").textContent="ФОРМИРУЕМ ЗАПРОС";$("how-count").textContent="01 / 04";$("how-build-state").textContent="ОЖИДАНИЕ";
-$("how-prompt-hint").textContent="Заполняем запрос по выбранной теме";$("how-progress-bar").style.width="0%";$("how-progress-value").textContent="0%";
-$("how-progress-label").textContent="Анализируем идею";
-root.querySelectorAll(".how-build-item").forEach(x=>x.classList.remove("is-working","is-done"));
-root.querySelectorAll(".how-timeline i").forEach(x=>x.classList.remove("is-active"));
-$("how-preview-title").innerHTML="Твоя идея<br>станет <em>видео</em>";$("how-preview-subtitle").textContent="ClipVi готовит сценарий";
-$("how-preview-caption").textContent="Сначала формируем запрос, затем последовательно собираем ролик.";
-(async()=>{
- let typed="";for(let i=0;i<data.prompt.length;i+=2){if(token!==run)return;typed=data.prompt.slice(0,i+2);$("how-prompt").textContent=typed;await sleep(22)}
- if(token!==run)return;
- $("how-prompt-hint").textContent="Идея превращена в подробный промпт";$("how-status").textContent="ИДЕЯ ГОТОВА · СОБИРАЕМ ВИДЕО";
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));let run=0,library=null,libraryCss="";
+const frame=root.querySelector(".how-infographic-source");
+function readLibrary(){try{const lib=frame.contentWindow?.clipviInfographicLibrary;if(lib?.templates?.length){library=lib;libraryCss=lib.css||"";return true}}catch{}return false}
+frame.addEventListener("load",()=>{readLibrary();if(library)renderCurrentScene()});
+const sceneTemplates={ad:[["Уведомления","Колода уведомлений"],["Рейтинг","Звёзды","Столбцы роста"],["До / После","VS сравнение"],["Слот-цифры","Колесо услуг"]],
+news:[["Дорожная карта","Шаги","Статус этапов"],["Линия тренда","Столбцы роста"],["Пункты","Чек-лист"],["Таймер","Колесо даты"]],
+edu:[["Шаги","Дорожная карта"],["Столбцы роста","Горизонтальные полосы"],["VS сравнение","До / После"],["Пункты","Чек-лист"]]};
+let activeKind="ad",activeScene=0;
+function renderInfographic(kind,index){const target=$("how-clip-graphic");if(!target)return;target.innerHTML="";
+ if(!library?.templates?.length){target.innerHTML='<div class="how-infographic-loading">Загружаем инфографику ClipVi…</div>';return}
+ const names=sceneTemplates[kind][index],used=library.templates.filter(t=>names.includes(t.name));
+ const selected=used[0]||library.templates[(kind==="ad"?0:kind==="news"?12:24)+index]||library.templates[index];
+ if(!selected)return;
+ const style=document.createElement("style");style.textContent=libraryCss;target.appendChild(style);
+ const stage=document.createElement("div");stage.className="stage";stage.innerHTML=selected.html;target.appendChild(stage);
+ const phrase=scenarios[kind].frames[index][3];
+ const small=stage.querySelector("small");if(small)small.textContent=phrase;
+ const title=stage.querySelector(".c b");if(title&&title.textContent.length<24)title.textContent=scenarios[kind].frames[index][0];
+ stage.querySelectorAll(".n").forEach(n=>{if(n.dataset.to)n.textContent=(n.dataset.pre||"")+n.dataset.to+(n.dataset.suf||"")});
+ stage.querySelectorAll(".ty").forEach(n=>{if(n.dataset.t)n.textContent=n.dataset.t});
+}
+function renderSubtitle(kind,index){const data=scenarios[kind].frames[index],line=$("how-subtitle-line");if(!line)return;
+ const words=data[1].split(/\s+/),preset=[2,3,1,5][index],accent=[2,3,4,1][index];
+ const safe=s=>s.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ line.className="subtitle-line";line.innerHTML=words.map((word,i)=>'<article class="accent-card kw-'+accent+' active" style="height:auto;min-width:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible"><span class="kw-text subtitle-word" style="font-size:clamp(17px,2.4vw,27px);animation-delay:'+(i*65)+'ms">'+safe(word)+'</span></article>').join("");
+ const demo=line.closest(".subtitle-demo");demo.className="subtitle-demo anim-"+preset;
+ $("how-preview-eyebrow").textContent="СУБТИТРЫ · "+String(index+1).padStart(2,"0");
+ $("how-preview-subtitle").textContent=data[2];
+}
+function renderCurrentScene(){renderInfographic(activeKind,activeScene);renderSubtitle(activeKind,activeScene)}
+function activate(kind){const data=scenarios[kind];if(!data)return;const token=++run;activeKind=kind;activeScene=0;
+ root.querySelectorAll(".how-scenario").forEach(b=>b.classList.toggle("is-active",b.dataset.kind===kind));
+ $("how-preview-name").textContent=data.name.toUpperCase();$("how-preview-stage").dataset.kind=kind;$("how-preview-stage").dataset.frame="0";
+ $("how-prompt").innerHTML='<span class="how-placeholder">Здесь появится идея для видео...</span>';
+ $("how-status").textContent="ФОРМИРУЕМ ЗАПРОС";$("how-count").textContent="01 / 04";$("how-build-state").textContent="ОЖИДАНИЕ";
+ $("how-prompt-hint").textContent="Заполняем запрос по выбранной теме";$("how-progress-bar").style.width="0%";$("how-progress-value").textContent="0%";$("how-progress-label").textContent="Анализируем идею";
+ root.querySelectorAll(".how-build-item").forEach(x=>x.classList.remove("is-working","is-done"));
+ root.querySelectorAll(".how-timeline i").forEach(x=>x.classList.remove("is-active"));
+ $("how-scene-label").textContent="СЦЕНА 01 · ЗАЦЕПКА";$("how-scene-number").textContent="00:07";
+ (async()=>{let typed="";for(let i=0;i<data.prompt.length;i+=2){if(token!==run)return;typed=data.prompt.slice(0,i+2);$("how-prompt").textContent=typed;await sleep(16)}
+ if(token!==run)return;$("how-prompt-hint").textContent="Идея превращена в подробный промпт";$("how-status").textContent="ИДЕЯ ГОТОВА · СОБИРАЕМ ВИДЕО";
  const labels=["Пишем структуру и реплики","Подбираем визуальный стиль и сцены","Добавляем субтитры и акценты","Сводим звук и готовим финал"];
- for(let i=0;i<4;i++){if(token!==run)return;$("how-count").textContent=String(i+1).padStart(2,"0")+" / 04";$("how-build-state").textContent="ЭТАП "+(i+1)+" ИЗ 4";
+ for(let i=0;i<4;i++){if(token!==run)return;activeScene=i;$("how-count").textContent=String(i+1).padStart(2,"0")+" / 04";$("how-build-state").textContent="ЭТАП "+(i+1)+" ИЗ 4";
  const item=root.querySelector('[data-build="'+i+'"]');item.classList.add("is-working");
  $("how-progress-label").textContent=labels[i];$("how-progress-bar").style.width=((i+1)*25)+"%";$("how-progress-value").textContent=((i+1)*25)+"%";
- $("how-preview-stage").dataset.frame=String(i);$("how-preview-title").innerHTML=data.frames[i][0]+"<br>"+data.frames[i][1];$("how-preview-subtitle").textContent=data.frames[i][2];$("how-preview-eyebrow").textContent="СУБТИТРЫ · "+String(i+1).padStart(2,"0");$("how-visual-label").textContent="CLIPVI · СЦЕНА "+String(i+1).padStart(2,"0");$("how-visual-title").textContent=["ГЛАВНЫЙ ТЕЗИС","КЛЮЧЕВОЙ МОМЕНТ","ВИЗУАЛЬНЫЙ АКЦЕНТ","ИТОГОВЫЙ КАДР"][i];$("how-visual-note").textContent=["ПРОДУКТ И ПРЕИМУЩЕСТВА","ФАКТЫ И ПОДРОБНОСТИ","ПОЯСНЕНИЕ","ФИНАЛЬНЫЙ АКЦЕНТ"][i];$("how-scene-label").textContent="СЦЕНА 0"+(i+1)+" · "+["ЗАЦЕПКА","РАЗВИТИЕ","ДЕТАЛИ","ФИНАЛ"][i];$("how-scene-number").textContent="00:"+(String((i+1)*7).padStart(2,"0"));
- root.querySelectorAll(".how-timeline i").forEach((x,n)=>x.classList.toggle("is-active",n<=i));
- await sleep(1450);if(token!==run)return;item.classList.remove("is-working");item.classList.add("is-done");
+ $("how-preview-stage").dataset.frame=String(i);$("how-scene-label").textContent="СЦЕНА 0"+(i+1)+" · "+["ЗАЦЕПКА","РАЗВИТИЕ","ДЕТАЛИ","ФИНАЛ"][i];$("how-scene-number").textContent="00:"+String((i+1)*7).padStart(2,"0");
+ renderCurrentScene();root.querySelectorAll(".how-timeline i").forEach((x,n)=>x.classList.toggle("is-active",n<=i));
+ await sleep(1750);if(token!==run)return;item.classList.remove("is-working");item.classList.add("is-done");
  }
  $("how-status").textContent="РОЛИК СОБРАН";$("how-build-state").textContent="ГОТОВО";$("how-count").textContent="04 / 04";$("how-progress-label").textContent="Демонстрация завершена";$("how-preview-caption").textContent=data.caption;
  })();
 }
 root.querySelectorAll(".how-scenario").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.kind)));
-activate("ad");
+activate("ad");if(frame.contentDocument?.readyState==="complete")readLibrary();
 })();
