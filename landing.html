@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./landing.css?v=5">
-<link rel="stylesheet" href="./landing-features.css?v=3">
+<link rel="stylesheet" href="./landing-features.css?v=4">
 <script src="./landing.js?v=3" defer></script>
-<script src="./landing-features.js?v=2" defer></script>
+<script src="./landing-features.js?v=3" defer></script>
 
 </head>
 <body>
@@ -54,40 +54,48 @@
   <div class="cap-grid">
    <article class="cap-card cap-script">
     <div class="cap-visual cap-script-visual">
-     <div class="script-demo">
-      <div class="demo-window-top"><span></span><span></span><span></span><b>СОЗДАНИЕ ПРОЕКТА</b></div>
-      <label>ТЕМА ВИДЕО</label><div class="prompt-field"><span id="cap-prompt-text"></span><i></i></div>
-      <div class="prompt-meta"><span>40 секунд</span><span>9:16</span><span>1080p</span></div>
-     </div>
-     <div class="script-arrow">↓</div>
-     <div class="video-placeholder">
-      <div class="video-placeholder-screen"><div class="video-play">▶</div><span>ПРЕДПРОСМОТР ВИДЕО</span></div>
-      <div class="video-controls"><span>▶</span><i><b></b></i><small>00:00 / 00:40</small><span>⛶</span></div>
+     <div class="script-split">
+      <div class="script-side">
+       <div class="demo-window-top"><span></span><span></span><span></span><b>СОЗДАНИЕ ПРОЕКТА</b></div>
+       <label>ТЕМА И ЗАДАЧА</label><div class="prompt-field"><span id="cap-prompt-text"></span><i></i></div>
+       <div class="prompt-meta"><span>40 секунд</span><span>9:16</span><span>1080p</span></div>
+       <div class="script-status"><i></i> СЦЕНАРИЙ ГОТОВИТСЯ</div>
+      </div>
+      <div class="video-side">
+       <div class="video-placeholder">
+        <div class="video-placeholder-screen"><div class="video-play">▶</div></div>
+        <div class="video-controls"><span>▶</span><i><b></b></i><small>00:00 / 00:40</small><span>⚙</span><span>⛶</span></div>
+       </div>
+       <span class="video-side-caption">ПРЕДПРОСМОТР ВИДЕО</span>
+      </div>
      </div>
     </div>
-    <div class="cap-card-copy"><span class="cap-index">01 / СЦЕНАРИЙ</span><h3>От промта до видео</h3><p>Опиши тему и подачу ролика. ClipVi формирует сценарий по сегментам, подбирает визуальные элементы и собирает проект. Здесь — пример запроса и чёрный экран будущего видео.</p></div>
+    <div class="cap-card-copy"><span class="cap-index">01 / СЦЕНАРИЙ</span><h3>От промта до видео</h3><p>Опиши тему и подачу ролика. ClipVi формирует сценарий по сегментам и собирает проект — здесь показан пример запроса и окно предпросмотра.</p></div>
    </article>
    <article class="cap-card cap-subtitles">
     <div class="cap-visual cap-subtitle-visual">
-     <span class="demo-overline">АНИМИРОВАННЫЕ ТИТРЫ · ПРИМЕР</span>
-     <div class="subtitle-live-demo anim-2" id="cap-subtitle-demo">
-      <span class="subtitle-word">Создавай</span><span class="subtitle-word accent-card kw-2"><i class="kw-text">яркие</i></span><span class="subtitle-word">видео</span><span class="subtitle-word">вместе</span><span class="subtitle-word">с</span><span class="subtitle-word accent-card kw-3"><i class="kw-text">ClipVi</i></span>
+     <span class="demo-overline">АНИМИРОВАННЫЕ ТИТРЫ · БИБЛИОТЕКА CLIPVI</span>
+     <div class="subtitle-live-demo" id="cap-subtitle-demo" aria-live="polite">
+      <span class="subtitle-word">Создавай</span>
+      <span class="subtitle-word">динамичные</span>
+      <span class="subtitle-word">видео</span>
+      <span class="subtitle-word">с</span>
+      <span class="subtitle-word">анимированными</span>
+      <span class="subtitle-word">титрами</span>
+      <span class="subtitle-word">и</span>
+      <span class="subtitle-word">яркими</span>
+      <span class="subtitle-word">акцентами</span>
+      <span class="subtitle-word">в</span>
+      <span class="subtitle-word">ClipVi</span>
      </div>
-     <div class="subtitle-demo-foot"><span>8 АНИМАЦИЙ</span><span>11 АКЦЕНТОВ</span><span class="subtitle-live-dot"></span></div>
+     <div class="subtitle-demo-foot"><span>СЛОВО ЗА СЛОВОМ</span><span class="subtitle-live-dot"></span></div>
     </div>
-    <div class="cap-card-copy"><span class="cap-index">02 / ТИТРЫ</span><h3>Анимированные титры и акценты</h3><p>Слова появляются по одному крупно. Используй 8 анимаций и 11 эффектов выделения ключевых слов из библиотеки ClipVi.</p></div>
+    <div class="cap-card-copy"><span class="cap-index">02 / ТИТРЫ</span><h3>Анимированные титры и акценты</h3><p>Каждое слово появляется отдельно и сменяется следующим. Акцентные эффекты используют реальные классы библиотеки ClipVi.</p></div>
    </article>
    <article class="cap-card cap-voice">
-    <div class="cap-visual cap-voice-visual">
-     <div class="voice-demo-top"><span class="demo-overline">ОЗВУЧКА ПРОЕКТА</span><b>ГОЛОС KORE</b></div>
-     <div class="voice-demo-player"><span class="voice-demo-play">Ⅱ</span><div><b>Текст превращается в голос</b><small>Озвучка синхронизируется с длительностью титров</small></div><strong>00:18</strong></div>
-     <div class="voice-wave-live" id="cap-voice-wave"><i style="--h:10px;--delay:0s"></i><i style="--h:23px;--delay:0.08s"></i><i style="--h:36px;--delay:0.16s"></i><i style="--h:12px;--delay:0.24s"></i><i style="--h:25px;--delay:0.32s"></i><i style="--h:38px;--delay:0.4s"></i><i style="--h:14px;--delay:0.48s"></i><i style="--h:27px;--delay:0.56s"></i><i style="--h:40px;--delay:0.64s"></i><i style="--h:16px;--delay:0s"></i><i style="--h:29px;--delay:0.08s"></i><i style="--h:42px;--delay:0.16s"></i><i style="--h:18px;--delay:0.24s"></i><i style="--h:31px;--delay:0.32s"></i><i style="--h:44px;--delay:0.4s"></i><i style="--h:20px;--delay:0.48s"></i><i style="--h:33px;--delay:0.56s"></i><i style="--h:46px;--delay:0.64s"></i><i style="--h:22px;--delay:0s"></i><i style="--h:35px;--delay:0.08s"></i><i style="--h:11px;--delay:0.16s"></i><i style="--h:24px;--delay:0.24s"></i><i style="--h:37px;--delay:0.32s"></i><i style="--h:13px;--delay:0.4s"></i><i style="--h:26px;--delay:0.48s"></i><i style="--h:39px;--delay:0.56s"></i><i style="--h:15px;--delay:0.64s"></i><i style="--h:28px;--delay:0s"></i><i style="--h:41px;--delay:0.08s"></i><i style="--h:17px;--delay:0.16s"></i><i style="--h:30px;--delay:0.24s"></i><i style="--h:43px;--delay:0.32s"></i><i style="--h:19px;--delay:0.4s"></i><i style="--h:32px;--delay:0.48s"></i><i style="--h:45px;--delay:0.56s"></i><i style="--h:21px;--delay:0.64s"></i><i style="--h:34px;--delay:0s"></i><i style="--h:10px;--delay:0.08s"></i><i style="--h:23px;--delay:0.16s"></i><i style="--h:36px;--delay:0.24s"></i><i style="--h:12px;--delay:0.32s"></i><i style="--h:25px;--delay:0.4s"></i></div>
-     <div class="voice-demo-track"><i></i></div>
-     <div class="voice-demo-labels"><span>00:00</span><span>00:40</span></div>
-     <div class="voice-demo-note"><span>ТЕКСТ</span><i>→</i><span>ОЗВУЧКА</span><i>→</i><span>СИНХРОНИЗАЦИЯ</span></div>
-    </div>
-    <div class="cap-card-copy"><span class="cap-index">03 / ОЗВУЧКА</span><h3>Качественный голос для ролика</h3><p>Текст сценария превращается в аудиодорожку. ClipVi подстраивает темп озвучки под длительность ролика и показывает её вместе с титрами.</p></div>
-   </article>
+ <div class="cap-visual cap-placeholder-visual"><div class="placeholder-frame"><span class="placeholder-icon">♫</span><b>ГОЛОС CLIPVI</b><small>ПРЕЗЕНТАЦИЯ ВОЗМОЖНОСТИ</small><span class="placeholder-soon">СКОРО</span></div></div>
+ <div class="cap-card-copy"><span class="cap-index">03 / ОЗВУЧКА</span><h3>Качественная озвучка</h3><p>Выбор голоса и синхронизация аудио с титрами. Подробную демонстрацию добавим позже.</p></div>
+</article>
    <article class="cap-card cap-ui">
     <div class="cap-visual cap-library-visual">
      <div class="demo-overline">UI ELEMENTS · ПРИМЕРЫ ИЗ БИБЛИОТЕКИ</div>
@@ -96,30 +104,21 @@
     <div class="cap-card-copy"><span class="cap-index">04 / UI-ЭЛЕМЕНТЫ</span><h3>Детали, которые оживляют видео</h3><p>Добавляй в кадр интерфейсные элементы и анимированные объекты из библиотеки ClipVi. Ниже — примеры прямо из нашей коллекции.</p></div>
    </article>
    <article class="cap-card cap-infographic">
-    <div class="cap-visual cap-library-visual">
-     <div class="demo-overline">INFOGRAPHICS · ПРИМЕРЫ ИЗ БИБЛИОТЕКИ</div>
-     <iframe class="cap-library-frame cap-info-frame" src="./infographic-reference.html" title="Примеры инфографики из библиотеки ClipVi" loading="lazy"></iframe>
-    </div>
-    <div class="cap-card-copy"><span class="cap-index">05 / ИНФОГРАФИКА</span><h3>Схемы, цифры и сравнения</h3><p>Показывай информацию наглядно: «До / После», счётчики, кольца прогресса, графики, сравнения VS, чек-листы и пошаговые схемы.</p></div>
-   </article>
+ <div class="cap-visual cap-placeholder-visual"><div class="placeholder-frame"><span class="placeholder-icon">▥</span><b>ИНФОГРАФИКА</b><small>ПРЕЗЕНТАЦИЯ ВОЗМОЖНОСТИ</small><span class="placeholder-soon">СКОРО</span></div></div>
+ <div class="cap-card-copy"><span class="cap-index">05 / ИНФОГРАФИКА</span><h3>Схемы и сравнения</h3><p>Наглядные схемы, цифры и сравнения из библиотеки ClipVi. Демонстрация появится позже.</p></div>
+</article>
    <article class="cap-card cap-news">
-    <div class="cap-visual cap-news-visual">
-     <div class="demo-overline">NEWS RADAR · НОВОСТИ → ИДЕИ ДЛЯ ВИДЕО</div>
-     <iframe class="cap-library-frame cap-news-frame" src="./news-radar.html" title="Настоящий новостной радар ClipVi" loading="lazy"></iframe>
-    </div>    <div class="cap-card-copy"><span class="cap-index">06 / НОВОСТИ</span><h3>Находи темы в новостях</h3><p>Просматривай новостную ленту, сохраняй интересные события и превращай их в идеи для будущих роликов.</p></div>
-   </article>
+ <div class="cap-visual cap-placeholder-visual"><div class="placeholder-frame"><span class="placeholder-icon">◉</span><b>NEWS RADAR</b><small>ПРЕЗЕНТАЦИЯ ВОЗМОЖНОСТИ</small><span class="placeholder-soon">СКОРО</span></div></div>
+ <div class="cap-card-copy"><span class="cap-index">06 / НОВОСТИ</span><h3>Новости как идеи для видео</h3><p>Новостная лента, из которой можно сохранять темы для будущих роликов. Скоро покажем подробнее.</p></div>
+</article>
    <article class="cap-card cap-placeholder">
-    <div class="cap-visual cap-placeholder-visual">
-     <div class="placeholder-frame"><span class="placeholder-icon">▤</span><b>ВАШЕ ВИДЕО</b><small>ЗДЕСЬ ПОЯВИТСЯ НОВЫЙ ИНСТРУМЕНТ</small><span class="placeholder-soon">СКОРО</span></div>
-    </div>
-    <div class="cap-card-copy"><span class="cap-index">07 / ВАШИ ИСХОДНИКИ</span><h3>Субтитры на ваших видео</h3><p>Возможность наложить субтитры на собственные исходники. Скоро расскажем и покажем, как это будет работать.</p></div>
-   </article>
+ <div class="cap-visual cap-placeholder-visual"><div class="placeholder-frame"><span class="placeholder-icon">▤</span><b>ВАШИ ВИДЕО</b><small>ПРЕЗЕНТАЦИЯ ВОЗМОЖНОСТИ</small><span class="placeholder-soon">СКОРО</span></div></div>
+ <div class="cap-card-copy"><span class="cap-index">07 / ВАШИ ИСХОДНИКИ</span><h3>Субтитры на ваших исходниках</h3><p>Возможность наложить титры на собственные видео. Скоро.</p></div>
+</article>
    <article class="cap-card cap-placeholder">
-    <div class="cap-visual cap-placeholder-visual">
-     <div class="placeholder-frame character-frame"><span class="placeholder-icon">✳</span><b>ПЕРСОНАЖ БРЕНДА</b><small>УЗНАВАЕМЫЙ ОБРАЗ В КАЖДОМ РОЛИКЕ</small><span class="placeholder-soon">СКОРО</span></div>
-    </div>
-    <div class="cap-card-copy"><span class="cap-index">08 / ПЕРСОНАЖ</span><h3>ИИ-персонаж вашего бренда</h3><p>Персонаж, который сможет появляться в ваших видео и станет узнаваемой частью бренда. Функция пока в разработке.</p></div>
-   </article>
+ <div class="cap-visual cap-placeholder-visual"><div class="placeholder-frame"><span class="placeholder-icon">✳</span><b>ПЕРСОНАЖ БРЕНДА</b><small>ПРЕЗЕНТАЦИЯ ВОЗМОЖНОСТИ</small><span class="placeholder-soon">СКОРО</span></div></div>
+ <div class="cap-card-copy"><span class="cap-index">08 / ПЕРСОНАЖ</span><h3>ИИ-персонаж вашего бренда</h3><p>Персонаж, который будет появляться в ваших роликах. Скоро.</p></div>
+</article>
   </div>
  </div>
 </section>
