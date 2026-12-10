@@ -8,7 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./landing.css?v=5">
+<link rel="stylesheet" href="./landing-second.css?v=1">
 <script src="./landing.js?v=3" defer></script>
+<script src="./landing-second.js?v=1" defer></script>
 </head>
 <body>
 <div class="grain"></div><div class="cursor-glow" aria-hidden="true"></div>
@@ -40,6 +42,28 @@
    <div class="mock-bottom"><span>9:16 <i>·</i> 1080P</span></div>
   </div>
   
+ </div>
+</section>
+<section class="second-stage" id="possibilities" aria-label="Возможности ClipVi">
+ <canvas aria-hidden="true"></canvas>
+ <div class="second-inner">
+  <div class="second-copy">
+   <div class="second-kicker">ТВОЯ ИДЕЯ — ГОТОВЫЙ РОЛИК</div>
+   <h2>Больше, чем<br><span>генератор видео.</span></h2>
+   <p>ClipVi объединяет инструменты, которые обычно разбросаны по разным сервисам. Выбери направление и посмотри, как меняется рабочий процесс.</p>
+   <div class="second-tabs" role="group" aria-label="Возможности студии">
+    <button class="second-tab" type="button" aria-pressed="true">Сценарии</button>
+    <button class="second-tab" type="button" aria-pressed="false">Озвучка</button>
+    <button class="second-tab" type="button" aria-pressed="false">Визуал</button>
+   </div>
+  </div>
+  <div class="second-panel">
+   <div class="second-panel-top"><span>CLIPVI / WORKFLOW</span><span class="second-live">В РАБОТЕ</span></div>
+   <h3 id="second-title">Сценарий, который держит внимание</h3>
+   <p id="second-description">Начните с идеи — ClipVi поможет превратить её в цельную историю с сильным началом и понятной структурой.</p>
+   <div class="second-example"><small id="second-label">ПРИМЕР СЦЕНАРИЯ</small><strong id="second-example">«Почему мы откладываем важное — и как мозг нас обманывает»</strong></div>
+   <label class="second-control" for="second-intensity"><span>ИНТЕНСИВНОСТЬ СВЕЧЕНИЯ</span><input id="second-intensity" type="range" min="0" max="100" value="45"><output id="second-output">45%</output></label>
+  </div>
  </div>
 </section>
 </main>
