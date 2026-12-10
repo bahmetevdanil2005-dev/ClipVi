@@ -239,7 +239,7 @@ function place(it,x,y,s,z){it.box={x,y,s};it.host.style.transform="translate("+x
 const POP="@keyframes cvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}";
 const UNIQ="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center";
 function makeSub(words,spec,A,accSet){
-  const demo=document.createElement("div");demo.className="subtitle-demo";
+  const demo=document.createElement("div");demo.className="subtitle-demo anim-"+(Number(spec&&spec.preset)||1);
   const subAccent=cvStagePalette("subtitles",ACTIVE_THEME_PALETTE)[0]||"#5577ee";
   demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap";
   const acc=[];
