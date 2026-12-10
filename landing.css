@@ -143,3 +143,68 @@ body{background:#050608}
 @media(max-width:620px){html{scroll-snap-type:y proximity}.hero h1{letter-spacing:-3px;padding-right:.18em}.hero-actions{align-items:stretch}.hero-actions .button-primary,.hero-actions .text-link{width:100%;justify-content:center}.hero-visual{min-height:340px}.mock-content{min-height:280px}.video-art{height:205px}.features .section-heading{min-height:72svh}.feature-card,.feature-wide{padding-top:90px;padding-bottom:55px}.feature-card h3{font-size:30px}.feature-card .script-visual{padding:0}.sound-wave{gap:2px}.sound-wave i{width:3px}.manifesto h2{font-size:42px}.manifesto-art{height:270px}.logo-sphere{width:210px}.plan-grid{gap:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}.feature-card:before,.feature-card:after,.scene,.format-demo>div,.library-tile,.logo-sphere,.visual-atmosphere i,.visual-atmosphere:before,.visual-atmosphere:after{animation:none!important}}
 
+
+
+/* Iridescent silk background for the entire hero section */
+.hero{
+  width:100%;
+  max-width:none;
+  min-height:calc(100svh - 82px);
+  margin:0;
+  padding-left:max(8%,calc((100vw - 1360px)/2));
+  padding-right:max(8%,calc((100vw - 1360px)/2));
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse 42% 34% at 50% -9%,rgba(27,17,76,.72),transparent 76%),
+    radial-gradient(ellipse 36% 30% at 50% 108%,rgba(25,17,76,.76),transparent 75%),
+    radial-gradient(ellipse 27% 48% at -8% 50%,rgba(19,31,104,.62),transparent 76%),
+    radial-gradient(ellipse 27% 48% at 108% 50%,rgba(20,25,100,.62),transparent 76%),
+    #030308;
+}
+.hero:before,.hero:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  inset:-32% -18%;
+  border-radius:50%;
+  will-change:transform,filter;
+}
+.hero:before{
+  background:
+    radial-gradient(ellipse 48% 22% at 50% 1%,transparent 35%,rgba(48,33,157,.9) 42%,rgba(105,54,255,.92) 46%,rgba(255,87,218,.95) 49%,rgba(105,111,255,.95) 52%,rgba(22,35,135,.82) 56%,transparent 65%),
+    radial-gradient(ellipse 48% 22% at 50% 99%,transparent 35%,rgba(42,36,160,.9) 42%,rgba(111,63,255,.94) 46%,rgba(255,94,219,.94) 49%,rgba(100,145,255,.92) 52%,rgba(19,36,137,.82) 56%,transparent 65%),
+    radial-gradient(ellipse 23% 54% at 1% 50%,transparent 35%,rgba(43,38,161,.86) 43%,rgba(107,73,255,.94) 47%,rgba(255,91,220,.94) 50%,rgba(84,151,255,.9) 54%,rgba(20,39,144,.8) 59%,transparent 69%),
+    radial-gradient(ellipse 23% 54% at 99% 50%,transparent 35%,rgba(43,38,161,.86) 43%,rgba(107,73,255,.94) 47%,rgba(255,91,220,.94) 50%,rgba(84,151,255,.9) 54%,rgba(20,39,144,.8) 59%,transparent 69%);
+  filter:blur(9px) saturate(1.35);
+  animation:heroSilkFlow 18s cubic-bezier(.45,0,.25,1) infinite alternate;
+}
+.hero:after{
+  inset:-25% -12%;
+  background:
+    radial-gradient(ellipse 48% 19% at 50% 0%,transparent 38%,rgba(177,126,255,.78) 44%,rgba(255,139,239,.9) 47%,rgba(107,178,255,.94) 50%,rgba(49,91,226,.7) 54%,transparent 63%),
+    radial-gradient(ellipse 48% 19% at 50% 100%,transparent 38%,rgba(160,126,255,.78) 44%,rgba(255,143,239,.9) 47%,rgba(103,182,255,.94) 50%,rgba(49,91,226,.7) 54%,transparent 63%),
+    radial-gradient(ellipse 20% 52% at 0% 50%,transparent 38%,rgba(166,129,255,.78) 44%,rgba(255,135,237,.9) 47%,rgba(102,185,255,.94) 50%,rgba(53,91,224,.7) 55%,transparent 64%),
+    radial-gradient(ellipse 20% 52% at 100% 50%,transparent 38%,rgba(166,129,255,.78) 44%,rgba(255,135,237,.9) 47%,rgba(102,185,255,.94) 50%,rgba(53,91,224,.7) 55%,transparent 64%);
+  filter:blur(3px) saturate(1.45);
+  mix-blend-mode:screen;
+  opacity:.88;
+  animation:heroSilkFlow 14s ease-in-out infinite alternate-reverse;
+}
+.hero-copy,.hero-visual,.scroll-hint{position:relative;z-index:1}
+.hero-copy{ text-shadow:0 2px 24px rgba(0,0,0,.45) }
+.hero-visual{ isolation:isolate }
+@keyframes heroSilkFlow{
+  0%{transform:translate3d(0,2%,0) scale(1) rotate(-1deg)}
+  50%{transform:translate3d(0,-1%,0) scale(1.035) rotate(0deg)}
+  100%{transform:translate3d(0,-3%,0) scale(1.07) rotate(1deg)}
+}
+@media(max-width:800px){
+  .hero{padding-left:7%;padding-right:7%}
+  .hero:before{inset:-20% -45%}
+  .hero:after{inset:-16% -35%}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero:before,.hero:after{animation:none}
+}
