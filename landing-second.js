@@ -31,14 +31,14 @@ function renderInfographic(kind,index){const target=$("how-clip-graphic");if(!ta
  if(!selected)return;
  const stageMarkup=selected.html;
  const phrase=scenarios[kind].frames[index][3];
- const isolated='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="./styles.css"><style>'+libraryCss+'html,body{width:100%;height:100%;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}.stage{width:100%!important;height:100%!important;max-height:100%!important;aspect-ratio:16/10!important;display:grid;place-items:center;overflow:hidden!important;background:radial-gradient(120% 90% at 50% 0,rgba(75,115,190,.28),transparent 70%),#101522!important}.c{max-width:90%!important;max-height:90%!important;padding:12px 14px!important;border-radius:15px!important}</style></head><body><div class="stage">'+stageMarkup+'</div></body></html>';
+ const isolated='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="./styles.css"><style>'+libraryCss+'html,body{width:100%;height:100%;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}.stage{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;display:grid;place-items:center;overflow:visible!important;background:transparent!important;box-shadow:none!important}.c{width:auto!important;max-width:100%!important;max-height:100%!important;box-sizing:border-box!important;transform:scale(.88);transform-origin:center!important}</style></head><body><div class="stage">'+stageMarkup+'</div></body></html>';
  const previewFrame=document.createElement("iframe");previewFrame.className="how-infographic-frame";previewFrame.title="Инфографика сцены ClipVi";previewFrame.setAttribute("sandbox","allow-scripts allow-same-origin");previewFrame.srcdoc=isolated;target.appendChild(previewFrame);
  previewFrame.addEventListener("load",()=>{try{const doc=previewFrame.contentDocument;const small=doc.querySelector("small");if(small)small.textContent=phrase;const title=doc.querySelector(".c b");if(title&&title.textContent.length<24)title.textContent=scenarios[kind].frames[index][0];doc.querySelectorAll(".n").forEach(n=>{if(n.dataset.to)n.textContent=(n.dataset.pre||"")+n.dataset.to+(n.dataset.suf||"")});doc.querySelectorAll(".ty").forEach(n=>{if(n.dataset.t)n.textContent=n.dataset.t})}catch{}});
 }
 function renderSubtitle(kind,index){const data=scenarios[kind].frames[index],line=$("how-subtitle-line");if(!line)return;
  const words=data[1].split(/\s+/),preset=[2,3,1,5][index],accent=[2,3,4,1][index];
  const safe=s=>s.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
- line.className="subtitle-line";line.innerHTML=words.map((word,i)=>'<article class="accent-card kw-'+accent+' active" style="height:auto;min-width:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible"><span class="kw-text subtitle-word" style="font-size:clamp(17px,2.4vw,27px);animation-delay:'+(i*65)+'ms">'+safe(word)+'</span></article>').join("");
+ line.className="subtitle-line";line.innerHTML=words.map((word,i)=>'<article class="accent-card kw-'+accent+' active" style="height:auto;min-width:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible"><span class="kw-text subtitle-word" style="font-size:clamp(17px,2.4vw,27px);animation-delay:'+(i*380)+'ms">'+safe(word)+'</span></article>').join("");
  const demo=line.closest(".subtitle-demo");demo.className="subtitle-demo anim-"+preset;
  $("how-preview-eyebrow").textContent="СУБТИТРЫ · "+String(index+1).padStart(2,"0");
  $("how-preview-subtitle").textContent=data[2];
@@ -61,7 +61,7 @@ function activate(kind){const data=scenarios[kind];if(!data)return;const token=+
  $("how-progress-label").textContent=labels[i];$("how-progress-bar").style.width=((i+1)*25)+"%";$("how-progress-value").textContent=((i+1)*25)+"%";
  $("how-preview-stage").dataset.frame=String(i);$("how-scene-label").textContent="СЦЕНА 0"+(i+1)+" · "+["ЗАЦЕПКА","РАЗВИТИЕ","ДЕТАЛИ","ФИНАЛ"][i];$("how-scene-number").textContent="00:"+String((i+1)*7).padStart(2,"0");
  renderCurrentScene();root.querySelectorAll(".how-timeline i").forEach((x,n)=>x.classList.toggle("is-active",n<=i));
- await sleep(1750);if(token!==run)return;item.classList.remove("is-working");item.classList.add("is-done");
+ await sleep(7000);if(token!==run)return;item.classList.remove("is-working");item.classList.add("is-done");
  }
  $("how-status").textContent="РОЛИК СОБРАН";$("how-build-state").textContent="ГОТОВО";$("how-count").textContent="04 / 04";$("how-progress-label").textContent="Демонстрация завершена";$("how-preview-caption").textContent=data.caption;
  })();
