@@ -145,85 +145,29 @@ body{background:#050608}
 
 
 
-/* Sculpted iridescent silk: layered flowing ribbons around a dark center */
+/* Detailed 3D iridescent silk ribbon artwork */
 .hero{
-  width:100%;
-  max-width:none;
-  min-height:calc(100svh - 82px);
-  margin:0;
+  width:100%;max-width:none;min-height:calc(100svh - 82px);margin:0;
   padding-left:max(8%,calc((100vw - 1360px)/2));
   padding-right:max(8%,calc((100vw - 1360px)/2));
-  isolation:isolate;
-  overflow:hidden;
-  background:
-    radial-gradient(ellipse 35% 45% at 50% 50%,#000 0 58%,rgba(0,0,0,.92) 72%,transparent 100%),
-    #020208;
-}
-.hero:before,.hero:after{
-  content:"";
-  position:absolute;
-  z-index:-1;
-  pointer-events:none;
-  left:50%;
-  top:50%;
-  width:150%;
-  height:230%;
-  border-radius:50%;
-  transform:translate(-50%,-50%);
-  will-change:transform,background-position;
+  isolation:isolate;overflow:hidden;background:#020208;
 }
 .hero:before{
-  background:
-    conic-gradient(from 12deg at 50% 50%,
-      #05040d 0deg,#09051e 22deg,#21117d 38deg,#5635ff 48deg,
-      #b64aff 54deg,#f6a8ff 59deg,#48baff 64deg,#2520bd 72deg,
-      #07091c 88deg,#03030a 112deg,#08051c 138deg,#3020a8 154deg,
-      #7844ff 164deg,#e77bff 171deg,#a8d7ff 177deg,#2c5dff 184deg,
-      #09071e 202deg,#020208 230deg,#08051b 258deg,#3820bd 274deg,
-      #9b42ff 284deg,#f5b5ff 290deg,#4bbcff 296deg,#18106b 307deg,
-      #05040d 330deg,#05040d 360deg);
-  -webkit-mask:radial-gradient(ellipse 37% 27% at 50% 50%,transparent 0 89%,#000 98% 119%,transparent 132%);
-  mask:radial-gradient(ellipse 37% 27% at 50% 50%,transparent 0 89%,#000 98% 119%,transparent 132%);
-  filter:blur(8px) saturate(1.55);
-  animation:silkFoldA 24s cubic-bezier(.45,.05,.25,.95) infinite alternate;
+  content:"";position:absolute;z-index:-1;inset:-2%;
+  pointer-events:none;background:url("./silk-ribbons.svg") center center/cover no-repeat;
+  opacity:1;transform:scale(1.02);animation:silkArtworkDrift 22s ease-in-out infinite alternate;
 }
-.hero:after{
-  width:158%;
-  height:242%;
-  background:
-    conic-gradient(from 198deg at 50% 50%,
-      transparent 0deg,#17106c 18deg,#4c38f8 28deg,#b64dff 34deg,
-      #f7c5ff 38deg,#61caff 43deg,#2924c9 50deg,#07091b 65deg,
-      transparent 88deg,transparent 125deg,#15106a 145deg,#5d39ff 154deg,
-      #d65bff 160deg,#f6caff 165deg,#60c9ff 171deg,#2824bd 180deg,
-      transparent 198deg,transparent 235deg,#15106b 255deg,#5734f5 264deg,
-      #c34cff 270deg,#ffd0ff 275deg,#56c7ff 281deg,#211a9e 289deg,
-      transparent 310deg,transparent 360deg);
-  -webkit-mask:radial-gradient(ellipse 39% 29% at 50% 50%,transparent 0 89%,#000 97% 116%,transparent 130%);
-  mask:radial-gradient(ellipse 39% 29% at 50% 50%,transparent 0 89%,#000 97% 116%,transparent 130%);
-  filter:blur(2px) saturate(1.7);
-  mix-blend-mode:screen;
-  opacity:.92;
-  animation:silkFoldB 18s cubic-bezier(.4,0,.2,1) infinite alternate;
-}
+.hero:after{content:none}
 .hero-copy,.hero-visual,.scroll-hint{position:relative;z-index:1}
-.hero-copy{text-shadow:0 2px 24px rgba(0,0,0,.58)}
+.hero-copy{text-shadow:0 2px 24px rgba(0,0,0,.62)}
 .hero-visual{isolation:isolate}
-@keyframes silkFoldA{
-  0%{transform:translate(-50%,-50%) rotate(-12deg) scale(1.02,1.08)}
-  50%{transform:translate(-49%,-51%) rotate(2deg) scale(1.08,1.02)}
-  100%{transform:translate(-51%,-49%) rotate(15deg) scale(1.03,1.12)}
-}
-@keyframes silkFoldB{
-  0%{transform:translate(-51%,-49%) rotate(18deg) scale(1.08,1.02)}
-  50%{transform:translate(-50%,-50%) rotate(-3deg) scale(1.02,1.1)}
-  100%{transform:translate(-49%,-51%) rotate(-19deg) scale(1.1,1.03)}
+@keyframes silkArtworkDrift{
+  0%{transform:scale(1.02) translate3d(-.5%,.2%,0)}
+  50%{transform:scale(1.055) translate3d(.4%,-.3%,0)}
+  100%{transform:scale(1.025) translate3d(.1%,.5%,0)}
 }
 @media(max-width:800px){
-  .hero{padding-left:7%;padding-right:7%}
-  .hero:before{width:205%;height:190%}
-  .hero:after{width:215%;height:205%}
+ .hero{padding-left:7%;padding-right:7%}
+ .hero:before{inset:0;background-size:auto 100%;background-position:center}
 }
-@media(prefers-reduced-motion:reduce){
-  .hero:before,.hero:after{animation:none}
-}
+@media(prefers-reduced-motion:reduce){.hero:before{animation:none}}
