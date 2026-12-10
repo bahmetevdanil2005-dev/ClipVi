@@ -72,7 +72,19 @@ function cvApplyTheme(hex,palette,roles){
 function cvApplyLibraryColors(colors,roles=cvThemeRoles()){
  const root=document.documentElement;
  const colorAt=i=>colors[i%colors.length]||"#5577ee";const iconColors=Array.isArray(roles.icons)?roles.icons:colors,infoColors=Array.isArray(roles.infographic)?roles.infographic:colors;
- document.querySelectorAll(".background-stage").forEach((stage,i)=>{
+ const p1=colorAt(0),p2=colorAt(1),p3=colorAt(2),p4=colorAt(3);
+  let paletteStyle=document.getElementById("cv-library-palette-overrides");
+  if(!paletteStyle){paletteStyle=document.createElement("style");paletteStyle.id="cv-library-palette-overrides";document.head.appendChild(paletteStyle);}
+  paletteStyle.textContent=".background-stage{background:linear-gradient(145deg,"+p1+","+p2+")!important}"+
+   ".background-stage.s1 .layer{background-image:linear-gradient(to right,"+p1+"88 2px,transparent 2px),linear-gradient(to bottom,"+p2+"88 2px,transparent 2px)!important}"+
+   ".background-stage.s2 .layer:before{background:repeating-conic-gradient(from 0deg at 50% 50%,"+p1+"55 0deg 1.6deg,transparent 1.6deg 8deg)!important}"+
+   ".background-stage.s3 .layer{background-image:radial-gradient(circle,"+p2+" 2.4px,transparent 3.1px)!important}"+
+   ".background-stage.s4 svg [stroke]{stroke:"+p1+"!important}"+
+   ".background-stage.s5 .layer:before{background:repeating-linear-gradient(45deg,transparent 0 22px,"+p1+"66 22px 25px,transparent 25px 48px)!important}"+
+   ".background-stage.s6 .layer{background:conic-gradient(from 0deg at 50% 50%,"+p1+" 0deg,"+p2+" 90deg,"+p3+" 180deg,"+p4+" 270deg,"+p1+" 360deg)!important}"+
+   ".background-stage.s7 .cell,.background-stage.s8 .cell,.background-stage.s9 .cell{background:"+p2+"!important}"+
+   ".background-stage.s10 .layer{background:radial-gradient(ellipse 60% 50% at 30% 40%,"+p1+"bb,transparent 60%),radial-gradient(ellipse 60% 50% at 70% 60%,"+p2+"aa,transparent 60%),radial-gradient(ellipse 60% 50% at 50% 80%,"+p3+"bb,transparent 60%)!important}";
+  document.querySelectorAll(".background-stage").forEach((stage,i)=>{
   stage.style.setProperty("background","linear-gradient(145deg,"+colorAt(i)+","+colorAt(i+1)+")","important");
   stage.style.setProperty("--bg-accent",colorAt(i));
   stage.style.setProperty("--bg-accent-2",colorAt(i+1));
@@ -957,7 +969,7 @@ function startBackgroundCanvases(){
   resize();canvas._resize=resize;
   function draw(){
    if(!backgroundRunning)return;
-   const palette=(()=>{try{return JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")}catch(_){return []}})();
+   const palette=cvRolePalette("icons",JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]"))
    const c1=palette[0]||"#5577ee",c2=palette[1]||c1;
    const rgb=hex=>{const h=hex.replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(",")};
    if(effect===12||effect===13||effect===14||effect===11)ctx.clearRect(0,0,w,h);
