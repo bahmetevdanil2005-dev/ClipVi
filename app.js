@@ -81,7 +81,14 @@ function cvApplyLibraryColors(colors){
  });
  document.querySelectorAll(".background-stage svg [stroke]").forEach((el,i)=>el.setAttribute("stroke",colorAt(i)));
  document.querySelectorAll(".icon-library-art").forEach((el,i)=>{el.style.setProperty("color",colorAt(i),"important");el.style.setProperty("--icon-color",colorAt(i));});
- document.querySelectorAll(".icon-library-art iconify-icon").forEach((el,i)=>{el.style.setProperty("color",colorAt(i),"important");el.style.setProperty("filter","drop-shadow(0 0 7px "+colorAt(i)+"66)");});
+ document.querySelectorAll(".icon-library-art").forEach((wrap,i)=>{
+  const color=colorAt(i),svg=wrap.querySelector("svg.icon-library-svg");
+  if(svg){
+   svg.querySelectorAll("[fill]").forEach(el=>{const v=el.getAttribute("fill");if(v&&v!=="none")el.setAttribute("fill",color);});
+   svg.querySelectorAll("[stroke]").forEach(el=>{const v=el.getAttribute("stroke");if(v&&v!=="none")el.setAttribute("stroke",color);});
+   svg.style.color=color;svg.style.filter="drop-shadow(0 0 7px "+color+"66)";
+  }
+ });
  document.querySelectorAll(".icon-library-card").forEach((el,i)=>el.style.setProperty("--icon-accent",colorAt(i)));
  document.querySelectorAll("#library-icon-panel svg").forEach((svg,i)=>{
   svg.querySelectorAll("[fill]").forEach((el,j)=>{if(el.getAttribute("fill")!=="none")el.setAttribute("fill",colorAt(i+j));});
@@ -1222,7 +1229,15 @@ function renderIconCatalog(){
  iconGrid.innerHTML="";
  filtered.forEach((item,index)=>{
   const card=document.createElement("button");card.type="button";card.className="icon-library-card";card.style.setProperty("--icon-delay",Math.min(index%30,29)*18+"ms");
-  card.innerHTML='<span class="icon-library-art"><iconify-icon icon="'+ICON_SET+':'+item.name+'" fallback="mdi:shape-outline"></iconify-icon></span><span class="icon-library-name">'+item.name.replace(/-/g," ")+'</span><span class="icon-library-topic">'+item.category+'</span>';
+  const art=document.createElement("span");art.className="icon-library-art";
+   const iconWrap=document.createElement("span");iconWrap.className="icon-library-svg";art.appendChild(iconWrap);
+   const palette=(()=>{try{return JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")}catch(_){return []}})();
+   const iconColor=palette.length?palette[index%palette.length]:(localStorage.getItem("clipvi-video-accent")||"#5577ee");
+   fetch("https://api.iconify.design/"+ICON_SET+"/"+encodeURIComponent(item.name)+".svg?color="+encodeURIComponent(iconColor))
+    .then(r=>r.ok?r.text():"").then(svgText=>{if(!svgText||!svgText.includes("<svg"))return;iconWrap.innerHTML=svgText;const svg=iconWrap.querySelector("svg");if(!svg)return;svg.classList.add("icon-library-svg");svg.setAttribute("width","27");svg.setAttribute("height","27");svg.querySelectorAll("[fill]").forEach(el=>{if(el.getAttribute("fill")!=="none")el.setAttribute("fill",iconColor)});svg.querySelectorAll("[stroke]").forEach(el=>{if(el.getAttribute("stroke")!=="none")el.setAttribute("stroke",iconColor)});});
+   card.appendChild(art);
+   const name=document.createElement("span");name.className="icon-library-name";name.textContent=item.name.replace(/-/g," ");card.appendChild(name);
+   const topic=document.createElement("span");topic.className="icon-library-topic";topic.textContent=item.category;card.appendChild(topic);
   card.addEventListener("click",()=>{
    iconGrid.querySelectorAll(".icon-library-card.selected").forEach(old=>old.classList.remove("selected"));
    card.classList.add("selected");
