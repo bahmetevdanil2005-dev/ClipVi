@@ -441,7 +441,18 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     if(labelNodes.length&&phrase)labelNodes[0].textContent=phrase.slice(0,42);
     const titleNode=stage.querySelector(".c b");
     if(titleNode&&phrase&&titleNode.textContent.length<24)titleNode.textContent=phrase.slice(0,28);
-    const css=[...doc.querySelectorAll("style")].map(x=>x.textContent).join("\n");
+    const infoPalette=cvRolePalette("infographic",cvRolePalette("background",["#5577ee"]));
+    let infoColorIndex=0;
+    const recolorInfo=value=>String(value||"").replace(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi,token=>{
+      let r,g,b,a=null;
+      if(token[0]==="#"){let h=token.slice(1);if(h.length===3||h.length===4)h=h.split("").map(x=>x+x).join("");r=parseInt(h.slice(0,2),16);g=parseInt(h.slice(2,4),16);b=parseInt(h.slice(4,6),16);if(h.length===8)a=parseInt(h.slice(6,8),16)/255;}
+      else{const v=token.match(/[\d.]+/g)||[];r=+v[0];g=+v[1];b=+v[2];if(v.length>3)a=+v[3];}
+      if(!Number.isFinite(r)||!Number.isFinite(g)||!Number.isFinite(b)||Math.max(r,g,b)-Math.min(r,g,b)<22)return token;
+      const c=infoPalette[infoColorIndex++%infoPalette.length],rr=parseInt(c.slice(1,3),16),gg=parseInt(c.slice(3,5),16),bb=parseInt(c.slice(5,7),16);
+      return token[0]==="#"?(a===null?c:"rgba("+rr+","+gg+","+bb+","+a+")"):"rgba("+rr+","+gg+","+bb+","+(a===null?1:a)+")";
+    });
+    const css=recolorInfo([...doc.querySelectorAll("style")].map(x=>x.textContent).join("\n"));
+    [...stage.querySelectorAll("*")].forEach(el=>{for(const attr of ["style","fill","stroke","color","stop-color"]){const v=el.getAttribute(attr);if(v)el.setAttribute(attr,recolorInfo(v));}});
     const markup=stage.outerHTML;
     const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="640" height="400"><foreignObject x="0" y="0" width="640" height="400"><xhtml:div style="width:640px;height:400px;overflow:hidden;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)"><xhtml:style>'+css+'</xhtml:style>'+markup+'</xhtml:div></foreignObject></svg>';
     const img=new Image();img.onload=()=>{infographicImages.set(key,img);paint(audio.currentTime||0);};img.onerror=()=>{infographicImages.delete(key);console.warn("ClipVi: не удалось отобразить шаблон инфографики",selected.name);};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
