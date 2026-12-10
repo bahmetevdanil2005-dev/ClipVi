@@ -146,7 +146,7 @@ const toDataUrl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.res
 const WARM=[];
 function getImg(key,loader,done){if(key in IMG)return IMG[key];IMG[key]=null;(async()=>{try{IMG[key]=await loader()||false}catch(_){IMG[key]=false}if(IMG[key]&&String(IMG[key]).startsWith("data:")){const w=new Image();w.src=IMG[key];WARM.push(w);try{await w.decode()}catch(_){}}done&&done()})();return null}
 const SET=()=>typeof ICON_SET!=="undefined"?ICON_SET:"line-md";
-const iconSvg=(n,done)=>getImg("s:"+n,async()=>{const r=await fetch("https://api.iconify.design/"+SET()+"/"+encodeURIComponent(n)+".svg?color=%232563eb");if(!r.ok)return null;const t=await r.text();return /<svg/.test(t)?t.replace(/<svg([^>]*)>/,(m,x)=>"<svg"+x.replace(/\s(width|height)="[^"]*"/g,"")+">"):null},done);
+const iconSvg=(n,done)=>getImg("s:"+n,async()=>{const palette=ACTIVE_THEME_PALETTE.length?ACTIVE_THEME_PALETTE:["#5577ee"];const color=palette[0];const r=await fetch("https://api.iconify.design/"+SET()+"/"+encodeURIComponent(n)+".svg?color="+encodeURIComponent(color));if(!r.ok)return null;const t=await r.text();return /<svg/.test(t)?t.replace(/<svg([^>]*)>/,(m,x)=>"<svg"+x.replace(/\s(width|height)="[^"]*"/g,"")+">"):null},done);
 function logoUrl(name,done){return getImg("b:"+name.toLowerCase(),async()=>{
   const r=window.clipviLogoSources?await window.clipviLogoSources(name):null,list=r?(r.user?[r.user]:(r.urls||[])):[],W=typeof WORKER_URL!=="undefined"?WORKER_URL:"";
   for(const u of list){try{const res=await fetch(r.user?u:W+"/logo?u="+encodeURIComponent(u));if(!res.ok)continue;const b=await res.blob(),d=await toDataUrl(b);if(d)return d}catch(_){}}return null},done)}
