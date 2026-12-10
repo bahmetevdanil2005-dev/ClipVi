@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./landing.css?v=5">
-<link rel="stylesheet" href="./landing-features.css?v=5">
+<link rel="stylesheet" href="./landing-features.css?v=6">
 <script src="./landing.js?v=3" defer></script>
-<script src="./landing-features.js?v=3" defer></script>
+<script src="./landing-features.js?v=4" defer></script>
 
 </head>
 <body>
@@ -55,14 +55,16 @@
   <div class="cap-grid">
    <article class="cap-card cap-script">
     <div class="cap-visual cap-script-visual">
-     <div class="script-split">
-      <div class="script-side">
-       <div class="demo-window-top"><span></span><span></span><span></span><b>СОЗДАНИЕ ПРОЕКТА</b></div>
-       <label>ТЕМА И ЗАДАЧА</label><div class="prompt-field"><span id="cap-prompt-text"></span><i></i></div>
+     <div class="script-demo-stage" id="cap-script-stage">
+      <div class="script-center-panel" id="cap-script-panel">
+       <div class="demo-window-top"><span></span><span></span><span></span><b>НОВЫЙ ПРОЕКТ</b></div>
+       <label>О ЧЁМ БУДЕТ ВАШЕ ВИДЕО?</label>
+       <div class="prompt-field"><span id="cap-prompt-text"></span><i></i></div>
        <div class="prompt-meta"><span>40 секунд</span><span>9:16</span><span>1080p</span></div>
-       <div class="script-status"><i></i> СЦЕНАРИЙ ГОТОВИТСЯ</div>
+       <button class="cap-create-button" id="cap-create-button" type="button">Создать видео <span>→</span></button>
       </div>
-      <div class="video-side">
+      <div class="cap-demo-cursor" id="cap-demo-cursor" aria-hidden="true"><i></i></div>
+      <div class="video-side" id="cap-video-side" aria-hidden="true">
        <div class="video-placeholder">
         <div class="video-placeholder-screen"><div class="video-play">▶</div></div>
         <div class="video-controls"><span>▶</span><i><b></b></i><small>00:00 / 00:40</small><span>⚙</span><span>⛶</span></div>
@@ -71,7 +73,7 @@
       </div>
      </div>
     </div>
-    <div class="cap-card-copy"><span class="cap-index">01 / СЦЕНАРИЙ</span><h3>От промта до видео</h3><p>Опиши тему и подачу ролика. ClipVi формирует сценарий по сегментам и собирает проект — здесь показан пример запроса и окно предпросмотра.</p></div>
+    <div class="cap-card-copy"><span class="cap-index">01 / СЦЕНАРИЙ</span><h3>От промта до видео</h3><p>Опиши идею — курсор нажимает «Создать видео», и появляется окно предпросмотра.</p></div>
    </article>
    <article class="cap-card cap-subtitles">
     <div class="cap-visual cap-subtitle-visual">
