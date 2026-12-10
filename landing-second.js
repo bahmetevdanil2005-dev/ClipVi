@@ -46,7 +46,7 @@ function renderSubtitle(kind,index){const data=scenarios[kind].frames[index],lin
 function renderCurrentScene(){renderInfographic(activeKind,activeScene);renderSubtitle(activeKind,activeScene)}
 function activate(kind){const data=scenarios[kind];if(!data)return;const token=++run;activeKind=kind;activeScene=0;
  root.querySelectorAll(".how-scenario").forEach(b=>b.classList.toggle("is-active",b.dataset.kind===kind));
- $("how-preview-name").textContent=data.name.toUpperCase();$("how-preview-stage").dataset.kind=kind;$("how-preview-stage").dataset.frame="0";
+ $("how-preview-name").textContent=data.name.toUpperCase();$("how-preview-stage").dataset.kind=kind;$("how-preview-stage").dataset.frame="0";$("how-preview-caption").textContent="Собираем четыре сцены выбранного формата…";
  $("how-prompt").innerHTML='<span class="how-placeholder">Здесь появится идея для видео...</span>';
  $("how-status").textContent="ФОРМИРУЕМ ЗАПРОС";$("how-count").textContent="01 / 04";$("how-build-state").textContent="ОЖИДАНИЕ";
  $("how-prompt-hint").textContent="Заполняем запрос по выбранной теме";$("how-progress-bar").style.width="0%";$("how-progress-value").textContent="0%";$("how-progress-label").textContent="Анализируем идею";
