@@ -625,7 +625,7 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
       ctx.save();ctx.globalAlpha=visualAlpha;ctx.translate(visualCenterX,visualCenterY);
       ctx.rotate(Math.sin(time*1.6)*.055);
       ctx.scale((.72+.28*visualIntro)*pulse,(.72+.28*visualIntro)*pulse);
-      ctx.shadowColor="rgba(37,99,235,.25)";ctx.shadowBlur=w*.02;
+      ctx.shadowColor="rgba("+c1+",.25)";ctx.shadowBlur=w*.02;
       ctx.drawImage(currentVisual.image,-iconSize/2,-iconSize/2,iconSize,iconSize);
       ctx.restore();
     }
@@ -943,7 +943,7 @@ function startBackgroundCanvases(){
     }
     ctx.globalCompositeOperation="source-atop";
     const shift1=(t*60)%(w*2)-w,grad1=ctx.createLinearGradient(shift1,0,shift1+w,0);
-    grad1.addColorStop(0,"rgba(147, 197, 253, 0)");grad1.addColorStop(.5,"rgba("+rgb(c2)+", 0.85)");grad1.addColorStop(1,"rgba(147, 197, 253, 0)");ctx.fillStyle=grad1;ctx.fillRect(0,0,w,h);
+    grad1.addColorStop(0,"rgba("+rgb(c2)+", 0)");grad1.addColorStop(.5,"rgba("+rgb(c2)+", 0.85)");grad1.addColorStop(1,"rgba("+rgb(c2)+", 0)");ctx.fillStyle=grad1;ctx.fillRect(0,0,w,h);
     const shift2=(-t*35)%(w*2),grad2=ctx.createLinearGradient(shift2,0,shift2+w,0);
     grad2.addColorStop(0,"rgba("+rgb(c2)+", 0)");grad2.addColorStop(.5,"rgba("+rgb(c2)+", 0.9)");grad2.addColorStop(1,"rgba("+rgb(c2)+", 0)");ctx.fillStyle=grad2;ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation="source-over";t+=.025;
    }else if(effect===12){
