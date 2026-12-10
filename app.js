@@ -635,18 +635,16 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
     }
     ctx.translate(textCenterX,h*.5+offsetY);ctx.rotate(rotate);ctx.scale(scale,scaleY);
     if(blur)ctx.filter="blur("+blur+"px)";
-    const style=plan.accent||"Градиентный текст";
-    ctx.shadowColor="transparent";ctx.shadowBlur=0;
-    const libraryAccent=isKeyword?((active?.index||0)%11)+1:0;
-    const libraryWord=isKeyword?makeLibraryWordImage(word,preset,libraryAccent):null;
-    if(libraryWord?.complete&&libraryWord.naturalWidth){
-      const wordWidth=Math.min(textMaxWidth,Math.max(fittedWord*.7,ctx.measureText(word).width*1.22));
-      const wordHeight=fittedWord*1.65;
-      ctx.drawImage(libraryWord,-wordWidth/2,-wordHeight/2,wordWidth,wordHeight);
-    }else{
-      ctx.fillStyle="#111827";ctx.fillText(word,0,0,textMaxWidth);
-      if(isKeyword&&libraryWord)libraryWord.onload=()=>paint(audio.currentTime||0);
-    }
+    const segmentAccents=new Set((project.script.segments[active?.index]?.accents||[]).map(x=>String(x).trim().toLocaleUpperCase("ru-RU")));
+    const isAccent=isKeyword||segmentAccents.has(String(words[wordIndex]||"").trim().toLocaleUpperCase("ru-RU"));
+    ctx.shadowColor=isAccent?"rgba(105,145,255,.9)":"rgba(0,0,0,.35)";
+    ctx.shadowBlur=isAccent?Math.max(8,fittedWord*.16):Math.max(2,fittedWord*.035);
+    if(isAccent){
+      const grad=ctx.createLinearGradient(0,-fittedWord*.55,0,fittedWord*.55);
+      grad.addColorStop(0,"#ffffff");grad.addColorStop(.48,"#a9c2ff");grad.addColorStop(1,"#5b83ff");
+      ctx.fillStyle=grad;
+    }else ctx.fillStyle="#ffffff";
+    ctx.fillText(word,0,0,textMaxWidth);
     ctx.restore();
 
     // Показываем исходный шаблон из библиотеки ClipVi без собственной перерисовки.
