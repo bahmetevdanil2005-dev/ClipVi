@@ -900,6 +900,7 @@ backgroundNames.forEach((name,index)=>{
  const label=document.createElement("span");label.className="background-card-label";label.textContent=String(index+1).padStart(2,"0")+" · "+name;
  stage.appendChild(label);card.appendChild(stage);backgroundGrid.appendChild(card);
 });
+try{const saved=JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]");if(saved.length)cvApplyLibraryColors(saved);}catch(_){}
 function stopBackgroundCanvases(){
  backgroundRunning=false;
  backgroundCanvases.forEach(canvas=>{if(canvas._raf)cancelAnimationFrame(canvas._raf);canvas._raf=0;});
