@@ -205,12 +205,28 @@ let ACTIVE_THEME_FILTER="";
 let ACTIVE_THEME_PALETTE=["#5577ee"];
 const SHEETS=new Map();
 function sheet(css){let h=SHEETS.get(css);if(h===undefined){try{h=new CSSStyleSheet();h.replaceSync(css)}catch(_){h=null}SHEETS.set(css,h)}return h}
-function makeItem(css,node){
+function makeItem(css,node,recolor=true){
   const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform";
   let colorIndex=0;
-  css=String(css||"").replace(/#2563eb/gi,()=>ACTIVE_THEME_PALETTE[(colorIndex++)%ACTIVE_THEME_PALETTE.length]||"#5577ee");
-  css=css.replace(/rgba\(37,\s*99,\s*235,/gi,()=>{const c=ACTIVE_THEME_PALETTE[(colorIndex++)%ACTIVE_THEME_PALETTE.length]||"#5577ee";return "rgba("+parseInt(c.slice(1,3),16)+","+parseInt(c.slice(3,5),16)+","+parseInt(c.slice(5,7),16)+","});
-  node.querySelectorAll&&node.querySelectorAll("*").forEach(el=>{for(const attr of ["fill","stroke","color","stop-color"]){const v=el.getAttribute(attr);if(v&&/^(#2563eb|rgb\(37,\s*99,\s*235\))$/i.test(v))el.setAttribute(attr,ACTIVE_THEME_PALETTE[(colorIndex++)%ACTIVE_THEME_PALETTE.length]||"#5577ee");}});
+  const palette=ACTIVE_THEME_PALETTE.length?ACTIVE_THEME_PALETTE:["#5577ee"];
+  const pick=()=>palette[(colorIndex++)%palette.length];
+  const recolorValue=value=>String(value||"").replace(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi,token=>{
+    let r,g,b,a=null;
+    if(token[0]==="#"){let h=token.slice(1);if(h.length===3||h.length===4)h=h.split("").map(x=>x+x).join("");r=parseInt(h.slice(0,2),16);g=parseInt(h.slice(2,4),16);b=parseInt(h.slice(4,6),16);if(h.length===8)a=parseInt(h.slice(6,8),16)/255;}
+    else{const v=token.match(/[\d.]+/g)||[];r=+v[0];g=+v[1];b=+v[2];if(v.length>3)a=+v[3];}
+    if(!Number.isFinite(r)||!Number.isFinite(g)||!Number.isFinite(b)||Math.max(r,g,b)-Math.min(r,g,b)<22)return token;
+    const c=pick(),rr=parseInt(c.slice(1,3),16),gg=parseInt(c.slice(3,5),16),bb=parseInt(c.slice(5,7),16);
+    if(token.startsWith("#"))return a===null?c:("rgba("+rr+","+gg+","+bb+","+a+")");
+    return "rgba("+rr+","+gg+","+bb+","+(a===null?1:a)+")";
+  });
+  css=String(css||"");
+  if(recolor){
+    css=recolorValue(css);
+    const all=[node,...(node.querySelectorAll?[...node.querySelectorAll("*")]:[])];
+    all.forEach(el=>{
+      for(const attr of ["fill","stroke","color","stop-color","style"]){const v=el.getAttribute&&el.getAttribute(attr);if(v)el.setAttribute(attr,recolorValue(v));}
+    });
+  }
   const sr=host.attachShadow({mode:"open"}),sh=sheet(css+"\n:host{display:block;contain:layout style}");
   if(sh&&"adoptedStyleSheets" in sr){sr.adoptedStyleSheets=[sh];sr.append(node)}else{const st=document.createElement("style");st.textContent=css+"\n:host{display:block}";sr.append(st,node)}
   return{host,sr,css,node,box:{x:0,y:0,s:1},meta:null,refresh:true};
