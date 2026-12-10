@@ -37,38 +37,52 @@
   }
   if(createButton)createButton.addEventListener("click",event=>event.preventDefault());
 
-  // Demonstrate the actual subtitle animation presets and accent-card styles from the ClipVi library.
+  // Reuse the library's first subtitle preset and five original accent styles.
   const subtitle=root.querySelector("#cap-subtitle-demo");
+  const accentShelf=root.querySelector("#cap-accent-library");
   if(subtitle){
-    const words=[
-      ["Слова",false,2],["появляются",false,2],["в",false,1],["ритме",true,3],
-      ["вашего",false,1],["видео",true,5],["—",false,1],["с",false,2],
-      ["акцентами",true,7]
-    ];
-    let index=0;
-    const showWord=()=>{
-      const [word,accent,preset]=words[index];
-      subtitle.innerHTML="";
-      subtitle.className="subtitle-live-demo subtitle-demo anim-"+preset;
-      const node=document.createElement("span");
-      node.className="subtitle-word";
-      node.textContent=word;
-      if(accent){
-        const card=document.createElement("span");
-        card.className="accent-card kw-"+([3,5,7][index%3])+" is-demo-active";
-        const text=document.createElement("span");
-        text.className="kw-text";
-        text.textContent=word;
-        card.appendChild(text);
-        node.textContent="";
-        node.appendChild(card);
-      }
-      subtitle.appendChild(node);
-      requestAnimationFrame(()=>node.classList.add("is-visible"));
-      index=(index+1)%words.length;
+    const phrase="Создавайте магию в каждом кадре";
+    let phraseIndex=0;
+    const showSubtitle=()=>{
+      const line=document.createElement("div");
+      line.className="subtitle-line";
+      phrase.split(" ").forEach((word,index)=>{
+        const span=document.createElement("span");
+        span.className="subtitle-word";
+        span.textContent=word;
+        span.style.animationDelay=(index*.08)+"s";
+        line.appendChild(span);
+      });
+      subtitle.replaceChildren(line);
+      phraseIndex++;
     };
-    showWord();
-    setInterval(showWord,1150);
+    showSubtitle();
+    window.setInterval(showSubtitle,2800);
+  }
+  if(accentShelf){
+    const libraryAccents=[
+      ["Линия со свечением",1],
+      ["Градиентный текст",2],
+      ["Неоновое свечение",3],
+      ["Маркер сбоку",4],
+      ["Объёмный Pop",5]
+    ];
+    libraryAccents.forEach(([name,number])=>{
+      const card=document.createElement("article");
+      card.className="accent-card kw-"+number;
+      const label=document.createElement("span");
+      label.className="kw-text";
+      label.textContent=name;
+      card.appendChild(label);
+      accentShelf.appendChild(card);
+    });
+    let activeAccent=0;
+    const activateAccent=()=>{
+      [...accentShelf.children].forEach((card,index)=>card.classList.toggle("is-demo-active",index===activeAccent));
+      activeAccent=(activeAccent+1)%accentShelf.children.length;
+    };
+    activateAccent();
+    window.setInterval(activateAccent,1500);
   }
 
   // Cycle through real UI library examples one at a time. Siri orb is skipped; Windows Folder is shown instead.
