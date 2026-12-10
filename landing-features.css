@@ -245,3 +245,29 @@
 .cap-subtitle-visual #cap-subtitle-demo .subtitle-line{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:0;width:100%;height:100%;padding:0 12px;font-size:clamp(30px,4vw,48px);font-weight:900;line-height:1.1;letter-spacing:-.04em}
 .cap-subtitle-visual #cap-subtitle-demo .subtitle-word{display:inline-block;opacity:0;transform:translateY(15px);animation:promo-word-in .48s cubic-bezier(.2,.8,.2,1) forwards;white-space:nowrap}
 @media(max-width:620px){.cap-subtitle-visual #cap-subtitle-demo .subtitle-line{font-size:clamp(24px,7vw,36px)}}
+
+
+/* Large single-line words with an adaptive size and an accent on every fifth word. */
+.cap-subtitle-visual #cap-subtitle-demo .subtitle-line{
+  display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;
+  width:100%;height:100%;padding:0 20px;white-space:nowrap;overflow:hidden;
+  font-size:clamp(38px,5vw,76px);line-height:1;letter-spacing:-.055em;
+}
+.cap-subtitle-visual #cap-subtitle-demo .subtitle-word{
+  display:inline-block;flex:0 0 auto;max-width:100%;white-space:nowrap;
+  font-size:76px;font-weight:900;line-height:1;letter-spacing:-.055em;
+  animation:promo-word-in .48s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.cap-subtitle-visual #cap-subtitle-demo .subtitle-word-accent{
+  color:#dce6ff;
+  text-shadow:0 0 12px rgba(111,148,255,.9),0 0 30px rgba(79,116,239,.55);
+  position:relative;
+}
+.cap-subtitle-visual #cap-subtitle-demo .subtitle-word-accent:after{
+  content:"";position:absolute;left:2%;right:2%;bottom:-.13em;height:.065em;
+  border-radius:99px;background:linear-gradient(90deg,#5577ee,#c6d5ff,#5577ee);
+  box-shadow:0 0 15px rgba(112,151,255,.75);
+}
+@media(max-width:620px){
+  .cap-subtitle-visual #cap-subtitle-demo .subtitle-line{padding:0 12px}
+}
