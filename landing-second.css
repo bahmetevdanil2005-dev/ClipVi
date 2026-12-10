@@ -262,3 +262,24 @@
 .how-info-edu .edu-meter i{display:block;width:76%;height:100%;border-radius:99px;background:linear-gradient(90deg,#4389e8,#8db9f5)}
 .how-preview-content{z-index:2}
 .how-preview-bottom{z-index:3}
+
+/* Preview rebuilt as isolated ClipVi scenes: one infographic and one subtitle layer at a time. */
+.how-preview-stage{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:0!important;min-height:430px!important;height:430px!important;padding:20px 22px 38px!important;overflow:hidden!important;background:#080b12!important}
+.how-library-background{opacity:1!important;z-index:0!important}
+.how-preview-noise{display:none!important}
+.how-scene-visual{position:relative!important;z-index:1!important;display:grid!important;place-items:center!important;flex:1 1 58%!important;min-height:0!important;width:100%!important;padding:0!important}
+.how-real-infographic{width:min(100%,390px)!important;height:100%!important;min-height:0!important;display:grid!important;place-items:center!important;overflow:hidden!important}
+.how-real-infographic>.stage{width:100%!important;height:100%!important;max-height:210px!important;aspect-ratio:16/10!important;display:grid!important;place-items:center!important;overflow:hidden!important;border-radius:16px!important;background:radial-gradient(120% 90% at 50% 0,rgba(75,115,190,.28),transparent 70%),#101522!important}
+.how-real-infographic .c{max-width:90%!important;max-height:90%!important;padding:12px 14px!important;border-radius:15px!important}
+.how-infographic-loading{font-size:11px;color:#7e9bc6}
+.how-real-subtitles{position:relative!important;z-index:2!important;flex:0 0 116px!important;width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;text-align:center!important;padding:8px 8px 2px!important;border-top:1px solid rgba(255,255,255,.13)!important;background:linear-gradient(180deg,rgba(5,9,17,.15),rgba(5,9,17,.88))!important}
+.how-subtitle-kicker{font:800 8px Montserrat,sans-serif!important;letter-spacing:1.6px!important;color:#8fbaff!important}
+.how-real-subtitles .subtitle-demo{width:100%!important;height:auto!important;min-height:42px!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important;padding:0 5px!important}
+.how-real-subtitles .subtitle-line{position:relative!important;width:100%!important;padding:0!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:.22em!important;color:#fff!important;font:900 clamp(17px,2.4vw,27px)/1.15 Montserrat,sans-serif!important}
+.how-real-subtitles .subtitle-word{display:inline-block!important;opacity:1!important;font-weight:900!important;color:#fff!important;text-shadow:0 3px 14px #000b!important}
+.how-real-subtitles .accent-card .kw-text{padding:1px 3px!important;font-weight:900!important}
+.how-real-subtitles p{max-width:95%!important;margin:0!important;color:#c5d2e6!important;font:600 9px/1.35 Montserrat,sans-serif!important}
+.how-preview-bottom{z-index:3!important;bottom:12px!important;left:22px!important;right:22px!important;color:#8fa4c4!important}
+.how-infographic-source{position:absolute!important;width:1px!important;height:1px!important;left:-9999px!important;top:-9999px!important;border:0!important;visibility:hidden!important}
+.how-timeline-head,.how-timeline{display:none!important}
+@media(max-width:600px){.how-preview-stage{height:390px!important;min-height:390px!important;padding:14px 12px 34px!important}.how-real-infographic>.stage{max-height:185px!important}.how-real-subtitles{flex-basis:108px!important}.how-preview-bottom{left:12px!important;right:12px!important}}
