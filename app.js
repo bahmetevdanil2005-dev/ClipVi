@@ -124,18 +124,22 @@ function cvInitTheme(){
  document.querySelectorAll("[data-theme-role]").forEach(input=>{const role=input.dataset.themeRole,saved=cvRolePalette(role,[]);if(saved.length)input.value=saved[0];input.addEventListener("input",()=>{const roles=cvThemeRoles();roles[role]=[input.value];cvApplyTheme(localStorage.getItem("clipvi-video-accent")||input.value,JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]"),roles);});});
   file?.addEventListener("change",()=>{
   const image=file.files&&file.files[0];if(!image)return;
+  const note=document.getElementById("cv-theme-note"),preview=document.getElementById("cv-theme-image-preview");
+  if(!image.type.startsWith("image/")){if(note)note.textContent="Выбери файл изображения (PNG, JPG или WebP).";file.value="";return;}
   const url=URL.createObjectURL(image),img=new Image();
   img.onload=()=>{try{
-   const colors=cvExtractPalette(img);
+   const roles=cvExtractPalette(img);
+   if(!roles||!roles.background||!roles.background.length)throw new Error("Palette extraction failed");
    localStorage.removeItem("clipvi-video-background-image");
-   cvApplyTheme(colors[0],colors);
-   const note=document.getElementById("cv-theme-note");if(note)note.textContent="Цвета фото применены к фонам видео и добавлены в Библиотеку.";
-  }catch(e){const note=document.getElementById("cv-theme-note");if(note)note.textContent="Не удалось обработать фото. Попробуйте изображение меньшего размера.";}
-  URL.revokeObjectURL(url);file.value="";
+   cvApplyTheme(roles.background[0],roles.background,roles);
+   if(preview){preview.src=url;preview.hidden=false;preview.alt="Загруженное изображение для цветовой палитры";}
+   if(note)note.textContent="Фото загружено. Цвета подобраны отдельно для фонов, иконок, субтитров и инфографики.";
+  }catch(e){URL.revokeObjectURL(url);if(note)note.textContent="Не удалось обработать фото. Попробуй JPG или PNG меньшего размера.";}
+  file.value="";
   };
-  img.onerror=()=>{URL.revokeObjectURL(url);file.value="";};img.src=url;
- });
-}
+  img.onerror=()=>{URL.revokeObjectURL(url);if(note)note.textContent="Не удалось открыть изображение. Попробуй другой файл.";file.value="";};
+  img.src=url;
+ });}
 cvInitTheme();
 
 let selectedFormat="vertical";
