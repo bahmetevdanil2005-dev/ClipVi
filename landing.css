@@ -181,3 +181,38 @@ body{background:#050608}
 .hero:before,.hero:after{display:none!important;content:none!important}
 .hero-copy,.hero-visual,.scroll-hint{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.hero-background-video{visibility:hidden}}
+
+
+/* Stronger hero typography contrast over the moving video */
+.hero h1 .gradient-word{
+  background:linear-gradient(105deg,#ffffff 0%,#d9edff 24%,#75baff 58%,#3b83ff 82%,#c2e6ff 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 18px rgba(32,112,255,.55));
+  animation:heroWordShine 7s ease-in-out infinite alternate;
+}
+@keyframes heroWordShine{
+  from{background-position:0% 50%}
+  to{background-position:100% 50%}
+}
+/* Small labels stay crisp and readable against the video */
+.hero .eyebrow{
+  color:#e0eaff;font-size:10px;font-weight:800;
+  letter-spacing:1.6px;text-shadow:0 2px 12px rgba(0,0,0,.95);
+}
+.hero .hero-lead{color:#e0e6f0;text-shadow:0 2px 14px rgba(0,0,0,.95)}
+.hero .hero-proof{
+  color:#e0eaff;font-size:10px;font-weight:700;letter-spacing:.45px;
+  text-shadow:0 2px 12px rgba(0,0,0,.95);
+}
+.hero .mock-head,.hero .mock-bottom,.hero .mock-kicker,
+.hero .timeline-label,.hero .art-copy small,.hero .art-copy span,
+.hero .scroll-hint{
+  color:#d5e4ff;text-shadow:0 1px 8px rgba(0,0,0,.95);
+}
+.hero .art-copy small,.hero .art-copy span{
+  color:#b9d8ff;font-weight:800;
+}
+.hero .mock-kicker,.hero .timeline-label{font-weight:800}
+@media(prefers-reduced-motion:reduce){.hero h1 .gradient-word{animation:none}}
