@@ -296,3 +296,20 @@
 @keyframes subtitle-blur-in{to{opacity:1;filter:blur(0);transform:scale(1)}}
 @keyframes subtitle-flip-x{to{opacity:1;transform:rotateX(0)}}
 @keyframes subtitle-drop-in{to{opacity:1;transform:translateY(0)}}
+
+
+/* Final preview corrections: transparent full-size infographic and clean word-by-word captions. */
+.how-library-background{display:none!important}
+.how-preview-stage{background:rgba(0,0,0,.12)!important}
+.how-scene-visual{flex:1 1 68%!important;overflow:visible!important}
+.how-real-infographic{overflow:visible!important;width:100%!important;height:100%!important}
+.how-real-infographic>.stage{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.how-infographic-frame{overflow:visible!important}
+.how-real-subtitles{flex:0 0 92px!important;min-height:92px!important;padding:0 8px!important;gap:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.how-subtitle-kicker,.how-real-subtitles>p{display:none!important}
+.how-real-subtitles .subtitle-demo{min-height:56px!important;padding:0!important}
+.how-real-subtitles .subtitle-line{gap:.24em!important}
+.how-real-subtitles .subtitle-word{opacity:0!important;animation-duration:.48s!important;animation-fill-mode:both!important}
+.how-preview-bottom{display:none!important}
+.how-preview-caption{display:none!important}
+@media(max-width:600px){.how-real-subtitles{flex-basis:82px!important;min-height:82px!important}.how-real-infographic>.stage{max-height:none!important}}
