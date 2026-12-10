@@ -2,18 +2,34 @@
   const root=document.querySelector(".capabilities");
   if(!root)return;
 
-  // A real-looking prompt is typed on the left; the video preview on the right remains black and inactive.
+  // Type the prompt, move the cursor onto Create, then reveal the black video player.
   const prompt=root.querySelector("#cap-prompt-text");
-  const promptText="Создай короткое видео о том, почему металл нагревается при обработке на станке. Объясни простыми словами, добавь наглядные примеры и динамичные титры.";
-  if(prompt){
+  const stage=root.querySelector("#cap-script-stage");
+  const createButton=root.querySelector("#cap-create-button");
+  const promptText="Создай короткое видео о том, почему металл нагревается при обработке на станке. Объясни простыми словами и добавь наглядные примеры.";
+  if(prompt&&stage){
     let pos=0;
-    const type=()=>{
-      prompt.textContent=promptText.slice(0,pos++);
-      if(pos<=promptText.length)setTimeout(type,24);
-      else setTimeout(()=>{pos=0;prompt.textContent="";type();},2600);
+    const run=()=>{
+      stage.classList.remove("is-generated","is-cursor");
+      prompt.textContent="";
+      pos=0;
+      const type=()=>{
+        prompt.textContent=promptText.slice(0,pos++);
+        if(pos<=promptText.length)setTimeout(type,24);
+        else setTimeout(()=>{
+          stage.classList.add("is-cursor");
+          setTimeout(()=>{
+            stage.classList.remove("is-cursor");
+            stage.classList.add("is-generated");
+            setTimeout(run,4800);
+          },950);
+        },650);
+      };
+      type();
     };
-    setTimeout(type,500);
+    run();
   }
+  if(createButton)createButton.addEventListener("click",event=>event.preventDefault());
 
   // The accent cards below use the original .accent-card / .kw-* classes and styles from styles.css.
   const subtitle=root.querySelector("#cap-subtitle-demo");
