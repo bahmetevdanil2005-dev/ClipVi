@@ -934,3 +934,23 @@ nav.island.glass .nav-item i,nav.island.glass .nav-item svg,nav.island.glass .na
 .cv-role-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.cv-role-colors label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.035);font-size:12px;color:var(--text)}.cv-role-colors input{width:38px;height:30px;padding:2px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:#171717;cursor:pointer}@media(max-width:600px){.cv-role-colors{grid-template-columns:1fr}}
 
 .cv-theme-image-preview{display:block;width:100%;max-height:220px;object-fit:contain;margin-top:12px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:#090909}.cv-theme-image-preview[hidden]{display:none}
+
+/* Floating island hover must stay clipped to its rounded silhouette. */
+nav.island.glass:after,
+nav.island.glass:hover:after{
+  content:none!important;
+  display:none!important;
+  opacity:0!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+nav.island.glass .nav-item,
+nav.island.glass .nav-item:hover{
+  box-shadow:none;
+}
+nav.island.glass .nav-item.active:not(.nav-create){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+nav.island.glass .nav-item.nav-create:hover{
+  box-shadow:0 0 0 5px rgba(255,255,255,.06),0 6px 20px rgba(255,255,255,.14)!important;
+}
