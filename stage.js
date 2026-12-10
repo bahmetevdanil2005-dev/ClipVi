@@ -205,13 +205,14 @@ let ACTIVE_THEME_FILTER="";
 let ACTIVE_THEME_PALETTE=["#5577ee"];
 let ACTIVE_THEME_ROLES={};
 let ACTIVE_THEME_INFO_PALETTE=["#5577ee"];
+let ACTIVE_THEME_ICON_PALETTE=["#5577ee"];
 const cvStagePalette=(role,fallback)=>{const v=ACTIVE_THEME_ROLES&&ACTIVE_THEME_ROLES[role];return Array.isArray(v)&&v.length?v:fallback};
 const SHEETS=new Map();
 function sheet(css){let h=SHEETS.get(css);if(h===undefined){try{h=new CSSStyleSheet();h.replaceSync(css)}catch(_){h=null}SHEETS.set(css,h)}return h}
-function makeItem(css,node,recolor=true){
+function makeItem(css,node,recolor=true,paletteOverride=null){
   const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform";
   let colorIndex=0;
-  const palette=ACTIVE_THEME_PALETTE.length?ACTIVE_THEME_PALETTE:["#5577ee"];
+  const palette=paletteOverride&&paletteOverride.length?paletteOverride:(ACTIVE_THEME_PALETTE.length?ACTIVE_THEME_PALETTE:["#5577ee"]);
   const pick=()=>palette[(colorIndex++)%palette.length];
   const recolorValue=value=>String(value||"").replace(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi,token=>{
     let r,g,b,a=null;
@@ -260,9 +261,9 @@ function makeUi(idx,A,plan){const w=document.createElement("div");w.className="g
   if(plan&&plan.vals)applySlots(w,extractSlots(A.ui.names[idx],A.ui.html[idx]),plan.vals);const it=makeItem(A.ui.css,w);it.local=true;return it}
 function makeIcon(name,redraw){
   const d=document.createElement("div");d.className="ic";
-  const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic svg{width:200px;height:200px;overflow:visible}",d);it.local=true;
+  const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic svg{width:200px;height:200px;overflow:visible}",d,true,ACTIVE_THEME_ICON_PALETTE);it.local=true;
   const put=()=>{const t=IMG["s:"+name];if(t&&!d.firstChild){d.innerHTML=t;
-    const recolorSvg=el=>{const palette=ACTIVE_THEME_INFO_PALETTE.length?ACTIVE_THEME_INFO_PALETTE:["#5577ee"];let n=0;
+    const recolorSvg=el=>{const palette=ACTIVE_THEME_ICON_PALETTE.length?ACTIVE_THEME_ICON_PALETTE:["#5577ee"];let n=0;
       const paint=v=>String(v||"").replace(/#[0-9a-f]{3,8}\\b|rgba?\\([^)]*\\)/gi,token=>{
         let r,g,b;if(token[0]==="#"){let h=token.slice(1);if(h.length===3||h.length===4)h=h.split("").map(x=>x+x).join("");r=parseInt(h.slice(0,2),16);g=parseInt(h.slice(2,4),16);b=parseInt(h.slice(4,6),16);}
         else{const a=token.match(/[\\d.]+/g)||[];r=+a[0];g=+a[1];b=+a[2];}
@@ -298,6 +299,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   ACTIVE_THEME_ROLES=(project.theme&&project.theme.roles)||(()=>{try{return JSON.parse(localStorage.getItem("clipvi-theme-roles")||"{}")}catch(_){return {}}})();
   ACTIVE_THEME_PALETTE=(ACTIVE_THEME_ROLES.background&&ACTIVE_THEME_ROLES.background.length?ACTIVE_THEME_ROLES.background:(project.theme&&project.theme.palette&&project.theme.palette.length?project.theme.palette:JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]"))).slice(0,6);if(!ACTIVE_THEME_PALETTE.length)ACTIVE_THEME_PALETTE=[accent];
   ACTIVE_THEME_INFO_PALETTE=cvStagePalette("infographic",ACTIVE_THEME_PALETTE);
+  ACTIVE_THEME_ICON_PALETTE=cvStagePalette("icons",ACTIVE_THEME_PALETTE);
   const rgb=accent.match(/[0-9a-f]{2}/gi)||["55","77","ee"],[rr,gg,bb]=rgb.map(v=>parseInt(v,16)/255),mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb),delta=mx-mn;let hue=0;if(delta){if(mx===rr)hue=((gg-bb)/delta)%6;else if(mx===gg)hue=(bb-rr)/delta+2;else hue=(rr-gg)/delta+4;hue=(hue*60+360)%360}ACTIVE_THEME_FILTER="";
   const fmt=project.format,[W,H]=fmt==="horizontal"?[1920,1080]:fmt==="square"?[1080,1080]:[1080,1920],S=Math.min(W,H)/REF,WR=W/S,HR=H/S;
   let ctrl=null;view._clipviPaint=(t,p)=>{ctrl&&ctrl.setTime(t,p)};
