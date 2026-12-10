@@ -10,6 +10,12 @@
   if(prompt&&stage){
     let pos=0;
     const run=()=>{
+      if(createButton){
+        const stageRect=stage.getBoundingClientRect();
+        const buttonRect=createButton.getBoundingClientRect();
+        const cursor=root.querySelector("#cap-demo-cursor");
+        if(cursor){cursor.style.left=`${buttonRect.left-stageRect.left+buttonRect.width/2-1}px`;cursor.style.top=`${buttonRect.top-stageRect.top+buttonRect.height/2-1}px`;}
+      }
       stage.classList.remove("is-generated","is-cursor");
       prompt.textContent="";
       pos=0;
