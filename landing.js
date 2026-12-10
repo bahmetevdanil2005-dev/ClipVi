@@ -9,9 +9,12 @@ if(promoCopy){
     const word=document.createElement("span");
     word.className="promo-word";
     word.textContent=words[index];
+    const availableWidth=Math.max(120,promoCopy.clientWidth-32);
+    const fittedSize=Math.min(96,availableWidth/(word.textContent.length*.59));
+    word.style.fontSize=fittedSize+"px";
     promoCopy.replaceChildren(word);
     index=(index+1)%words.length;
-    window.setTimeout(showNextWord,850);
+    window.setTimeout(showNextWord,520);
   };
   showNextWord();
 }
