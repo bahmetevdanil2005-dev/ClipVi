@@ -143,31 +143,3 @@ body{background:#050608}
 @media(max-width:620px){html{scroll-snap-type:y proximity}.hero h1{letter-spacing:-3px;padding-right:.18em}.hero-actions{align-items:stretch}.hero-actions .button-primary,.hero-actions .text-link{width:100%;justify-content:center}.hero-visual{min-height:340px}.mock-content{min-height:280px}.video-art{height:205px}.features .section-heading{min-height:72svh}.feature-card,.feature-wide{padding-top:90px;padding-bottom:55px}.feature-card h3{font-size:30px}.feature-card .script-visual{padding:0}.sound-wave{gap:2px}.sound-wave i{width:3px}.manifesto h2{font-size:42px}.manifesto-art{height:270px}.logo-sphere{width:210px}.plan-grid{gap:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}.feature-card:before,.feature-card:after,.scene,.format-demo>div,.library-tile,.logo-sphere,.visual-atmosphere i,.visual-atmosphere:before,.visual-atmosphere:after{animation:none!important}}
 
-
-/* First screen: calm animated amber waves and restrained controls */
-.mock-live{color:#858d9a!important;font-size:7px;letter-spacing:1.3px}
-.mock-sidebar b{width:29px;height:29px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:transparent;color:#8993a5;font-size:15px;font-weight:500;cursor:pointer;transition:background .28s,border-color .28s,color .28s,box-shadow .28s}
-.mock-sidebar b:hover{background:#3478f6;border-color:#3478f6;color:#fff;box-shadow:0 5px 20px rgba(52,120,246,.25)}
-.mock-sidebar .side-active{background:transparent!important;color:#8993a5!important;border-color:rgba(255,255,255,.16)!important}
-.mock-sidebar .side-active:hover{background:#3478f6!important;border-color:#3478f6!important;color:#fff!important}
-.mock-bottom{justify-content:flex-end;color:#858d9a}
-.video-art{isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#19130f,#0c0b0a 65%,#08090d)!important;border-color:rgba(225,174,112,.22)!important}
-.video-art:before,.video-art:after{content:"";position:absolute;z-index:0;pointer-events:none;width:150%;height:78%;left:-25%;border-radius:46% 54% 0 0/24% 30% 0 0;filter:blur(1px);transform:rotate(-13deg);mix-blend-mode:screen}
-.video-art:before{top:38%;background:linear-gradient(180deg,rgba(244,190,126,.02),rgba(216,145,82,.2) 45%,rgba(124,76,48,.04));border-top:1px solid rgba(245,198,145,.45);box-shadow:0 -16px 55px rgba(210,144,91,.12);animation:amberWaveA 11s ease-in-out infinite alternate}
-.video-art:after{top:53%;left:-35%;height:65%;transform:rotate(11deg);background:linear-gradient(180deg,rgba(255,220,174,.02),rgba(183,119,74,.18) 48%,rgba(84,56,43,.02));border-top:1px solid rgba(255,215,171,.32);box-shadow:0 -12px 45px rgba(224,167,119,.1);animation:amberWaveB 14s ease-in-out infinite alternate}
-.video-art .art-glow{background:#d99a68!important;opacity:.23;filter:blur(100px);animation:amberGlow 8s ease-in-out infinite alternate}
-.video-art .art-particles{opacity:.55;filter:sepia(.4);animation:particleShimmer 7s ease-in-out infinite alternate}
-.video-art .art-line{background:linear-gradient(90deg,transparent,rgba(255,211,167,.6),transparent);opacity:.28}
-.video-art .art-copy{z-index:2}
-.video-art .art-copy small,.video-art .art-copy span{color:#d8b99a}
-.video-art .art-play{border-color:rgba(235,195,157,.6);color:#f0d2b4;background:rgba(25,18,14,.28)}
-.hero-actions .button-primary{background:transparent;color:#dce7fa;border:1px solid rgba(111,157,237,.55);box-shadow:none}
-.hero-actions .button-primary:hover{background:#3478f6;border-color:#3478f6;color:#fff;box-shadow:0 10px 32px rgba(52,120,246,.25)}
-.hero-actions .button-primary span{color:inherit;transition:transform .25s}
-.hero-actions .button-primary:hover span{transform:translate(3px,-3px)}
-.hero-actions .text-link{background:transparent;border-color:rgba(255,255,255,.14);color:#aeb8c9}
-.hero-actions .text-link:hover{background:#3478f6;border-color:#3478f6;color:#fff}
-@keyframes amberWaveA{0%{transform:translate3d(-3%,2%,0) rotate(-13deg) scaleY(.88)}100%{transform:translate3d(4%,-5%,0) rotate(-8deg) scaleY(1.12)}}
-@keyframes amberWaveB{0%{transform:translate3d(4%,0,0) rotate(11deg) scaleY(1.08)}100%{transform:translate3d(-4%,-7%,0) rotate(5deg) scaleY(.88)}}
-@keyframes amberGlow{0%{transform:translate(-12px,8px) scale(.9);opacity:.16}100%{transform:translate(18px,-12px) scale(1.15);opacity:.3}}
-@media(prefers-reduced-motion:reduce){.video-art:before,.video-art:after,.video-art .art-glow{animation:none!important}}
