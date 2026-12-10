@@ -25,7 +25,7 @@ $("how-preview-caption").textContent="Сначала формируем запр
  for(let i=0;i<4;i++){if(token!==run)return;$("how-count").textContent=String(i+1).padStart(2,"0")+" / 04";$("how-build-state").textContent="ЭТАП "+(i+1)+" ИЗ 4";
  const item=root.querySelector('[data-build="'+i+'"]');item.classList.add("is-working");
  $("how-progress-label").textContent=labels[i];$("how-progress-bar").style.width=((i+1)*25)+"%";$("how-progress-value").textContent=((i+1)*25)+"%";
- $("how-preview-stage").dataset.frame=String(i);$("how-preview-title").innerHTML=data.frames[i][0]+"<br>"+data.frames[i][1];$("how-preview-subtitle").textContent=data.frames[i][2];$("how-scene-label").textContent="СЦЕНА 0"+(i+1)+" · "+["ЗАЦЕПКА","РАЗВИТИЕ","ДЕТАЛИ","ФИНАЛ"][i];$("how-scene-number").textContent="00:"+(String((i+1)*7).padStart(2,"0"));
+ $("how-preview-stage").dataset.frame=String(i);$("how-preview-title").innerHTML=data.frames[i][0]+"<br>"+data.frames[i][1];$("how-preview-subtitle").textContent=data.frames[i][2];$("how-preview-eyebrow").textContent="СУБТИТРЫ · "+String(i+1).padStart(2,"0");$("how-visual-label").textContent="CLIPVI · СЦЕНА "+String(i+1).padStart(2,"0");$("how-visual-title").textContent=["ГЛАВНЫЙ ТЕЗИС","КЛЮЧЕВОЙ МОМЕНТ","ВИЗУАЛЬНЫЙ АКЦЕНТ","ИТОГОВЫЙ КАДР"][i];$("how-visual-note").textContent=["ПРОДУКТ И ПРЕИМУЩЕСТВА","ФАКТЫ И ПОДРОБНОСТИ","ПОЯСНЕНИЕ","ФИНАЛЬНЫЙ АКЦЕНТ"][i];$("how-scene-label").textContent="СЦЕНА 0"+(i+1)+" · "+["ЗАЦЕПКА","РАЗВИТИЕ","ДЕТАЛИ","ФИНАЛ"][i];$("how-scene-number").textContent="00:"+(String((i+1)*7).padStart(2,"0"));
  root.querySelectorAll(".how-timeline i").forEach((x,n)=>x.classList.toggle("is-active",n<=i));
  await sleep(1450);if(token!==run)return;item.classList.remove("is-working");item.classList.add("is-done");
  }
