@@ -216,3 +216,36 @@ body{background:#050608}
 }
 .hero .mock-kicker,.hero .timeline-label{font-weight:800}
 @media(prefers-reduced-motion:reduce){.hero h1 .gradient-word{animation:none}}
+
+
+/* Landing preview: real ClipVi subtitle preset, without accent-word styling */
+.mock-sidebar{width:52px;flex:none;gap:18px;padding:20px 0;align-items:center;color:rgba(255,255,255,.62)}
+.mock-sidebar>span{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:rgba(255,255,255,.68);background:transparent;transition:background .25s,color .25s,transform .25s}
+.mock-sidebar>span svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.mock-sidebar>span.mock-create{width:39px;height:39px;background:#fff;color:#080808;box-shadow:0 4px 18px rgba(255,255,255,.18)}
+.mock-sidebar>span.mock-create svg{width:23px;height:23px;stroke-width:2.2}
+.mock-sidebar>span:not(.mock-create):hover{background:rgba(255,255,255,.12);color:#fff}
+.mock-bottom span:first-child{color:#dce7fa!important;background-color:transparent!important;padding:0!important;box-shadow:none!important}
+.art-copy{width:min(92%,340px);margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.art-copy small{font-size:8px;letter-spacing:1.8px;color:#c5d9fa;font-weight:800}
+.art-copy strong{font-size:clamp(26px,3vw,39px);line-height:1.08;letter-spacing:-1.3px;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.7);margin:0}
+.promo-subtitle{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;overflow:visible}
+.promo-subtitle .subtitle-line{position:relative;width:100%;padding:0 4px;display:flex;flex-wrap:wrap;justify-content:center;gap:.28em;color:#fff;font-size:clamp(12px,1.35vw,16px);font-weight:800;line-height:1.35;text-align:center}
+.promo-subtitle .subtitle-word{display:inline-block;opacity:0;transform:translateY(20px);animation:subtitle-fade-up .5s cubic-bezier(.25,1,.5,1) forwards;text-shadow:0 2px 8px rgba(0,0,0,.75)}
+@keyframes subtitle-fade-up{to{opacity:1;transform:translateY(0)}}
+.promo-subtitle.is-changing .subtitle-line{animation:promo-line-out .32s ease both}
+@keyframes promo-line-out{to{opacity:0;transform:translateY(-8px);filter:blur(3px)}}
+
+/* Gentle first-load entrance for the complete hero */
+.hero-background-video{opacity:0;animation:hero-video-in 1.8s .08s ease-out forwards}
+.hero-copy{animation:hero-copy-in 1.05s .2s cubic-bezier(.16,1,.3,1) both}
+.hero-visual{animation:hero-visual-in 1.25s .32s cubic-bezier(.16,1,.3,1) both}
+.hero .scroll-hint{animation:hero-hint-in .9s 1s ease both}
+.hero .mock-window{animation:mock-window-in 1.25s .42s cubic-bezier(.16,1,.3,1) both}
+@keyframes hero-video-in{from{opacity:0;filter:brightness(.45) blur(8px);transform:scale(1.035)}to{opacity:1;filter:brightness(1) blur(0);transform:scale(1)}}
+@keyframes hero-copy-in{from{opacity:0;transform:translateY(26px);filter:blur(7px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes hero-visual-in{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes hero-hint-in{from{opacity:0}to{opacity:1}}
+@keyframes mock-window-in{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
+@media(max-width:620px){.mock-sidebar{width:42px;gap:13px}.mock-sidebar>span{width:30px;height:30px}.mock-sidebar>span.mock-create{width:35px;height:35px}.art-copy{width:95%}.art-copy strong{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.hero-background-video,.hero-copy,.hero-visual,.hero .scroll-hint,.hero .mock-window{animation:none!important;opacity:1;filter:none;transform:none}}
