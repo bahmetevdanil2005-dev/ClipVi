@@ -174,7 +174,9 @@
 @media(max-width:620px){.script-center-panel{width:88%;padding:12px}.script-demo-stage.is-generated .script-center-panel{width:52%;transform:translateX(-44%) scale(.88)}.video-side{width:43%}.script-center-panel .prompt-field{font-size:8px;min-height:85px}.cap-create-button{font-size:7px;padding:8px 7px;gap:3px}}
 
 
-/* Original subtitle animation presets and accent-card effects from the ClipVi library. */
+
+
+/* Library source styles: first subtitle preset and original accent cards. */
 .subtitle-demo{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 18px}
 .subtitle-line{position:absolute;width:100%;padding:0 12px;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:.28em;color:#fff;font-size:clamp(13px,1.7vw,19px);font-weight:800;line-height:1.3}
 .subtitle-word{display:inline-block;opacity:0}
@@ -222,4 +224,11 @@
 @media(max-width:600px){.accent-grid{grid-template-columns:1fr}.accent-card{height:118px}}
 @media(prefers-reduced-motion:reduce){.accent-card,.accent-card *,.accent-rays{animation:none!important;transition:none!important}}
 
-.cap-subtitle-visual .subtitle-live-demo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 18px;font-size:clamp(22px,3vw,38px);font-weight:900;line-height:1.2}.cap-subtitle-visual .subtitle-word{opacity:0}.cap-subtitle-visual .subtitle-word.is-visible{opacity:1}.cap-subtitle-visual .accent-card{height:auto;min-height:0;width:auto;overflow:visible;border:0;background:transparent;box-shadow:none;border-radius:0;padding:0;transform:none}.cap-subtitle-visual .accent-card .kw-text{font-size:inherit;padding:4px 8px}.cap-subtitle-visual .subtitle-demo.anim-2 .subtitle-word{animation:subtitle-spring .6s cubic-bezier(.34,1.56,.64,1) forwards}.cap-subtitle-visual .subtitle-demo.anim-3 .subtitle-word{animation:subtitle-blur-in .6s ease forwards}.cap-subtitle-visual .subtitle-demo.anim-1 .subtitle-word{animation:subtitle-fade-up .5s cubic-bezier(.25,1,.5,1) forwards}
+.cap-subtitle-visual{display:flex;flex-direction:column;justify-content:center;gap:18px}
+.cap-subtitle-visual #cap-subtitle-demo{position:relative;flex:0 0 112px;width:100%;height:112px;padding:0 12px;overflow:hidden}
+.cap-subtitle-visual #cap-subtitle-demo .subtitle-line{position:relative;width:100%;font-size:clamp(20px,2.4vw,30px);gap:.28em}
+.cap-accent-library{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%}
+.cap-accent-library .accent-card{height:66px;min-width:0;padding:5px;border-radius:10px;font-size:clamp(9px,.9vw,12px);text-align:center;overflow:hidden}
+.cap-accent-library .accent-card .kw-text{padding:4px 2px;overflow-wrap:anywhere}
+.cap-subtitle-visual .subtitle-demo-foot{margin-top:auto}
+@media(max-width:600px){.cap-accent-library{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.cap-accent-library .accent-card{height:60px;font-size:8px}.cap-subtitle-visual #cap-subtitle-demo .subtitle-line{font-size:18px}}
