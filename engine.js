@@ -309,7 +309,7 @@ function create(cv,project,audio,repaint){
         const elapsed=t-(ch.a+wordIndex*.08),raw=cl(elapsed/duration);
         // Повторяем CSS keyframes библиотеки: те же длительности, easing и начальные состояния.
         const cubic=(x1,y1,x2,y2,x)=>{let lo=0,hi=1,u=x;for(let n=0;n<12;n++){u=(lo+hi)/2;const v=3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u;if(v<x)lo=u;else hi=u}return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u};
-        const ease= preset===1||preset===5?cubic(.25,1,.5,1,raw):preset===2?cubic(.34,1.56,.64,1,raw):preset===3||preset===4||preset===6||preset===7||preset===8?raw*raw*(3-2*raw):raw;
+        const ease= preset===1||preset===5?cubic(.25,1,.5,1,raw):preset===2?cubic(.34,1.56,.64,1,raw):cubic(.25,.1,.25,1,raw);
         if(elapsed>=0){c.save();c.globalAlpha*=ease;const wx=x+wd[k]/2,wy=y;let vx=1,vy=1,dy=0,blur=0;
           if(preset===1)dy=(1-ease)*20*sz/64;
           else if(preset===2)vx=vy=.5+.5*ease;
