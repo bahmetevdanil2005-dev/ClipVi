@@ -304,7 +304,7 @@ function create(cv,project,audio,repaint){
     lines.forEach((ln,li)=>{
       const ws=ln.split(" "),gap=sz*.28,wd=ws.map(x=>c.measureText(x).width),tot=wd.reduce((q,x)=>q+x,0)+gap*(ws.length-1);let x=Math.max(cv.width*.04,Math.min(cv.width*.96-tot,L.cx-tot/2));const y=y0+li*lh;
       ws.forEach((w,k)=>{const orig=words[li?Math.ceil(words.length/2)+k:k]||w;c.font="900 "+sz+"px "+F;
-        if(isAcc(orig))accentWord(c,(s.i*3+Math.floor(global))%9,w,x,y,wd[k],sz,t,eo((t-ch.a)/.45));else{c.fillStyle=INK;c.fillText(w,x,y)}x+=wd[k]+gap});
+        if(isAcc(orig))accentWord(c,(s.i*3+Math.floor(global))%9,w,x,y,wd[k],sz,t,eo((t-ch.a)/.45));else{c.fillStyle="#ffffff";c.shadowColor="rgba(0,0,0,.42)";c.shadowBlur=sz*.08;c.fillText(w,x,y);c.shadowBlur=0;c.shadowColor="transparent"}x+=wd[k]+gap});
     });
     c.restore();
   }
