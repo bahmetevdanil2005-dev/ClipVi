@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <radialGradient id="black"><stop stop-color="#000"/><stop offset=".62" stop-color="#020108"/><stop offset="1" stop-color="#050313"/></radialGradient>
+ <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08062c"/><stop offset=".22" stop-color="#2010a0"/><stop offset=".42" stop-color="#7042ff"/><stop offset=".55" stop-color="#d84cff"/><stop offset=".68" stop-color="#f6baff"/><stop offset=".78" stop-color="#4dbdff"/><stop offset="1" stop-color="#100b5b"/></linearGradient>
+ <linearGradient id="pearl" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#17107c"/><stop offset=".25" stop-color="#6640ff"/><stop offset=".48" stop-color="#f18aff"/><stop offset=".58" stop-color="#ffe0ff"/><stop offset=".7" stop-color="#55c8ff"/><stop offset="1" stop-color="#171078"/></linearGradient>
+ <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#02020a"/><stop offset=".28" stop-color="#171078"/><stop offset=".48" stop-color="#060318"/><stop offset=".7" stop-color="#21117f"/><stop offset="1" stop-color="#02020a"/></linearGradient>
+ <filter id="blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="25"/></filter>
+ <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+ <filter id="depth" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="15" result="a"/><feOffset dy="18" dx="8" result="o"/><feComponentTransfer><feFuncA type="linear" slope=".8"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="warp"><feTurbulence type="fractalNoise" baseFrequency=".008 .018" numOctaves="2" seed="12" result="noise"><animate attributeName="baseFrequency" values=".008 .018;.012 .024;.008 .018" dur="19s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="15" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <radialGradient id="glow"><stop stop-color="#f4baff" stop-opacity=".95"/><stop offset=".35" stop-color="#a43dff" stop-opacity=".7"/><stop offset="1" stop-color="#246dff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1440" height="900" fill="url(#black)"/>
+<!-- broad sculpted ribbons entering from the left -->
+<g filter="url(#depth)">
+ <g class="left">
+  <path d="M-180 -100 C120 -20 285 190 365 390 C445 585 310 820 80 1030 L-100 1000 C130 760 220 580 170 405 C115 210 -40 70 -180 -100Z" fill="#160b83" filter="url(#blur)" opacity=".95"/>
+  <path d="M-120 -100 C90 25 245 215 292 405 C340 610 230 800 70 990 C235 800 340 605 285 400 C235 210 85 35 -120 -100Z" fill="url(#violet)" filter="url(#warp)"/>
+  <path d="M-80 -100 C105 60 220 250 255 425 C290 600 205 780 90 930 C230 760 305 590 265 410 C225 215 100 45 -80 -100Z" fill="url(#pearl)" opacity=".92"/>
+  <path d="M-42 -90 C115 80 205 265 224 438 C244 610 180 770 115 880 C220 725 275 580 245 405 C215 220 115 55 -42 -90Z" fill="none" stroke="#f6baff" stroke-width="14" opacity=".8" filter="url(#soft)"/>
+  <path d="M-42 -90 C115 80 205 265 224 438 C244 610 180 770 115 880" fill="none" stroke="#ffd9ff" stroke-width="3" opacity=".9"/>
+  <path d="M-100 -40 C80 115 185 300 196 470 C208 625 155 775 75 910" fill="none" stroke="#42baff" stroke-width="7" opacity=".9" filter="url(#soft)"/>
+  <path d="M-100 -40 C80 115 185 300 196 470 C208 625 155 775 75 910" fill="none" stroke="#75d9ff" stroke-width="2.2"/>
+  <path d="M-170 10 C40 165 130 340 145 495 C158 645 100 805 -5 940" fill="none" stroke="#100a59" stroke-width="44" opacity=".85" filter="url(#soft)"/>
+ </g>
+ <!-- right mirrored folds -->
+ <g class="right">
+  <path d="M1620 -130 C1330 -10 1160 180 1080 390 C1000 590 1120 820 1360 1030 L1540 1000 C1290 755 1210 575 1260 395 C1315 205 1470 65 1620 -130Z" fill="#170a84" filter="url(#blur)" opacity=".98"/>
+  <path d="M1560 -110 C1370 25 1205 215 1155 405 C1105 610 1215 800 1370 990 C1215 800 1100 605 1160 400 C1215 210 1385 35 1560 -110Z" fill="url(#violet)" filter="url(#warp)"/>
+  <path d="M1520 -100 C1340 60 1225 250 1190 425 C1155 600 1240 780 1350 930 C1210 760 1140 590 1180 410 C1220 215 1345 45 1520 -100Z" fill="url(#pearl)" opacity=".94"/>
+  <path d="M1482 -90 C1325 80 1235 265 1216 438 C1196 610 1260 770 1325 880 C1220 725 1165 580 1195 405 C1225 220 1340 55 1482 -90Z" fill="none" stroke="#f6baff" stroke-width="14" opacity=".82" filter="url(#soft)"/>
+  <path d="M1482 -90 C1325 80 1235 265 1216 438 C1196 610 1260 770 1325 880" fill="none" stroke="#ffe0ff" stroke-width="3" opacity=".95"/>
+  <path d="M1540 -40 C1360 115 1255 300 1244 470 C1232 625 1285 775 1365 910" fill="none" stroke="#42baff" stroke-width="7" opacity=".9" filter="url(#soft)"/>
+  <path d="M1540 -40 C1360 115 1255 300 1244 470 C1232 625 1285 775 1365 910" fill="none" stroke="#7cddff" stroke-width="2.2"/>
+  <path d="M1610 10 C1400 165 1310 340 1295 495 C1282 645 1340 805 1445 940" fill="none" stroke="#100a59" stroke-width="44" opacity=".85" filter="url(#soft)"/>
+ </g>
+</g>
+<!-- upper and lower folds bend into the center, framing it -->
+<g class="topfold" filter="url(#depth)">
+ <path d="M170 -180 C360 35 535 115 720 105 C920 95 1080 10 1280 -180 C1110 85 940 210 720 220 C500 230 315 100 170 -180Z" fill="url(#violet)" filter="url(#warp)"/>
+ <path d="M230 -160 C420 20 565 75 720 75 C900 75 1045 0 1210 -160 C1050 90 900 155 720 155 C540 155 390 90 230 -160Z" fill="url(#pearl)" opacity=".9"/>
+ <path d="M260 -130 C450 20 575 42 720 45 C875 48 1010 0 1180 -130" fill="none" stroke="#ffd7ff" stroke-width="9" filter="url(#soft)"/>
+ <path d="M260 -130 C450 20 575 42 720 45 C875 48 1010 0 1180 -130" fill="none" stroke="#fff0ff" stroke-width="2.5"/>
+</g>
+<g class="bottomfold" filter="url(#depth)">
+ <path d="M170 1080 C360 865 535 785 720 795 C920 805 1080 890 1280 1080 C1110 815 940 690 720 680 C500 670 315 800 170 1080Z" fill="url(#violet)" filter="url(#warp)"/>
+ <path d="M230 1060 C420 880 565 825 720 825 C900 825 1045 900 1210 1060 C1050 810 900 745 720 745 C540 745 390 810 230 1060Z" fill="url(#pearl)" opacity=".9"/>
+ <path d="M260 1030 C450 880 575 858 720 855 C875 852 1010 900 1180 1030" fill="none" stroke="#ffd7ff" stroke-width="9" filter="url(#soft)"/>
+ <path d="M260 1030 C450 880 575 858 720 855 C875 852 1010 900 1180 1030" fill="none" stroke="#fff0ff" stroke-width="2.5"/>
+</g>
+<!-- inner dark folds and reflected blue edge light -->
+<ellipse cx="720" cy="450" rx="480" ry="310" fill="url(#black)"/>
+<path d="M190 60 C420 245 475 365 445 510 C420 645 330 760 215 880" fill="none" stroke="#09051e" stroke-width="65" opacity=".8" filter="url(#soft)"/>
+<path d="M1250 50 C1020 235 965 365 995 510 C1020 645 1110 760 1225 880" fill="none" stroke="#09051e" stroke-width="65" opacity=".8" filter="url(#soft)"/>
+<g opacity=".8" filter="url(#soft)"><ellipse cx="225" cy="420" rx="90" ry="280" fill="url(#glow)"/><ellipse cx="1215" cy="420" rx="90" ry="280" fill="url(#glow)"/></g>
+</svg>
