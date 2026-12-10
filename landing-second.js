@@ -29,13 +29,11 @@ function renderInfographic(kind,index){const target=$("how-clip-graphic");if(!ta
  const names=sceneTemplates[kind][index],used=library.templates.filter(t=>names.includes(t.name));
  const selected=used[0]||library.templates[(kind==="ad"?0:kind==="news"?12:24)+index]||library.templates[index];
  if(!selected)return;
- const style=document.createElement("style");style.textContent=libraryCss;target.appendChild(style);
- const stage=document.createElement("div");stage.className="stage";stage.innerHTML=selected.html;target.appendChild(stage);
+ const stageMarkup=selected.html;
  const phrase=scenarios[kind].frames[index][3];
- const small=stage.querySelector("small");if(small)small.textContent=phrase;
- const title=stage.querySelector(".c b");if(title&&title.textContent.length<24)title.textContent=scenarios[kind].frames[index][0];
- stage.querySelectorAll(".n").forEach(n=>{if(n.dataset.to)n.textContent=(n.dataset.pre||"")+n.dataset.to+(n.dataset.suf||"")});
- stage.querySelectorAll(".ty").forEach(n=>{if(n.dataset.t)n.textContent=n.dataset.t});
+ const isolated='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="./styles.css"><style>'+libraryCss+'html,body{width:100%;height:100%;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}.stage{width:100%!important;height:100%!important;max-height:100%!important;aspect-ratio:16/10!important;display:grid;place-items:center;overflow:hidden!important;background:radial-gradient(120% 90% at 50% 0,rgba(75,115,190,.28),transparent 70%),#101522!important}.c{max-width:90%!important;max-height:90%!important;padding:12px 14px!important;border-radius:15px!important}</style></head><body><div class="stage">'+stageMarkup+'</div></body></html>';
+ const previewFrame=document.createElement("iframe");previewFrame.className="how-infographic-frame";previewFrame.title="Инфографика сцены ClipVi";previewFrame.setAttribute("sandbox","allow-scripts allow-same-origin");previewFrame.srcdoc=isolated;target.appendChild(previewFrame);
+ previewFrame.addEventListener("load",()=>{try{const doc=previewFrame.contentDocument;const small=doc.querySelector("small");if(small)small.textContent=phrase;const title=doc.querySelector(".c b");if(title&&title.textContent.length<24)title.textContent=scenarios[kind].frames[index][0];doc.querySelectorAll(".n").forEach(n=>{if(n.dataset.to)n.textContent=(n.dataset.pre||"")+n.dataset.to+(n.dataset.suf||"")});doc.querySelectorAll(".ty").forEach(n=>{if(n.dataset.t)n.textContent=n.dataset.t})}catch{}});
 }
 function renderSubtitle(kind,index){const data=scenarios[kind].frames[index],line=$("how-subtitle-line");if(!line)return;
  const words=data[1].split(/\s+/),preset=[2,3,1,5][index],accent=[2,3,4,1][index];
