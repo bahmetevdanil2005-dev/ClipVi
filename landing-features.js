@@ -37,16 +37,15 @@
   }
   if(createButton)createButton.addEventListener("click",event=>event.preventDefault());
 
-  // Reuse the library's first subtitle preset and five original accent styles.
+  // Match the first subtitle preset: the full phrase appears word by word.
   const subtitle=root.querySelector("#cap-subtitle-demo");
-  const accentShelf=root.querySelector("#cap-accent-library");
   if(subtitle){
-    const phrase="Создавайте магию в каждом кадре";
+    const phrases=["Создавайте магию в каждом кадре","Каждая идея становится видео","Ваш стиль начинается со слова"];
     let phraseIndex=0;
     const showSubtitle=()=>{
       const line=document.createElement("div");
       line.className="subtitle-line";
-      phrase.split(" ").forEach((word,index)=>{
+      phrases[phraseIndex].split(" ").forEach((word,index)=>{
         const span=document.createElement("span");
         span.className="subtitle-word";
         span.textContent=word;
@@ -54,35 +53,10 @@
         line.appendChild(span);
       });
       subtitle.replaceChildren(line);
-      phraseIndex++;
+      phraseIndex=(phraseIndex+1)%phrases.length;
     };
     showSubtitle();
     window.setInterval(showSubtitle,2800);
-  }
-  if(accentShelf){
-    const libraryAccents=[
-      ["Линия со свечением",1],
-      ["Градиентный текст",2],
-      ["Неоновое свечение",3],
-      ["Маркер сбоку",4],
-      ["Объёмный Pop",5]
-    ];
-    libraryAccents.forEach(([name,number])=>{
-      const card=document.createElement("article");
-      card.className="accent-card kw-"+number;
-      const label=document.createElement("span");
-      label.className="kw-text";
-      label.textContent=name;
-      card.appendChild(label);
-      accentShelf.appendChild(card);
-    });
-    let activeAccent=0;
-    const activateAccent=()=>{
-      [...accentShelf.children].forEach((card,index)=>card.classList.toggle("is-demo-active",index===activeAccent));
-      activeAccent=(activeAccent+1)%accentShelf.children.length;
-    };
-    activateAccent();
-    window.setInterval(activateAccent,1500);
   }
 
   // Cycle through real UI library examples one at a time. Siri orb is skipped; Windows Folder is shown instead.
