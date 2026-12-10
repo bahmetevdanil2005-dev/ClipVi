@@ -109,7 +109,10 @@
 .accent-card.kw-8:hover .kw-text:before{transform:scaleX(1);opacity:1}
 
 /* Refined ClipVi capabilities */
-.capabilities{background:#070b14 url("./fonback2.jpg") center center/cover no-repeat!important}
+.capabilities{background:#070b14!important}
+.capabilities-background-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;pointer-events:none}
+.capabilities:before{z-index:1}
+.capabilities-inner{z-index:2}
 .capabilities:before{opacity:.55;background:linear-gradient(180deg,rgba(5,9,20,.78),rgba(5,9,20,.9))}
 .cap-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:14px}
 .cap-card{min-height:0;border-radius:18px}
