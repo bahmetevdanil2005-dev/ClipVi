@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./landing.css?v=5">
-<link rel="stylesheet" href="./landing-second.css?v=10">
+<link rel="stylesheet" href="./landing-features.css?v=1">
 <script src="./landing.js?v=3" defer></script>
-<script src="./landing-second.js?v=10" defer></script>
+
 </head>
 <body>
 <div class="grain"></div><div class="cursor-glow" aria-hidden="true"></div>
@@ -44,42 +44,46 @@
   
  </div>
 </section>
-<section class="second-stage how-section" id="possibilities" aria-label="Как это работает">
- <video class="second-background-video how-bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true"><source src="./fonback2.mp4" type="video/mp4"></video>
- <div class="how-inner">
-  <header class="how-head"><div class="how-kicker">CLIPVI / ВОЗМОЖНОСТИ</div><h2>Как это работает</h2><p>Выбери тип ролика — и посмотри, как идея превращается в готовое видео.</p></header>
-  <div class="how-workspace">
-   <div class="how-process">
-    <div class="how-process-top"><span class="how-live-dot"></span><span id="how-status">ЖДЁМ ТВОЮ ИДЕЮ</span><span class="how-step-count" id="how-count">01 / 04</span></div>
-    <div class="how-prompt-card"><div class="how-prompt-label"><span>ТВОЯ ИДЕЯ</span><span class="how-ai-mark">CLIPVI AI</span></div><div class="how-prompt" id="how-prompt"><span class="how-placeholder">Здесь появится идея для видео...</span></div><div class="how-prompt-footer"><span id="how-prompt-hint">Промпт заполняется автоматически</span><span class="how-cursor"></span></div></div>
-    <div class="how-build-title"><span>СОБИРАЕМ РОЛИК</span><span id="how-build-state">ОЖИДАНИЕ</span></div>
-    <div class="how-build-list">
-     <div class="how-build-item" data-build="0"><span class="how-build-icon">✳</span><span><b>Сценарий</b><small>Структура и текст</small></span><i></i></div>
-     <div class="how-build-item" data-build="1"><span class="how-build-icon">▧</span><span><b>Визуал</b><small>Фоны и сцены</small></span><i></i></div>
-     <div class="how-build-item" data-build="2"><span class="how-build-icon">Aa</span><span><b>Оформление</b><small>Субтитры и акценты</small></span><i></i></div>
-     <div class="how-build-item" data-build="3"><span class="how-build-icon">♫</span><span><b>Звук и финал</b><small>Ритм и экспорт</small></span><i></i></div>
+<section class="capabilities" id="possibilities" aria-label="Возможности ClipVi">
+ <div class="capabilities-inner">
+  <header class="capabilities-head">
+   <div><span class="cap-kicker">CLIPVI STUDIO / ИНСТРУМЕНТЫ</span><h2>Что можно <span>создать</span></h2></div>
+   <p>Собери ролик из идеи, текста и визуальных деталей — в одном рабочем пространстве.</p>
+  </header>
+  <div class="cap-grid">
+   <article class="cap-card cap-script">
+    <div class="cap-visual">
+     <div class="script-window"><div class="cap-window-top"><i></i><i></i><i></i><span>СЦЕНАРИЙ</span></div><div class="script-window-body"><b>История начинается с идеи</b><i class="script-line w90"></i><i class="script-line w72"></i><i class="script-line w84"></i><div class="script-highlight">Главная мысль <span>— в первых секундах</span></div><i class="script-line w64"></i></div></div>
+     <span class="cap-float cap-float-a">✳ AI</span><span class="cap-float cap-float-b">ТЕКСТ → ВИДЕО</span>
     </div>
-    <div class="how-progress"><i id="how-progress-bar"></i></div>
-    <div class="how-progress-caption"><span id="how-progress-label">Готовим рабочее пространство</span><b id="how-progress-value">0%</b></div>
-   </div>
-   <div class="how-preview-panel">
-    <div class="how-preview-top"><div><span class="how-preview-label">ПРЕДПРОСМОТР</span><b id="how-preview-name">ТВОЁ БУДУЩЕЕ ВИДЕО</b></div><span class="how-format">9:16</span></div>
-    <div class="how-preview-stage" id="how-preview-stage" data-kind="ad" data-frame="0">
-     <div class="how-scene-visual" id="how-scene-visual"><div class="how-real-infographic" id="how-clip-graphic"></div></div>
-     <div class="how-real-subtitles" id="how-real-subtitles">
-      <div class="subtitle-demo anim-2"><div class="subtitle-line" id="how-subtitle-line"></div></div>
-     </div>
-    </div>
-    <iframe class="how-infographic-source" src="./infographic-reference.html?v=library-template-export-v1" title="Библиотека инфографики ClipVi" aria-hidden="true" tabindex="-1"></iframe>
-   </div>
+    <div class="cap-card-copy"><span class="cap-index">01 / ИДЕЯ</span><h3>Сценарий из задумки</h3><p>Опиши тему — ClipVi поможет превратить её в структуру и текст будущего ролика.</p></div>
+   </article>
+   <article class="cap-card cap-voice">
+    <div class="cap-visual"><div class="voice-orb"><span>♫</span></div><div class="voice-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="voice-label">ОЗВУЧКА ТЕКСТА</span></div>
+    <div class="cap-card-copy"><span class="cap-index">02 / ЗВУК</span><h3>Озвучка и ритм</h3><p>Добавляй голос к тексту и собирай ролик с подходящим темпом.</p></div>
+   </article>
+   <article class="cap-card cap-subtitles">
+    <div class="cap-visual"><div class="subtitle-preview"><small>ПРЕДПРОСМОТР</small><strong>Слова <em>появляются</em></strong><span>по одному</span><div class="subtitle-progress"><i></i></div></div><span class="subtitle-tag">Aa</span></div>
+    <div class="cap-card-copy"><span class="cap-index">03 / ТЕКСТ</span><h3>Субтитры с акцентами</h3><p>Настраивай оформление, анимацию и выделение важных слов.</p></div>
+   </article>
+   <article class="cap-card cap-infographic">
+    <div class="cap-visual"><div class="info-board"><div class="info-board-head"><span>КЛЮЧЕВЫЕ ПОКАЗАТЕЛИ</span><b>+28%</b></div><div class="info-bars"><i style="--v:42%"></i><i style="--v:68%"></i><i style="--v:88%"></i><i style="--v:58%"></i><i style="--v:100%"></i></div><div class="info-board-foot"><span>ЯНВ</span><span>ФЕВ</span><span>МАР</span><span>АПР</span><span>МАЙ</span></div></div><span class="info-spark">↗</span></div>
+    <div class="cap-card-copy"><span class="cap-index">04 / ГРАФИКА</span><h3>Инфографика в кадре</h3><p>Добавляй диаграммы, показатели, сравнения и другие визуальные блоки.</p></div>
+   </article>
+   <article class="cap-card cap-library">
+    <div class="cap-visual"><div class="library-stack"><div class="library-tile tile-one"><span>ФОНЫ</span><b>◌</b></div><div class="library-tile tile-two"><span>UI</span><b>▦</b></div><div class="library-tile tile-three"><span>ИКОНКИ</span><b>✳</b></div><div class="library-tile tile-four"><span>ЛОГОТИПЫ</span><b>◈</b></div></div></div>
+    <div class="cap-card-copy"><span class="cap-index">05 / МАТЕРИАЛЫ</span><h3>Библиотека оформления</h3><p>Храни и используй фоны, видео, GIF, UI-элементы, логотипы и графику.</p></div>
+   </article>
+   <article class="cap-card cap-formats">
+    <div class="cap-visual"><div class="format-canvas"><div class="format-frame format-vertical"><span>9:16</span></div><div class="format-frame format-square"><span>1:1</span></div><div class="format-frame format-wide"><span>16:9</span></div></div><span class="format-caption">ОДНА ИДЕЯ — РАЗНЫЕ ФОРМАТЫ</span></div>
+    <div class="cap-card-copy"><span class="cap-index">06 / ФОРМАТ</span><h3>Под разные площадки</h3><p>Выбирай вертикальное, квадратное или горизонтальное соотношение сторон.</p></div>
+   </article>
+   <article class="cap-card cap-ideas">
+    <div class="cap-visual"><div class="idea-card"><span class="idea-live"><i></i> ИДЕИ</span><b>О чём рассказать сегодня?</b><div class="idea-lines"><i></i><i></i><i></i></div><span class="idea-chip">НОВАЯ ТЕМА ↗</span></div><div class="idea-orbit">✦</div></div>
+    <div class="cap-card-copy"><span class="cap-index">07 / ВДОХНОВЕНИЕ</span><h3>Идеи и новости</h3><p>Находи темы для публикаций и сохраняй то, к чему хочется вернуться.</p></div>
+   </article>
   </div>
-  <div class="how-scenario-area"><div class="how-scenario-label">ПОПРОБУЙ ТРИ СЦЕНАРИЯ</div>
-   <div class="how-scenarios">
-    <button class="how-scenario is-active" type="button" data-kind="ad"><span class="how-scenario-icon">↗</span><span><b>Рекламное видео</b><small>Продаём и привлекаем</small></span><span class="how-scenario-arrow">→</span></button>
-    <button class="how-scenario" type="button" data-kind="news"><span class="how-scenario-icon">◉</span><span><b>Новостное</b><small>Рассказываем главное</small></span><span class="how-scenario-arrow">→</span></button>
-    <button class="how-scenario" type="button" data-kind="edu"><span class="how-scenario-icon">▤</span><span><b>Образовательное</b><small>Объясняем понятно</small></span><span class="how-scenario-arrow">→</span></button>
-   </div>
-  </div>
+  <div class="capabilities-footer"><span>ТВОЯ ИДЕЯ. ТВОЙ ВИЗУАЛ. ТВОЙ CLIPVI.</span><a href="./index.html">Перейти в студию <b>↗</b></a></div>
  </div>
 </section>
 </main>
