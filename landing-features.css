@@ -236,6 +236,6 @@
 
 /* Clean subtitle-only presentation: no backing panel or accent samples. */
 .cap-subtitle-visual{display:flex;align-items:center;justify-content:center;gap:0}
-.cap-subtitle-visual #cap-subtitle-demo{flex:0 0 100%;height:100%;min-height:0;width:100%;padding:0 12px;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-.cap-subtitle-visual #cap-subtitle-demo .subtitle-line{position:absolute;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 12px;font-size:clamp(28px,3.8vw,46px)}
+.cap-subtitle-visual #cap-subtitle-demo{display:flex;align-items:center;justify-content:center;flex:1 1 100%;height:100%;min-height:0;width:100%;padding:0 12px;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.cap-subtitle-visual #cap-subtitle-demo .subtitle-line{position:relative!important;inset:auto!important;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;width:100%;max-width:100%;white-space:nowrap;overflow:hidden;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 8px;gap:0;font-size:clamp(22px,3.2vw,42px);line-height:1.1}
 .cap-accent-library,.subtitle-demo-foot{display:none!important}
