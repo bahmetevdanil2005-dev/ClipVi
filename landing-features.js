@@ -37,37 +37,38 @@
   }
   if(createButton)createButton.addEventListener("click",event=>event.preventDefault());
 
-  // The accent cards below use the original .accent-card / .kw-* classes and styles from styles.css.
+  // Demonstrate the actual subtitle animation presets and accent-card styles from the ClipVi library.
   const subtitle=root.querySelector("#cap-subtitle-demo");
   if(subtitle){
-    const phrase=[
-      ["Создавай",0],["динамичные",0],["видео",2],["с",0],
-      ["анимированными",3],["титрами",0],["и",0],["яркими",4],
-      ["акцентами",6],["которые",0],["удерживают",7],["внимание",8],
-      ["зрителя",0],["в",0],["каждом",0],["ролике",5],["ClipVi",3]
+    const words=[
+      ["Слова",false,2],["появляются",false,2],["в",false,1],["ритме",true,3],
+      ["вашего",false,1],["видео",true,5],["—",false,1],["с",false,2],
+      ["акцентами",true,7]
     ];
-    const accentClasses={2:"kw-2",3:"kw-3",4:"kw-4",5:"kw-5",6:"kw-6",7:"kw-7",8:"kw-8"};
-    let index=0,previous=null;
+    let index=0;
     const showWord=()=>{
-      const [word,accent]=phrase[index];
+      const [word,accent,preset]=words[index];
       subtitle.innerHTML="";
+      subtitle.className="subtitle-live-demo subtitle-demo anim-"+preset;
       const node=document.createElement("span");
       node.className="subtitle-word";
+      node.textContent=word;
       if(accent){
         const card=document.createElement("span");
-        card.className="accent-card "+accentClasses[accent]+" is-active";
-        const text=document.createElement("i");
+        card.className="accent-card kw-"+([3,5,7][index%3])+" is-demo-active";
+        const text=document.createElement("span");
         text.className="kw-text";
         text.textContent=word;
         card.appendChild(text);
+        node.textContent="";
         node.appendChild(card);
-      }else node.textContent=word;
+      }
       subtitle.appendChild(node);
       requestAnimationFrame(()=>node.classList.add("is-visible"));
-      index=(index+1)%phrase.length;
+      index=(index+1)%words.length;
     };
     showWord();
-    setInterval(showWord,1050);
+    setInterval(showWord,1150);
   }
 
   // Cycle through real UI library examples one at a time. Siri orb is skipped; Windows Folder is shown instead.
