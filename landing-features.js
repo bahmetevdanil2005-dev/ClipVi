@@ -37,19 +37,38 @@
   }
   if(createButton)createButton.addEventListener("click",event=>event.preventDefault());
 
-  // Show exactly one word at a time, matching the first block's word rotation.
+  // Show one large, single-line word at a time; accent every fifth word.
   const subtitle=root.querySelector("#cap-subtitle-demo");
   if(subtitle){
-    const words=["СОЗДАВАЙ","ВИДЕО","БЫСТРО","КРАСИВО","ДОБАВЛЯЙ","СУБТИТРЫ","ВЫБИРАЙ","СТИЛЬ","ПУБЛИКУЙ"];
+    const words=["СОЗДАВАЙ","ВИДЕО","БЫСТРО","КРАСИВО","ДОБАВЛЯЙ","СУБТИТРЫ","ВЫБИРАЙ","СТИЛЬ","ПУБЛИКУЙ","МОНТИРУЙ","ОЗВУЧИВАЙ","ОФОРМЛЯЙ","ПРИВЛЕКАЙ","ЗРИТЕЛЕЙ","РАЗВИВАЙСЯ"];
     let wordIndex=0;
+    const fitWord=word=>{
+      const available=Math.max(40,subtitle.clientWidth-48);
+      const canvas=document.createElement("canvas");
+      const context=canvas.getContext("2d");
+      if(!context)return;
+      let size=Math.min(76,subtitle.clientHeight*.58);
+      context.font=`900 ${size}px Montserrat, sans-serif`;
+      while(size>18&&context.measureText(word).width>available){
+        size-=1;
+        context.font=`900 ${size}px Montserrat, sans-serif`;
+      }
+      word.style.fontSize=`${size}px`;
+    };
     const showNextWord=()=>{
       const line=document.createElement("div");
       line.className="subtitle-line";
       const word=document.createElement("span");
       word.className="subtitle-word";
-      word.textContent=words[wordIndex];
+      const current=words[wordIndex];
+      word.textContent=current;
+      if((wordIndex+1)%5===0){
+        word.classList.add("subtitle-word-accent");
+        word.dataset.accent=String(((wordIndex+1)/5-1)%4+1);
+      }
       line.appendChild(word);
       subtitle.replaceChildren(line);
+      fitWord(word);
       wordIndex=(wordIndex+1)%words.length;
       window.setTimeout(showNextWord,520);
     };
