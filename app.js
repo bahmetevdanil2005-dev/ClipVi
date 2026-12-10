@@ -1267,10 +1267,20 @@ function renderIconCatalog(){
    const iconWrap=document.createElement("span");iconWrap.className="icon-library-svg";art.appendChild(iconWrap);
    const palette=(()=>{try{return JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")}catch(_){return []}})();
    const iconColor=palette.length?palette[index%palette.length]:(localStorage.getItem("clipvi-video-accent")||"#5577ee");
-   fetch("https://api.iconify.design/"+ICON_SET+"/"+encodeURIComponent(item.name)+".svg?color="+encodeURIComponent(iconColor))
-    .then(r=>{if(!r.ok)throw new Error("Icon service HTTP "+r.status);return r.text();})
-    .then(svgText=>{if(!svgText||!svgText.includes("<svg"))throw new Error("Invalid icon SVG");iconWrap.innerHTML=svgText;const svg=iconWrap.querySelector("svg");if(!svg)throw new Error("Missing SVG");svg.classList.add("icon-library-svg");svg.setAttribute("width","27");svg.setAttribute("height","27");svg.querySelectorAll("[fill]").forEach(el=>{if(el.getAttribute("fill")!=="none")el.setAttribute("fill",iconColor)});svg.querySelectorAll("[stroke]").forEach(el=>{if(el.getAttribute("stroke")!=="none")el.setAttribute("stroke",iconColor)});})
-    .catch(()=>{iconWrap.textContent="✦";iconWrap.style.color=iconColor;iconWrap.style.fontSize="27px";iconWrap.style.lineHeight="1";});
+   (async()=>{
+    const hosts=["https://api.iconify.design/","https://api.simplesvg.com/","https://api.unisvg.com/"];
+    let svgText="";
+    for(const host of hosts){
+     try{const response=await fetch(host+ICON_SET+"/"+encodeURIComponent(item.name)+".svg");if(!response.ok)continue;const body=await response.text();if(body.includes("<svg")){svgText=body;break;}}catch(_){}
+    }
+    if(!svgText){iconWrap.classList.add("icon-load-failed");return;}
+    iconWrap.innerHTML=svgText;
+    const svg=iconWrap.querySelector("svg");if(!svg)return;
+    svg.classList.add("icon-library-svg");svg.setAttribute("width","27");svg.setAttribute("height","27");
+    svg.querySelectorAll("[fill]").forEach(el=>{if(el.getAttribute("fill")!=="none")el.setAttribute("fill",iconColor)});
+    svg.querySelectorAll("[stroke]").forEach(el=>{if(el.getAttribute("stroke")!=="none")el.setAttribute("stroke",iconColor)});
+    svg.style.color=iconColor;
+   })();
    card.appendChild(art);
    const name=document.createElement("span");name.className="icon-library-name";name.textContent=item.name.replace(/-/g," ");card.appendChild(name);
    const topic=document.createElement("span");topic.className="icon-library-topic";topic.textContent=item.category;card.appendChild(topic);
