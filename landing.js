@@ -4,4 +4,12 @@ const phrases=["Создавайте магию в каждом кадре","В�
 let phraseIndex=0;
 function showSubtitle(index){if(!subtitle||!subtitleWrap)return;subtitleWrap.classList.remove("is-changing");const old=subtitle;old.style.opacity="0";old.style.transform="translateY(-8px)";old.style.filter="blur(3px)";window.setTimeout(()=>{if(!subtitle.isConnected)return;subtitle.innerHTML="";phrases[index].split(" ").forEach((word,i)=>{const span=document.createElement("span");span.className="subtitle-word";span.textContent=word;span.style.animationDelay=(i*.065)+"s";subtitle.appendChild(span)});subtitle.style.opacity="1";subtitle.style.transform="";subtitle.style.filter="";},300);}
 window.setInterval(()=>{phraseIndex=(phraseIndex+1)%phrases.length;showSubtitle(phraseIndex)},3300);
+
+const heroVideo=document.querySelector(".hero-background-video");
+if(heroVideo){
+  const revealVideo=()=>heroVideo.classList.add("video-ready");
+  heroVideo.addEventListener("loadeddata",revealVideo,{once:true});
+  heroVideo.addEventListener("canplay",revealVideo,{once:true});
+  if(heroVideo.readyState>=2) revealVideo();
+}
 })();
