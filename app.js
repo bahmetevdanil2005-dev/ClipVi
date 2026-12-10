@@ -52,9 +52,11 @@ function cvPaletteFromColor(hex){
  const h=cvHexToHue(hex);
  return [hex,cvHslHex(h,.72,.34),cvHslHex(h,.82,.68),cvHslHex((h+28)%360,.68,.54),cvHslHex((h+180)%360,.58,.58)];
 }
-function cvApplyTheme(hex,palette){
+function cvApplyTheme(hex,palette,roles){
  const color=/^#[0-9a-f]{6}$/i.test(hex)?hex:"#5577ee";
  const colors=(Array.isArray(palette)&&palette.length?palette:[color]).slice(0,6);
+ if(roles)localStorage.setItem("clipvi-theme-roles",JSON.stringify(roles));
+ const activeRoles=cvThemeRoles();
  localStorage.setItem("clipvi-video-accent",color);
  localStorage.setItem("clipvi-video-palette",JSON.stringify(colors));
  document.documentElement.style.setProperty("--cv-accent",color);
@@ -65,11 +67,11 @@ function cvApplyTheme(hex,palette){
  if(dot)dot.style.background=color;if(input&&input.value.toLowerCase()!==color.toLowerCase())input.value=color;
  if(preview){preview.style.setProperty("--cv-accent",color);preview.querySelectorAll("span").forEach((el,i)=>el.style.background=colors[i%colors.length]);}
  const note=document.getElementById("cv-theme-note");if(note)note.textContent="Палитра из "+colors.length+" цветов применена к элементам библиотеки и новым видео.";
- cvApplyLibraryColors(colors);
+ cvApplyLibraryColors(colors,activeRoles);
 }
-function cvApplyLibraryColors(colors){
+function cvApplyLibraryColors(colors,roles=cvThemeRoles()){
  const root=document.documentElement;
- const colorAt=i=>colors[i%colors.length]||"#5577ee";
+ const colorAt=i=>colors[i%colors.length]||"#5577ee";const iconColors=Array.isArray(roles.icons)?roles.icons:colors,infoColors=Array.isArray(roles.infographic)?roles.infographic:colors;
  document.querySelectorAll(".background-stage").forEach((stage,i)=>{
   stage.style.setProperty("background","linear-gradient(145deg,"+colorAt(i)+","+colorAt(i+1)+")","important");
   stage.style.setProperty("--bg-accent",colorAt(i));
@@ -80,9 +82,9 @@ function cvApplyLibraryColors(colors){
   el.style.setProperty("--accent-2",colorAt(i+1));
  });
  document.querySelectorAll(".background-stage svg [stroke]").forEach((el,i)=>el.setAttribute("stroke",colorAt(i)));
- document.querySelectorAll(".icon-library-art").forEach((el,i)=>{el.style.setProperty("color",colorAt(i),"important");el.style.setProperty("--icon-color",colorAt(i));});
+ document.querySelectorAll(".icon-library-art").forEach((el,i)=>{el.style.setProperty("color",iconColors[i%iconColors.length]||colorAt(i),"important");el.style.setProperty("--icon-color",iconColors[i%iconColors.length]||colorAt(i));});
  document.querySelectorAll(".icon-library-art").forEach((wrap,i)=>{
-  const color=colorAt(i),svg=wrap.querySelector("svg.icon-library-svg");
+  const color=iconColors[i%iconColors.length]||colorAt(i),svg=wrap.querySelector("svg.icon-library-svg");
   if(svg){
    svg.querySelectorAll("[fill]").forEach(el=>{const v=el.getAttribute("fill");if(v&&v!=="none")el.setAttribute("fill",color);});
    svg.querySelectorAll("[stroke]").forEach(el=>{const v=el.getAttribute("stroke");if(v&&v!=="none")el.setAttribute("stroke",color);});
@@ -100,22 +102,27 @@ function cvApplyLibraryColors(colors){
  });
 }
 function cvExtractPalette(img){
- const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});canvas.width=112;canvas.height=112;ctx.drawImage(img,0,0,112,112);
- const data=ctx.getImageData(0,0,112,112).data,bins=new Map();
- for(let i=0;i<data.length;i+=4){if(data[i+3]<180)continue;const r=data[i],g=data[i+1],b=data[i+2],max=Math.max(r,g,b),min=Math.min(r,g,b);if(max<25)continue;
-  const key=[r>>4,g>>4,b>>4].join(","),v=bins.get(key)||{n:0,r:0,g:0,b:0,s:0};v.n++;v.r+=r;v.g+=g;v.b+=b;v.s+=(max-min)/Math.max(1,max);bins.set(key,v);}
- const ranked=[...bins.values()].sort((a,b)=>(b.n*(.45+b.s*.9))-(a.n*(.45+a.s*.9)));
- const chosen=[];for(const bin of ranked){const hex="#"+[bin.r/bin.n,bin.g/bin.n,bin.b/bin.n].map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
-  const rgb=cvHexRgb(hex);if(chosen.every(c=>{const x=cvHexRgb(c);return Math.hypot(rgb[0]-x[0],rgb[1]-x[1],rgb[2]-x[2])>48}))chosen.push(hex);if(chosen.length===5)break;}
- if(!chosen.length)throw new Error("Не удалось извлечь цвета");return chosen;
+ const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});canvas.width=144;canvas.height=144;ctx.drawImage(img,0,0,144,144);
+ const data=ctx.getImageData(0,0,144,144).data,bins=new Map();
+ for(let i=0;i<data.length;i+=4){if(data[i+3]<180)continue;const r=data[i],g=data[i+1],b=data[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),light=(mx+mn)/510,sat=mx?(mx-mn)/mx:0;if(light<.16||light>.94||sat<.16)continue;
+  const key=[r>>4,g>>4,b>>4].join(","),v=bins.get(key)||{n:0,r:0,g:0,b:0,score:0};v.n++;v.r+=r;v.g+=g;v.b+=b;v.score+=Math.max(.15,1-Math.abs(light-.58))*Math.min(1,sat*1.35);bins.set(key,v);}
+ const ranked=[...bins.values()].sort((x,y)=>(y.score+y.n*.08)-(x.score+x.n*.08)),picked=[];
+ for(const v of ranked){const c=[v.r/v.n,v.g/v.n,v.b/v.n].map(Math.round),hex="#"+c.map(x=>x.toString(16).padStart(2,"0")).join("");if(picked.every(q=>{const z=cvHexRgb(q);return Math.hypot(c[0]-z[0],c[1]-z[1],c[2]-z[2])>38}))picked.push(hex);if(picked.length===4)break;}
+ if(!picked.length)picked.push("#68cf32");
+ const rgb=picked.map(cvHexRgb),avg=[0,1,2].map(k=>rgb.reduce((n,c)=>n+c[k],0)/rgb.length),mix=(c,t)=>c.map((v,i)=>Math.round(v*(1-t)+avg[i]*t)),bright=(c,t)=>c.map(v=>Math.round(v+(255-v)*t)),dark=(c,t)=>c.map(v=>Math.round(v*(1-t))),hex=c=>"#"+c.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,"0")).join("");
+ const base=rgb[0],second=rgb[1]||bright(base,.25),third=rgb[2]||bright(base,.4),fourth=rgb[3]||bright(base,.5);
+ return {background:[hex(dark(mix(base,.25),.25)),hex(mix(second,.15)),hex(bright(base,.25)),hex(bright(third,.18))],icons:[hex(bright(base,.32)),hex(bright(second,.28)),hex(bright(third,.22)),hex(bright(fourth,.3))],subtitles:hex(bright(base,.4)),infographic:[hex(bright(base,.3)),hex(bright(second,.3)),hex(bright(third,.25)),hex(bright(fourth,.3))]};
 }
+function cvThemeRoles(){try{return JSON.parse(localStorage.getItem("clipvi-theme-roles")||"{}")}catch(_){return {}}}
+function cvRolePalette(role,fallback){const v=cvThemeRoles()[role];return Array.isArray(v)?v:(typeof v==="string"?[v]:fallback)}
 function cvInitTheme(){
  let palette;try{palette=JSON.parse(localStorage.getItem("clipvi-video-palette")||"null")}catch(_){}
  const saved=localStorage.getItem("clipvi-video-accent")||"#5577ee";
  cvApplyTheme(saved,palette||cvPaletteFromColor(saved));
  const color=document.getElementById("cv-theme-color"),file=document.getElementById("cv-theme-image");
  color?.addEventListener("input",()=>cvApplyTheme(color.value,cvPaletteFromColor(color.value)));
- file?.addEventListener("change",()=>{
+ document.querySelectorAll("[data-theme-role]").forEach(input=>{const role=input.dataset.themeRole,saved=cvRolePalette(role,[]);if(saved.length)input.value=saved[0];input.addEventListener("input",()=>{const roles=cvThemeRoles();roles[role]=[input.value];cvApplyTheme(localStorage.getItem("clipvi-video-accent")||input.value,JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]"),roles);});});
+  file?.addEventListener("change",()=>{
   const image=file.files&&file.files[0];if(!image)return;
   const url=URL.createObjectURL(image),img=new Image();
   img.onload=()=>{try{
@@ -247,7 +254,7 @@ async function createVideoProject(){
   button.disabled=true;button.innerHTML="<span>Создаём сценарий…</span><span>◌</span>";
   try{
     const seconds=Number(document.getElementById("video-duration").value)||40;
-    const theme={accent:localStorage.getItem("clipvi-video-accent")||"#5577ee",palette:JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")};
+    const theme={accent:localStorage.getItem("clipvi-video-accent")||"#5577ee",palette:JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]"),roles:cvThemeRoles()};
     const lib=await ClipViStage.names().catch(()=>({info:[],ui:[]}));
     const scriptResponse=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,tone:"документальный, живой и динамичный",seconds,assets:clipviUserMedia.map(m=>({caption:m.caption,mode:m.mode,type:m.file.type})),infographics:lib.info,uis:lib.ui,wps:Number(localStorage.getItem("clipvi-wps"))||0,bgs:backgroundNames,icons:[...new Set(iconItems.map(x=>x.name))],brands:popularBrands.map(b=>b[0])})}).catch(()=>{throw new Error("Не удаётся подключиться к серверу ClipVi. Проверьте публикацию Cloudflare Worker и его адрес.")});
     const scriptData=await scriptResponse.json().catch(()=>({}));
