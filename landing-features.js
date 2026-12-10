@@ -37,26 +37,23 @@
   }
   if(createButton)createButton.addEventListener("click",event=>event.preventDefault());
 
-  // Match the first subtitle preset: the full phrase appears word by word.
+  // Show exactly one word at a time, matching the first block's word rotation.
   const subtitle=root.querySelector("#cap-subtitle-demo");
   if(subtitle){
-    const phrases=["Создавайте магию в каждом кадре","Каждая идея становится видео","Ваш стиль начинается со слова"];
-    let phraseIndex=0;
-    const showSubtitle=()=>{
+    const words=["СОЗДАВАЙ","ВИДЕО","БЫСТРО","КРАСИВО","ДОБАВЛЯЙ","СУБТИТРЫ","ВЫБИРАЙ","СТИЛЬ","ПУБЛИКУЙ"];
+    let wordIndex=0;
+    const showNextWord=()=>{
       const line=document.createElement("div");
       line.className="subtitle-line";
-      phrases[phraseIndex].split(" ").forEach((word,index)=>{
-        const span=document.createElement("span");
-        span.className="subtitle-word";
-        span.textContent=word;
-        span.style.animationDelay=(index*.08)+"s";
-        line.appendChild(span);
-      });
+      const word=document.createElement("span");
+      word.className="subtitle-word";
+      word.textContent=words[wordIndex];
+      line.appendChild(word);
       subtitle.replaceChildren(line);
-      phraseIndex=(phraseIndex+1)%phrases.length;
+      wordIndex=(wordIndex+1)%words.length;
+      window.setTimeout(showNextWord,520);
     };
-    showSubtitle();
-    window.setInterval(showSubtitle,2800);
+    showNextWord();
   }
 
   // Cycle through real UI library examples one at a time. Siri orb is skipped; Windows Folder is shown instead.
