@@ -4,19 +4,25 @@
 const promoCopy=document.querySelector("#promo-copy");
 if(promoCopy){
   const words=["ClipVi","помогает","создавать","профессиональные","видео","быстро","и","красиво","генерируйте","идеи","и","сценарии","добавляйте","выразительную","озвучку","выбирайте","динамичные","фоны","настраивайте","крупные","субтитры","меняйте","шрифты","выделяйте","важные","слова","добавляйте","графику","иконки","логотипы","и","инфографику","собирайте","визуальный","стиль","управляйте","темпом","используйте","собственные","материалы","сохраняйте","любимые","элементы","в","библиотеке","создавайте","вертикальные","и","горизонтальные","ролики","готовьте","контент","для","социальных","сетей","превращайте","обычный","текст","в","яркую","историю","и","проходите","путь","от","первой","задумки","до","готового","видео","в","одной","удобной","студии"];
+  const measureCanvas=document.createElement("canvas");
+  const measureContext=measureCanvas.getContext("2d");
   let index=0;
   const showNextWord=()=>{
     const word=document.createElement("span");
     word.className="promo-word";
-    word.textContent=words[index];
-    const availableWidth=Math.max(120,promoCopy.clientWidth-32);
-    const fittedSize=Math.min(96,availableWidth/(word.textContent.length*.59));
+    const text=words[index].toLocaleUpperCase("ru-RU");
+    word.textContent=text;
+    const availableWidth=Math.max(100,promoCopy.clientWidth-32);
+    measureContext.font="900 100px Montserrat, Arial, sans-serif";
+    const measuredWidth=measureContext.measureText(text).width;
+    const fittedSize=Math.min(110,Math.max(12,availableWidth/(measuredWidth/100)));
     word.style.fontSize=fittedSize+"px";
     promoCopy.replaceChildren(word);
     index=(index+1)%words.length;
     window.setTimeout(showNextWord,520);
   };
-  showNextWord();
+  if(document.fonts?.ready) document.fonts.ready.then(showNextWord);
+  else showNextWord();
 }
 
 const heroVideo=document.querySelector(".hero-background-video");
