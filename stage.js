@@ -146,7 +146,7 @@ const toDataUrl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.res
 const WARM=[];
 function getImg(key,loader,done){if(key in IMG)return IMG[key];IMG[key]=null;(async()=>{try{IMG[key]=await loader()||false}catch(_){IMG[key]=false}if(IMG[key]&&String(IMG[key]).startsWith("data:")){const w=new Image();w.src=IMG[key];WARM.push(w);try{await w.decode()}catch(_){}}done&&done()})();return null}
 const SET=()=>typeof ICON_SET!=="undefined"?ICON_SET:"line-md";
-const iconSvg=(n,done)=>getImg("s:"+n,async()=>{const palette=ACTIVE_THEME_PALETTE.length?ACTIVE_THEME_PALETTE:["#5577ee"];const color=palette[0];const r=await fetch("https://api.iconify.design/"+SET()+"/"+encodeURIComponent(n)+".svg?color="+encodeURIComponent(color));if(!r.ok)return null;const t=await r.text();return /<svg/.test(t)?t.replace(/<svg([^>]*)>/,(m,x)=>"<svg"+x.replace(/\s(width|height)="[^"]*"/g,"")+">"):null},done);
+const iconSvg=(n,done)=>getImg("s:"+n,async()=>{const palette=cvStagePalette("icons",ACTIVE_THEME_PALETTE);const color=palette[0]||"#5577ee";const r=await fetch("https://api.iconify.design/"+SET()+"/"+encodeURIComponent(n)+".svg?color="+encodeURIComponent(color));if(!r.ok)return null;const t=await r.text();return /<svg/.test(t)?t.replace(/<svg([^>]*)>/,(m,x)=>"<svg"+x.replace(/\s(width|height)="[^"]*"/g,"")+">"):null},done);
 function logoUrl(name,done){return getImg("b:"+name.toLowerCase(),async()=>{
   const r=window.clipviLogoSources?await window.clipviLogoSources(name):null,list=r?(r.user?[r.user]:(r.urls||[])):[],W=typeof WORKER_URL!=="undefined"?WORKER_URL:"";
   for(const u of list){try{const res=await fetch(r.user?u:W+"/logo?u="+encodeURIComponent(u));if(!res.ok)continue;const b=await res.blob(),d=await toDataUrl(b);if(d)return d}catch(_){}}return null},done)}
@@ -203,6 +203,9 @@ function makeBg(index,WR,HR,Q,A){
 // ---------- узлы сцены ----------
 let ACTIVE_THEME_FILTER="";
 let ACTIVE_THEME_PALETTE=["#5577ee"];
+let ACTIVE_THEME_ROLES={};
+let ACTIVE_THEME_INFO_PALETTE=["#5577ee"];
+const cvStagePalette=(role,fallback)=>{const v=ACTIVE_THEME_ROLES&&ACTIVE_THEME_ROLES[role];return Array.isArray(v)&&v.length?v:fallback};
 const SHEETS=new Map();
 function sheet(css){let h=SHEETS.get(css);if(h===undefined){try{h=new CSSStyleSheet();h.replaceSync(css)}catch(_){h=null}SHEETS.set(css,h)}return h}
 function makeItem(css,node,recolor=true){
@@ -236,7 +239,7 @@ const POP="@keyframes cvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;tran
 const UNIQ="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center";
 function makeSub(words,spec,A,accSet){
   const demo=document.createElement("div");demo.className="subtitle-demo";
-  const subAccent=ACTIVE_THEME_PALETTE[0]||"#5577ee";
+  const subAccent=cvStagePalette("subtitles",ACTIVE_THEME_PALETTE)[0]||"#5577ee";
   demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap";
   const acc=[];
   words.forEach((w,i)=>{const up=w.toLocaleUpperCase("ru-RU"),k=strip(w).toLowerCase(),isA=accSet.size?accSet.has(k):(/\d/.test(w)||(strip(w).length>=2&&strip(w)===strip(w).toUpperCase()&&/[A-ZА-ЯЁ]/.test(strip(w))));
@@ -259,7 +262,7 @@ function makeIcon(name,redraw){
   const d=document.createElement("div");d.className="ic";
   const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic svg{width:200px;height:200px;overflow:visible}",d);it.local=true;
   const put=()=>{const t=IMG["s:"+name];if(t&&!d.firstChild){d.innerHTML=t;
-    const recolorSvg=el=>{const palette=ACTIVE_THEME_PALETTE.length?ACTIVE_THEME_PALETTE:["#5577ee"];let n=0;
+    const recolorSvg=el=>{const palette=ACTIVE_THEME_INFO_PALETTE.length?ACTIVE_THEME_INFO_PALETTE:["#5577ee"];let n=0;
       const paint=v=>String(v||"").replace(/#[0-9a-f]{3,8}\\b|rgba?\\([^)]*\\)/gi,token=>{
         let r,g,b;if(token[0]==="#"){let h=token.slice(1);if(h.length===3||h.length===4)h=h.split("").map(x=>x+x).join("");r=parseInt(h.slice(0,2),16);g=parseInt(h.slice(2,4),16);b=parseInt(h.slice(4,6),16);}
         else{const a=token.match(/[\\d.]+/g)||[];r=+a[0];g=+a[1];b=+a[2];}
@@ -292,7 +295,9 @@ function liveAnims(it){try{const a=it.host.getAnimations({subtree:true});if(a.le
 // ---------- сцена ----------
 async function mount(view,project,audio,playBtn,exportBtn,status){
   const accent=(project.theme&&project.theme.accent)||localStorage.getItem("clipvi-video-accent")||"#5577ee";
-  ACTIVE_THEME_PALETTE=(project.theme&&project.theme.palette&&project.theme.palette.length?project.theme.palette:JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")).slice(0,6);if(!ACTIVE_THEME_PALETTE.length)ACTIVE_THEME_PALETTE=[accent];
+  ACTIVE_THEME_ROLES=(project.theme&&project.theme.roles)||(()=>{try{return JSON.parse(localStorage.getItem("clipvi-theme-roles")||"{}")}catch(_){return {}}})();
+  ACTIVE_THEME_PALETTE=(ACTIVE_THEME_ROLES.background&&ACTIVE_THEME_ROLES.background.length?ACTIVE_THEME_ROLES.background:(project.theme&&project.theme.palette&&project.theme.palette.length?project.theme.palette:JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]"))).slice(0,6);if(!ACTIVE_THEME_PALETTE.length)ACTIVE_THEME_PALETTE=[accent];
+  ACTIVE_THEME_INFO_PALETTE=cvStagePalette("infographic",ACTIVE_THEME_PALETTE);
   const rgb=accent.match(/[0-9a-f]{2}/gi)||["55","77","ee"],[rr,gg,bb]=rgb.map(v=>parseInt(v,16)/255),mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb),delta=mx-mn;let hue=0;if(delta){if(mx===rr)hue=((gg-bb)/delta)%6;else if(mx===gg)hue=(bb-rr)/delta+2;else hue=(rr-gg)/delta+4;hue=(hue*60+360)%360}ACTIVE_THEME_FILTER="";
   const fmt=project.format,[W,H]=fmt==="horizontal"?[1920,1080]:fmt==="square"?[1080,1080]:[1080,1920],S=Math.min(W,H)/REF,WR=W/S,HR=H/S;
   let ctrl=null;view._clipviPaint=(t,p)=>{ctrl&&ctrl.setTime(t,p)};
