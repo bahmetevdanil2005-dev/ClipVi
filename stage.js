@@ -69,25 +69,36 @@ function findBrands(text){
   return out.map(f=>({name:f.name,at:text.slice(0,f.idx).split(/\s+/).length-1}));
 }
 function planEl(seg,i,used,A){
-  const s=seg.text,low=s.toLowerCase(),e=seg.el||{},num=s.match(/\d[\d\s.,]*\d|\d/),pct=/%|процент/i.test(s);
-  const brands=findBrands(s);(seg.brands||[]).forEach(b=>{if(b&&b.name&&!brands.some(x=>x.name.toLowerCase()===b.name.toLowerCase()))brands.push({name:b.name,at:0})});
+  const phrase=String(seg.text||""),low=phrase.toLowerCase(),e=seg.el||{},num=phrase.match(/\d[\d\s.,]*\d|\d/),pct=/%|процент/i.test(phrase);
   const iN=A.info?A.info.templates.map(t=>t.name):[],uN=A.ui.names;
-  const has=c=>c[0]==="u"?uN[+c.slice(1)-1]!=null:c[0]==="i"?iN.includes(c.slice(2)):true;
-  let pickKey=null;
-  if(e.name){const ui=uN.findIndex(n=>n===e.name||n.replace(/^\d+\.\s*/,"")===e.name);if(ui>=0)pickKey="u"+(ui+1);else if(iN.includes(e.name))pickKey="i:"+e.name}
-  if(e.kind==="icon")pickKey="icon";
-  if(!pickKey&&!brands.length){
-    let cands=null;const r=RULES.find(r=>r[0].test(low));if(r)cands=r[1];
-    else if(num&&pct)cands=["i:Кольцо прогресса","i:Круговая доля","i:Спидометр"];else if(num&&/рост|увелич|вырос|подорож|упал/.test(low))cands=["i:Столбцы роста","i:Рост %","i:Линия тренда","i:Горизонтальные полосы"];else if(num)cands=["i:Счётчик","i:Одометр","i:Слот-цифры"];
-    if(!cands)cands=["i:Знаете ли вы","icon","u5","i:Уведомление","i:Пункты","u17"];
-    cands=cands.filter(has);pickKey=cands.find(c=>!used.has(c))||cands[0]||"icon";
+  const uiIndex=name=>uN.findIndex(n=>n===name||n.replace(/^\d+\.\s*/,"")===name);
+  const infoName=name=>String(name||"").split(" — ")[0].trim();
+  let key="none",name=infoName(e.name);
+  if(e.kind==="none"||e.kind==="icon"||e.kind==="photo")key="none";
+  else if(e.kind==="ui"){const n=uiIndex(name);key=n>=0?"u"+(n+1):"none";}
+  else if(e.kind==="infographic")key=iN.includes(name)?"i:"+name:"none";
+  else if(name){
+    const n=uiIndex(name);
+    if(n>=0)key="u"+(n+1);
+    else if(iN.includes(name))key="i:"+name;
+  }else{
+    const r=RULES.find(r=>r[0].test(low));
+    let cands=r?r[1].slice():null;
+    if(!cands&&num&&pct)cands=["i:Кольцо прогресса","i:Круговая доля"];
+    else if(!cands&&num&&/рост|увелич|вырос|подорож|упал/.test(low))cands=["i:Рост %","i:Линия тренда"];
+    else if(!cands&&num)cands=["i:Счётчик"];
+    cands=(cands||[]).filter(c=>{
+      if(c[0]==="u")return !!uN[+c.slice(1)-1];
+      if(c.slice(0,2)==="i:")return iN.includes(c.slice(2));
+      return false;
+    });
+    if(cands.length)key=cands.find(c=>!used.has(c))||cands[0];
   }
-  if(brands.length)pickKey="logo";
-  used.add(pickKey);
-  const kw=ICONKW.find(r=>r[0].test(low)),ws=s.replace(/[.!?…]+$/,"").split(/\s+/);
-  return{key:pickKey,brands,mainLogo:pickKey==="logo",title:(e.title||(seg.accents&&seg.accents[0])||ws.slice(0,3).join(" ")).slice(0,28),num:num?num[0].replace(/\s/g,"").replace(",","."):"",icon:(typeof iconItems!=="undefined"&&e.icon&&iconItems.some(x=>x.name===e.icon))?e.icon:(kw?kw[1]:"star-pulsating-loop")};
+  if(key!=="none")used.add(key);
+  const ws=phrase.replace(/[.!?…]+$/,"").split(/\s+/);
+  const title=(e.title||((seg.accents||[]).find(x=>/\p{L}{3,}/u.test(x)))||ws.slice(0,3).join(" ")).slice(0,28);
+  return{key,brands:[],mainLogo:false,title,num:num?num[0].replace(/\s/g,"").replace(",","."):"",icon:""};
 }
-
 // ---------- картинки: иконки и логотипы как data-URL (внутри SVG внешние ссылки не грузятся) ----------
 const IMG={};
 const toDataUrl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
@@ -215,18 +226,16 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const accSets=project.script.segments.map(s=>new Set((s.accents||[]).map(a=>strip(a).toLowerCase()).filter(Boolean)));
   const bgOf=k=>(base+k*5)%14,vertical=W<=H*1.2,square=W===H;
   let Q=Math.min(S,1.5),built=0;const mounted=new Map();
-  function zones(k){const top=k%2===0;if(plans[k].key==="logo")return{el:{x:.08*WR,y:.10*HR,w:.84*WR,h:.66*HR},sub:{cx:.5*WR,cy:.87*HR,mw:.88*WR}};if(!vertical){const L=top;return{el:{x:(L?.04:.52)*WR,y:.14*HR,w:.44*WR,h:.72*HR},sub:{cx:(L?.74:.26)*WR,cy:.5*HR,mw:.44*WR}}}
+  function zones(k){const top=k%2===0;if(plans[k].key==="none")return{el:{x:0,y:0,w:0,h:0},sub:{cx:.5*WR,cy:.5*HR,mw:(vertical?.92:.8)*WR}};if(!vertical){const L=top;return{el:{x:(L?.04:.52)*WR,y:.14*HR,w:.44*WR,h:.72*HR},sub:{cx:(L?.74:.26)*WR,cy:.5*HR,mw:.44*WR}}}
     const eh=square?.46:.39,ey=top?(square?.03:.06):(square?.51:.55);return{el:{x:.04*WR,y:ey*HR,w:.92*WR,h:eh*HR},sub:{cx:.5*WR,cy:(top?(square?.76:.77):(square?.24:.23))*HR,mw:.92*WR}}}
-  function buildEl(k){const p=plans[k],key=p.key;let it;
-    if(key==="logo"&&p.brands.length){const brands=p.brands.slice(0,3),size=Math.min(260,WR/(brands.length*1.35),HR*.28);it=makeLogos(brands,size,redraw);}
-    else if(key[0]==="u")it=makeUi(+key.slice(1)-1,A);
-    else if(key.slice(0,2)==="i:"&&A.info){const tpl=A.info.templates.find(t=>t.name===key.slice(2));it=tpl?makeInfo(tpl,A,p):makeIcon(p.icon,redraw)}
-    else it=makeIcon(p.icon,redraw);
-    return it}
+  function buildEl(k){const p=plans[k],key=p.key;if(key==="none")return null;
+    if(key[0]==="u")return makeUi(+key.slice(1)-1,A);
+    if(key.slice(0,2)==="i:"&&A.info){const tpl=A.info.templates.find(t=>t.name===key.slice(2));return tpl?makeInfo(tpl,A,p):null}
+    return null}
   function fitIn(it,z,cap){const w=it.node.offsetWidth||it.host.offsetWidth||250,h=it.node.offsetHeight||it.host.offsetHeight||250,s=Math.min(z.w/w,z.h/h,cap||1.2);place(it,z.x+(z.w-w*s)/2,z.y+(z.h-h*s)/2,s,3)}
   function ensure(key,factory,t0){let it=mounted.get(key);if(!it){built++;it=factory();it.t0=t0;it.key=key;it.host.style.visibility="hidden";world.appendChild(it.host);mounted.set(key,it)}return it}
   const useBg=i=>ensure("bg:"+i,()=>{const b=makeBg(i,WR,HR,Q,A),x=makeItem(b.css,b.node);x.bg=b;return x},0);
-  const useEl=k=>{const it=ensure("el:"+k,()=>buildEl(k),segs[k].a);if(!it.placed){fitIn(it,zones(k).el);it.placed=true}return it};
+  const useEl=k=>{if(!plans[k]||plans[k].key==="none")return null;const it=ensure("el:"+k,()=>buildEl(k),segs[k].a);if(!it)return null;if(!it.placed){fitIn(it,zones(k).el);it.placed=true}return it};
   function useSub(k,ci){const ch=segs[k].ch[ci],g=segs.slice(0,k).reduce((a,x)=>a+x.ch.length,0)+ci;
     const it=ensure("sub:"+k+":"+ci,()=>makeSub(ch.words,{preset:order[g%8],accent:((k*3+g)%11)+1},A,accSets[k]),ch.a);
     if(!it.placed){const z=zones(k).sub,w=it.node.offsetWidth||200,h=it.node.offsetHeight||70,sc=Math.min(1,z.mw/w);place(it,z.cx-w*sc/2,z.cy-h*sc/2,sc,5);it.placed=true;if(it.acc&&it.acc.length){void it.host.offsetWidth;it.acc.forEach(a=>a.classList.add("active"));it.refresh=true}}
@@ -261,14 +270,14 @@ function drive(it,lt,playing){
     const fade=k>0&&t-s.a<.3,mark=(key,it,pre)=>{want.add(key);it.pre=!!pre;it.host.style.visibility=pre?"hidden":"visible";return it};
     if(fade){const i=bgOf(k-1);mark("bg:"+i,useBg(i)).host.style.zIndex=1}
     const bgi=mark("bg:"+bgOf(k),useBg(bgOf(k)));bgi.host.style.zIndex=2;bgi.host.style.opacity=fade?String(cl((t-s.a)/.3)):"1";
-    const ei=mark("el:"+k,useEl(k));ei.host.style.opacity=k===segs.length-1?"1":String(cl((s.b-t)/.25));
+    const ei=useEl(k);if(ei){mark("el:"+k,ei);ei.host.style.opacity=k===segs.length-1?"1":String(cl((s.b-t)/.25));}
     mark("sub:"+k+":"+ci,useSub(k,ci));
     const br=plans[k].brands;if(!plans[k].mainLogo)br.slice(0,2).forEach((b,j)=>{const wc=s.ch.find(c=>b.at<c.o+c.words.length)||s.ch[0];if(t<wc.a)return;const lk="lg:"+k+":"+j;
       const li=ensure(lk,()=>makeLogos([b],110,redraw),wc.a);if(!li.placed){const w=li.node.offsetWidth||110,h=li.node.offsetHeight||110;place(li,z.el.x+z.el.w-w-j*(w+12)-4,z.el.y-h*.35,1,4);li.placed=true}mark(lk,li)});
     // предсборка следующих узлов: разбор стилей и раскладка происходят заранее, а не в нужный кадр
     // предсборка следующих узлов по одному за кадр: тяжёлый разбор не складывается в один кадр
     const nx=ci+1<s.ch.length?[k,ci+1]:(k+1<segs.length?[k+1,0]:null);
-    const keep=(key,fn)=>{if(want.has(key))return;if(mounted.has(key)||built===0)mark(key,fn(),true)};
+    const keep=(key,fn)=>{if(want.has(key))return;if(mounted.has(key)||built===0){const it=fn();if(it)mark(key,it,true)}};
     if(nx)keep("sub:"+nx[0]+":"+nx[1],()=>useSub(nx[0],nx[1]));
     if(k+1<segs.length){const rest=s.b-t;
       if(rest<3.2)keep("el:"+(k+1),()=>useEl(k+1));
