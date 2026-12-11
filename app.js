@@ -968,12 +968,12 @@ legacyBackgroundNames.forEach((name,index)=>{
  stage.appendChild(label);card.appendChild(stage);backgroundGrid.appendChild(card);
 });
 try{const saved=JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]");if(saved.length)cvApplyLibraryColors(saved);}catch(_){}
-function stopBackgroundCanvases(){
+function stopLegacyBackgroundCanvases(){
  backgroundRunning=false;
  backgroundCanvases.forEach(canvas=>{if(canvas._raf)cancelAnimationFrame(canvas._raf);canvas._raf=0;});
 }
-function startBackgroundCanvases(){
- stopLegacyBackgroundCanvases();backgroundRunning=true;
+function startLegacyBackgroundCanvases(){
+ backgroundRunning=true;
  backgroundCanvases.forEach(canvas=>{
   const effect=Number(canvas.dataset.effect),ctx=canvas.getContext("2d");
   let w=1,h=1,dpr=1,t=0,stars=[],columns=[],lines=[];
@@ -1032,8 +1032,6 @@ window.addEventListener("resize",()=>{if(backgroundRunning)backgroundCanvases.fo
 
 
 const backgroundNames=[...legacyBackgroundNames,...ClipViMotionBackgrounds.names];
-const startLegacyBackgroundCanvases=startBackgroundCanvases;
-const stopLegacyBackgroundCanvases=stopBackgroundCanvases;
 const motionLibraryCanvases=[];
 legacyBackgroundNames.length;
 ClipViMotionBackgrounds.names.forEach((name,index)=>{
