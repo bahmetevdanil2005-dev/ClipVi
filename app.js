@@ -509,71 +509,15 @@ function setupVideoCanvas(canvas,project,audio,playButton,exportButton,status){
   }
   // Чередуем настоящие SVG-иконки и UI-инфографику из набора библиотеки: один визуальный блок на фразу.
   
+  const motionVideoStates=new Map();
   function paintBackground(w,h,time,backgroundName){
     const idx=Math.max(0,backgroundNames.indexOf(backgroundName));
-    const t=time;
+    const key=idx+":"+w+":"+h;
+    let state=motionVideoStates.get(key);
+    if(!state){state=ClipViMotionBackgrounds.init(idx,w,h);motionVideoStates.set(key,state);}
     let palette=[];try{palette=JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")}catch(_){}
-    const colors=palette.length?palette:["#5577ee"];
-    const rgb=hex=>{const h=hex.replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(",")};
-    const c1=rgb(colors[0]),c2=rgb(colors[1]||colors[0]),c3=rgb(colors[2]||colors[0]);
-    const grad=ctx.createLinearGradient(0,0,w,h);
-    grad.addColorStop(0,colors[0]);grad.addColorStop(.52,colors[1]||colors[0]);grad.addColorStop(1,colors[2]||colors[0]);
-    ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
-    ctx.save();
-    const blue="rgba("+c1+",";
-    if(idx===0||idx===1||idx===2||idx===4||idx===9||idx===10){
-      if(idx===0||idx===9){
-        ctx.strokeStyle=blue+".24)";ctx.lineWidth=Math.max(1,w*.0015);
-        const shift=(t*28)%Math.max(28,w*.085),gap=Math.max(24,w*.085);
-        for(let x=-gap+shift;x<w+gap;x+=gap){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
-        for(let y=-gap+shift;y<h+gap;y+=gap){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-      }else if(idx===1){
-        ctx.translate(w/2,h/2);ctx.rotate(t*.08);ctx.strokeStyle=blue+".18)";ctx.lineWidth=Math.max(2,w*.002);
-        for(let n=0;n<36;n++){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*1.25,0);ctx.stroke();ctx.rotate(Math.PI/18);}
-      }else if(idx===2){
-        ctx.fillStyle=blue+".42)";
-        const gap=Math.max(18,w*.06),offset=(t*24)%gap;
-        for(let y=-gap+offset;y<h;y+=gap)for(let x=gap/2;x<w;x+=gap){ctx.beginPath();ctx.arc(x,y,Math.max(1,w*.002),0,Math.PI*2);ctx.fill();}
-      }else if(idx===4){
-        ctx.strokeStyle=blue+".2)";ctx.lineWidth=Math.max(2,w*.002);
-        const shift=(t*42)%(w*.12);
-        for(let n=-h;n<w+h;n+=Math.max(32,w*.085)){ctx.beginPath();ctx.moveTo(n+shift,0);ctx.lineTo(n-h+shift,h);ctx.stroke();}
-      }else{
-        const pulse=(t%3.5)/3.5;
-        ctx.strokeStyle=blue+(1-pulse)*".7)";ctx.lineWidth=Math.max(2,w*.002);
-        for(let n=0;n<3;n++){const r=((pulse+n/3)%1)*Math.max(w,h)*.8;ctx.beginPath();ctx.arc(w/2,h/2,r,0,Math.PI*2);ctx.stroke();}
-      }
-    }else if(idx>=6&&idx<=8){
-      const cols=18,rows=30;
-      for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-        const wave=Math.sin(x*.48+y*.32+t*1.6)+Math.cos(x*.27-y*.55-t);
-        const alpha=idx===6?.06+Math.max(0,wave)*.12:idx===7?.04+Math.max(0,Math.sin(x*1.8+y*.9+t*2))*.18:.04+Math.max(0,wave)*.1;
-        ctx.fillStyle="rgba("+(idx===7?c2:c1)+","+alpha+")";
-        const cw=w/cols,ch=h/rows;ctx.fillRect(x*cw+cw*.12,y*ch+ch*.12,cw*.72,ch*.72);
-      }
-    }else if(idx===11||idx===12||idx===13){
-      const count=idx===11?90:idx===12?130:100;
-      for(let n=0;n<count;n++){
-        const x=((n*7919)%1000)/1000*w;
-        const speed=idx===11?2.8:idx===12?1.8:3.4;
-        const y=((n*3571/1000* h/1000+t*speed*60)%(h+80))-40;
-        if(idx===12){
-          ctx.fillStyle="rgba("+c2+",.7)";ctx.font=Math.max(10,w*.018)+"px monospace";ctx.fillText(n%2?"1":"0",x,y);
-        }else{
-          ctx.strokeStyle="rgba("+c1+",.45)";ctx.lineWidth=Math.max(1,w*.0015);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-(idx===11?24:42));ctx.stroke();
-        }
-      }
-    }
-    if(idx===5){
-      const glow=ctx.createRadialGradient(w*.5,h*.45,0,w*.5,h*.45,w*.72);
-      glow.addColorStop(0,"rgba(255,255,255,.2)");glow.addColorStop(1,"rgba(255,255,255,0)");
-      ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-    }else if(idx===9||idx===10){
-      const glow=ctx.createRadialGradient(w*(.5+Math.sin(t*.2)*.18),h*(.45+Math.cos(t*.17)*.12),0,w*.5,h*.5,w*.8);
-      glow.addColorStop(0,"rgba("+c2+",.18)");glow.addColorStop(1,"rgba("+c2+",0)");
-      ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-    }
-    ctx.restore();
+    ClipViMotionBackgrounds.setPalette(palette);
+    ClipViMotionBackgrounds.draw(idx,ctx,w,h,time,.016,state);
   }
   function paintOld(time){
     const w=canvas.width,h=canvas.height,progress=Math.max(0,Math.min(1,time/Math.max(audio.duration||1,1)));
